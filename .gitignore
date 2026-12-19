@@ -1,10 +1,31 @@
+# dependencies
 node_modules/
+
+# next.js
 .next/
 out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# testing
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.lighthouseci/
+
+# deployment
 .vercel/
+
+# env files: never commit real values. Only .env.example is tracked.
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+
+# misc
 *.log
+*.pem
 .DS_Store
 supabase/.temp/
+supabase/.branches/
