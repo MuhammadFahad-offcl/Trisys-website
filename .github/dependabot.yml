@@ -12,6 +12,16 @@ updates:
       production-dependencies:
         dependency-type: production
         update-types: [patch]
+    ignore:
+      # eslint-config-next and typescript-eslint peer-depend on TypeScript < 6.1, so
+      # 6.1+/7 breaks `npm run lint`; we stay on 5.x as create-next-app ships it
+      # (owner decision). Lift when both packages support newer versions.
+      - dependency-name: typescript
+        versions: [">=6.0.0"]
+      # Type definitions must match the Node.js runtime: CI and Vercel run Node 24.
+      # Lift together with NODE_VERSION in ci.yml and the Vercel Node setting.
+      - dependency-name: "@types/node"
+        versions: [">=25.0.0"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

@@ -24,3 +24,34 @@
 - **Content Security Policy (Phase 7):** nonce-based CSP requires per-request rendering, which would
   make the marketing pages dynamic. The CSP will therefore be a static header set in `next.config.ts`
   (no nonces), so pages stay static.
+
+## Performance budget
+
+- **First-load JS ceiling: 159 KB gzipped per page** (ARD §8.1, revised 19 Dec 2026). The original
+  < 90 KB target cannot be met by any Next.js 16 App Router page: the framework runtime alone is
+  134 KB. The ceiling is that measured baseline plus 25 KB for our own code and libraries, so the
+  budget constrains what we add, not what the framework ships.
+- **Measured breakdown** (Turbopack `next analyze --output`, `/` at commit `3f024cf`, gzip -9):
+
+  | Part                            | KB gzipped |
+  | ------------------------------- | ---------- |
+  | React DOM                       | 60.4       |
+  | Next.js client runtime          | 60.2       |
+  | React                           | 9.3        |
+  | Turbopack runtime               | 4.1        |
+  | **Framework baseline**          | **134.0**  |
+  | Our code (app, components, lib) | 2.0        |
+  | lucide-react (2 icons)          | 1.3        |
+  | Other node_modules              | 0.3        |
+  | **First load total**            | **137.5**  |
+
+  Not counted: Next's `noModule` legacy polyfill (38.6 KB), which modern browsers never download.
+  Turning `cacheComponents`/`partialPrefetching` off does not change these numbers.
+
+- **Enforcement:** `npm run check:bundle` (in `npm run check` and every CI e2e job) gzips the
+  scripts each prerendered page loads and fails above the ceiling; Lighthouse CI also asserts
+  `resource-summary:script:size` ≤ 159 KB on the real transfer.
+- **When upgrading Next.js or React:** re-run `npx next analyze --output`, re-measure the
+  framework rows above, and update `FRAMEWORK_BASELINE_KB` in `scripts/check-bundle-budget.mjs`
+  and this table in the same PR. The 25 KB allowance for our code does not change without an
+  owner decision.
