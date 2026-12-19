@@ -42,14 +42,46 @@ malformed variable by name (values are never printed).
 E2E and Lighthouse need a production build first (`npm run build`); `npm run check` does that for
 you.
 
-### Windows with Smart App Control
+## Local development
 
-Smart App Control blocks Playwright's own Firefox, WebKit and Chrome-for-Testing builds (launch
-fails with "Host system is missing dependencies" or exit code `0xC0E90002`). On such machines:
+### What you need
 
-- run e2e with `npm run test:e2e:docker` (Docker Desktop must be running), which `npm run check`
-  already uses;
-- Lighthouse uses your installed, signed Google Chrome automatically.
+| Tool                      | Why                                                                     |
+| ------------------------- | ----------------------------------------------------------------------- |
+| Node.js ≥ 24.15, npm ≥ 11 | Next.js 16, Vitest 5 and Lighthouse CI minimums (`engine-strict` is on) |
+| Docker Desktop, running   | Cross-browser e2e on Windows (below) and local Supabase (Phase 5)       |
+| Google Chrome or Edge     | Lighthouse CI uses the installed, signed browser                        |
+| `gh` CLI (optional)       | Opening PRs and checking CI from the terminal                           |
+
+Start Docker Desktop before `npm run check`; the e2e step and (from Phase 5) the integration step
+both talk to Docker and fail fast if it isn't running.
+
+### Docker for Playwright browsers (Windows with Smart App Control)
+
+Windows 11 **Smart App Control** blocks unsigned binaries. That includes Playwright's own Firefox,
+WebKit and Chrome-for-Testing builds, so they fail to launch with "Host system is missing
+dependencies!" or exit code `0xC0E90002`, even though the files are installed. Check its state in
+Windows Security → App & browser control → Smart App Control. Don't turn it off for this project.
+
+Instead:
+
+- `npm run test:e2e:docker` starts the official `mcr.microsoft.com/playwright` image (pinned to the
+  installed `@playwright/test` version), runs the browsers inside it, and points them at the app
+  running on your machine. `npm run check` already uses this script. Pass Playwright args through,
+  e.g. `npm run test:e2e:docker -- --project=webkit`.
+- `npm run test:e2e` (browsers on the host) works on machines without Smart App Control and is
+  what CI runs on Ubuntu.
+- Lighthouse (`npm run lhci`) uses your installed Chrome, which is signed, so it is unaffected.
+
+The first run pulls the Playwright image (about 2 GB). Later runs start in a few seconds.
+
+### Docker for the local Supabase database (Phase 5)
+
+From Phase 5 the inquiry API is tested against a real Postgres. The Supabase CLI runs the local
+stack (Postgres, PostgREST, Studio) as Docker containers and applies `supabase/migrations/` on
+start. Integration tests (`npm run test:integration`) and the full-flow e2e test need it running;
+exact commands are added to this section when Phase 5 lands. Nothing in local development ever
+touches the production Supabase project.
 
 ## CI
 
