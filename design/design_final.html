@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRISYS — Systems & Innovation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'canvas': '#FFFFFF',
+            'on-canvas': '#172C45',
+            'mist': '#F4F6F8',
+            'on-mist': '#172C45',
+            'deep-navy': '#172C45',
+            'on-deep-navy': '#FFFFFF',
+            'deep-navy-hover': '#1D314B',
+            'warm-gold': '#C3993C',
+            'on-warm-gold': '#172C45',
+            'warm-gold-tint': '#FFEFD5',
+            'forest-green': '#164C3E',
+            'on-forest-green': '#FFFFFF',
+            'forest-green-tint': '#E6F2EE',
+            'on-surface-muted': '#44474D',
+            'outline': '#C4C6CE',
+            'outline-subtle': '#E0E2EA',
+            'error': '#BA1A1A',
+            'on-error': '#FFFFFF',
+          },
+          borderRadius: {
+            'none': '0px',
+            'xs': '2px',
+            'sm': '4px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section-sm': '48px',
+            'section-lg': '80px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'display': ['"Montserrat"', 'sans-serif'],
+            'headline': ['"Montserrat"', 'sans-serif'],
+            'title': ['"Montserrat"', 'sans-serif'],
+            'wordmark': ['"Montserrat"', 'sans-serif'],
+            'body': ['"Source Sans 3"', 'sans-serif'],
+            'label': ['"Source Sans 3"', 'sans-serif'],
+          },
+          fontSize: {
+            'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '700' }],
+            'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'wordmark': ['20px', { lineHeight: '24px', letterSpacing: '3.5px', fontWeight: '700' }],
+            'wordmark-sub': ['12px', { lineHeight: '14px', letterSpacing: '2.2px', fontWeight: '600' }],
+            'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+          },
+          transitionDuration: {
+            'state-change': '150ms',
+            'surface-enter': '350ms',
+            'flow-pulse': '2400ms',
+          },
+        },
+      },
+    };
+    if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Signature 60-degree top-left cut on architectural cards */
+    .trisys-cut-card {
+      clip-path: polygon(24px 0, 100% 0, 100% 100%, 0 100%, 0 42px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle geometric VFX sheen across cards */
+    .trisys-cut-card::after {
+      content: "";
+      position: absolute;
+      top: -40%;
+      left: -120%;
+      width: 65%;
+      height: 180%;
+      background: linear-gradient(
+        60deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.0) 35%,
+        rgba(195, 153, 60, 0.14) 50%,
+        rgba(255, 255, 255, 0.0) 65%,
+        transparent 100%
+      );
+      transform: rotate(60deg);
+      transition: left 650ms cubic-bezier(0.2, 0, 0, 1);
+      pointer-events: none;
+    }
+    .trisys-cut-card:hover::after {
+      left: 140%;
+    }
+
+    /* VFX Keyframes */
+    @keyframes flowDash {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+    @keyframes scanSweep {
+      0% { transform: translateY(-100%); opacity: 0; }
+      20% { opacity: 0.55; }
+      80% { opacity: 0.55; }
+      100% { transform: translateY(340%); opacity: 0; }
+    }
+    @keyframes assembleNavy {
+      0% { opacity: 0; transform: translate(-36px, 22px) scale(0.94); }
+      100% { opacity: 1; transform: translate(0, 0) scale(1); }
+    }
+    @keyframes assembleGold {
+      0% { opacity: 0; transform: translate(0, -36px) scale(0.94); }
+      100% { opacity: 1; transform: translate(0, 0) scale(1); }
+    }
+    @keyframes assembleForest {
+      0% { opacity: 0; transform: translate(32px, 28px) scale(0.94); }
+      100% { opacity: 1; transform: translate(0, 0) scale(1); }
+    }
+    @keyframes statusPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.82); }
+    }
+    @keyframes nodePing {
+      0% { transform: scale(1); opacity: 0.9; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+    @keyframes marqueeSlide {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .trisys-flow-line {
+      stroke-dasharray: 6 6;
+      animation: flowDash 1.3s linear infinite;
+    }
+    .trisys-scan-beam {
+      animation: scanSweep 4.2s cubic-bezier(0.2, 0, 0, 1) infinite;
+    }
+    .trisys-piece-navy {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: assembleNavy 720ms cubic-bezier(0.2, 0, 0, 1) 80ms both;
+    }
+    .trisys-piece-gold {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: assembleGold 720ms cubic-bezier(0.2, 0, 0, 1) 210ms both;
+    }
+    .trisys-piece-forest {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: assembleForest 720ms cubic-bezier(0.2, 0, 0, 1) 340ms both;
+    }
+    .trisys-live-indicator {
+      animation: statusPulse 1.6s ease-in-out infinite;
+    }
+    .trisys-node-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: nodePing 2s ease-out infinite;
+    }
+    .trisys-ticker-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeSlide 24s linear infinite;
+    }
+    .trisys-ticker-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* Scroll reveal states */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 550ms cubic-bezier(0.2, 0, 0, 1), transform 550ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .trisys-flow-line,
+      .trisys-scan-beam,
+      .trisys-piece-navy,
+      .trisys-piece-gold,
+      .trisys-piece-forest,
+      .trisys-live-indicator,
+      .trisys-node-ring,
+      .trisys-ticker-track {
+        animation: none !important;
+      }
+      .trisys-cut-card::after {
+        display: none !important;
+      }
+      .reveal-item {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+  <!-- Top Scroll Progress VFX Bar -->
+  <div class="fixed top-0 left-0 right-0 h-[3px] z-[60] bg-transparent pointer-events-none" aria-hidden="true">
+    <div id="scroll-progress-bar" class="h-full w-0 bg-gradient-to-r from-deep-navy via-warm-gold to-forest-green transition-[width] duration-75 ease-out"></div>
+  </div>
+
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation (72px, sticky) -->
+    <header class="sticky top-0 z-50 h-[72px] bg-canvas/95 backdrop-blur-xs border-b border-outline-subtle transition-shadow duration-state-change" id="site-header">
+      <div class="max-w-[1160px] mx-auto h-full px-page-margin flex items-center justify-between gap-gutter-lg">
+        <a href="#" class="group flex items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep-navy">
+          <svg width="36" height="32" viewBox="0 0 120 104" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="transition-transform duration-surface-enter group-hover:scale-105">
+            <polygon points="0,104 42,31 56,55 28,104" fill="#172C45"></polygon>
+            <polygon points="48,21 60,0 106,80 78,80" fill="#C3993C"></polygon>
+            <polygon points="36,104 50,80 106,80 120,104" fill="#164C3E"></polygon>
+          </svg>
+          <div class="flex flex-col">
+            <span class="font-wordmark text-wordmark text-deep-navy uppercase leading-none">TRISYS</span>
+            <span class="font-wordmark text-wordmark-sub text-on-surface-muted uppercase leading-none mt-1">SYSTEMS & INNOVATION</span>
+          </div>
+        </a>
+
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-8">
+          <a href="#pillars" class="relative py-1 font-label text-label-md text-deep-navy hover:text-forest-green transition-colors duration-state-change after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[2px] after:w-0 after:bg-warm-gold hover:after:w-full after:transition-all after:duration-200">How We Help</a>
+          <a href="#outcomes" class="relative py-1 font-label text-label-md text-deep-navy hover:text-forest-green transition-colors duration-state-change after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[2px] after:w-0 after:bg-warm-gold hover:after:w-full after:transition-all after:duration-200">Case Studies</a>
+          <a href="#workflow" class="relative py-1 font-label text-label-md text-deep-navy hover:text-forest-green transition-colors duration-state-change after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[2px] after:w-0 after:bg-warm-gold hover:after:w-full after:transition-all after:duration-200">Process</a>
+          <a href="#impact" class="relative py-1 font-label text-label-md text-deep-navy hover:text-forest-green transition-colors duration-state-change after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[2px] after:w-0 after:bg-warm-gold hover:after:w-full after:transition-all after:duration-200">Impact</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <a href="#book-call" class="hidden sm:inline-flex items-center justify-center bg-warm-gold text-on-warm-gold px-5 py-2.5 rounded-xs font-label text-label-md transition-all duration-state-change hover:bg-warm-gold-tint hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-navy whitespace-nowrap">
+            <span>Book a call</span>
+          </a>
+
+          <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Toggle navigation menu" class="md:hidden inline-flex items-center justify-center w-10 h-10 border border-outline-subtle rounded-xs text-deep-navy hover:bg-mist">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-nav-drawer" hidden class="md:hidden bg-canvas border-b border-outline-subtle px-page-margin py-4 flex flex-col gap-3">
+        <a href="#pillars" class="mobile-nav-link py-2 font-label text-label-md text-deep-navy hover:text-forest-green">How We Help</a>
+        <a href="#outcomes" class="mobile-nav-link py-2 font-label text-label-md text-deep-navy hover:text-forest-green">Case Studies</a>
+        <a href="#workflow" class="mobile-nav-link py-2 font-label text-label-md text-deep-navy hover:text-forest-green">Process</a>
+        <a href="#impact" class="mobile-nav-link py-2 font-label text-label-md text-deep-navy hover:text-forest-green">Impact</a>
+        <a href="#book-call" class="mobile-nav-link mt-1 inline-flex items-center justify-center bg-warm-gold text-on-warm-gold px-4 py-2.5 rounded-xs font-label text-label-md">Book a call</a>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Hero Section -->
+      <section class="bg-mist text-on-mist pt-14 pb-16 lg:pt-20 lg:pb-24 relative overflow-hidden">
+        <div class="max-w-[1160px] mx-auto px-page-margin relative z-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <!-- Left Column: Copy & CTAs -->
+            <div class="lg:col-span-7 flex flex-col gap-6">
+              <div>
+                <span role="status" class="inline-flex items-center gap-2 bg-forest-green-tint text-forest-green border border-forest-green px-3 py-1 rounded-xs">
+                  <span class="w-1.5 h-1.5 bg-forest-green trisys-live-indicator" aria-hidden="true"></span>
+                  <span class="font-label text-label-sm">International B2B Systems & AI Engineering · Live Architecture</span>
+                </span>
+              </div>
+
+              <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-deep-navy text-balance">
+                Save time and money on the work that slows you down.
+              </h1>
+
+              <p class="font-body text-body-lg text-on-surface-muted max-w-prose text-pretty">
+                We solve real operational bottlenecks and build reliable systems—combining AI automations, LLM applications, RAG chatbots, AI agents, data pipelines, and web/app engineering to drive measurable business impact.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-4 pt-2">
+                <a href="#book-call" class="inline-flex items-center justify-center bg-warm-gold text-on-warm-gold px-6 py-3 rounded-xs font-label text-label-lg transition-all duration-state-change hover:bg-warm-gold-tint hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-navy">
+                  <span>Book a 30-minute call</span>
+                </a>
+
+                <a href="#outcomes" class="inline-flex items-center justify-center bg-canvas text-forest-green border border-forest-green px-6 py-3 rounded-xs font-label text-label-lg transition-all duration-state-change hover:bg-forest-green hover:text-on-forest-green hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-green">
+                  <span>See how it works</span>
+                </a>
+              </div>
+
+              <div class="grid grid-cols-3 gap-6 pt-6 mt-2 border-t border-outline-subtle">
+                <div>
+                  <div class="font-headline text-headline-md text-deep-navy tabular-nums">3–6 wks</div>
+                  <div class="font-body text-body-sm text-on-surface-muted">First system in production</div>
+                </div>
+                <div>
+                  <div class="font-headline text-headline-md text-deep-navy tabular-nums">30–65%</div>
+                  <div class="font-body text-body-sm text-on-surface-muted">Manual ops hours reclaimed</div>
+                </div>
+                <div>
+                  <div class="font-headline text-headline-md text-deep-navy tabular-nums">24/7</div>
+                  <div class="font-body text-body-sm text-on-surface-muted">Monitored data & AI pipelines</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Animated Three-Piece System Assembly + VFX Scan & Flow -->
+            <div class="lg:col-span-5 flex items-center justify-center">
+              <div id="hero-vfx-card" class="w-full max-w-[440px] bg-canvas border border-outline-subtle p-6 relative overflow-hidden transition-transform duration-300 ease-out">
+                <!-- VFX Horizontal Scan Beam -->
+                <div class="trisys-scan-beam pointer-events-none absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-warm-gold/0 via-warm-gold/25 to-warm-gold/0 z-20" aria-hidden="true"></div>
+
+                <div class="flex items-center justify-between border-b border-outline-subtle pb-3 mb-4 relative z-10">
+                  <span class="font-label text-label-sm text-deep-navy">Active System Architecture</span>
+                  <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-forest-green">
+                    <span class="w-2 h-2 bg-forest-green trisys-live-indicator" aria-hidden="true"></span>
+                    <span id="live-telemetry-readout" class="tabular-nums">Pipeline Active · 99.98%</span>
+                  </span>
+                </div>
+
+                <svg viewBox="0 0 380 310" class="w-full h-auto relative z-10" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TRISYS three-piece geometric system diagram connecting Systems, Innovation, and Delivery">
+                  <!-- Structural 60-degree grid lines -->
+                  <line x1="20" y1="270" x2="176" y2="0" stroke="#E0E2EA" stroke-width="1"></line>
+                  <line x1="360" y1="270" x2="204" y2="0" stroke="#E0E2EA" stroke-width="1"></line>
+                  <line x1="20" y1="270" x2="360" y2="270" stroke="#E0E2EA" stroke-width="1"></line>
+
+                  <!-- Animated Flow Lines -->
+                  <path id="flow-path-1" d="M 105 180 L 148 106" stroke="#172C45" stroke-width="2.2" class="trisys-flow-line"></path>
+                  <path id="flow-path-2" d="M 225 130 L 258 188" stroke="#C3993C" stroke-width="2.2" class="trisys-flow-line"></path>
+                  <path id="flow-path-3" d="M 145 232 L 245 232" stroke="#164C3E" stroke-width="2.2" class="trisys-flow-line"></path>
+
+                  <!-- Traveling Data Packets along SVG paths -->
+                  <rect width="7" height="7" fill="#172C45">
+                    <animateMotion dur="2.2s" repeatCount="indefinite" path="M 105 180 L 148 106"></animateMotion>
+                  </rect>
+                  <rect width="7" height="7" fill="#C3993C">
+                    <animateMotion dur="2.5s" repeatCount="indefinite" path="M 225 130 L 258 188"></animateMotion>
+                  </rect>
+                  <rect width="7" height="7" fill="#164C3E">
+                    <animateMotion dur="2.1s" repeatCount="indefinite" path="M 145 232 L 245 232"></animateMotion>
+                  </rect>
+
+                  <!-- Piece 1: Left Slab (Deep Navy) -->
+                  <g class="trisys-piece-navy">
+                    <polygon points="44,258 134,102 162,150 99,258" fill="#172C45"></polygon>
+                    <line x1="44" y1="258" x2="134" y2="102" stroke="#1D314B" stroke-width="2"></line>
+                  </g>
+
+                  <!-- Piece 2: Top-Right Slab (Warm Gold) -->
+                  <g class="trisys-piece-gold">
+                    <polygon points="150,74 178,26 286,212 230,212" fill="#C3993C"></polygon>
+                  </g>
+
+                  <!-- Piece 3: Base Slab (Forest Green) -->
+                  <g class="trisys-piece-forest">
+                    <polygon points="118,258 146,210 286,210 314,258" fill="#164C3E"></polygon>
+                  </g>
+
+                  <!-- Pulsing Node Rings & Cores -->
+                  <rect x="131" y="99" width="6" height="6" fill="none" stroke="#172C45" stroke-width="1.5" class="trisys-node-ring"></rect>
+                  <rect x="131" y="99" width="6" height="6" fill="#172C45"></rect>
+
+                  <rect x="227" y="209" width="6" height="6" fill="none" stroke="#C3993C" stroke-width="1.5" class="trisys-node-ring"></rect>
+                  <rect x="227" y="209" width="6" height="6" fill="#C3993C"></rect>
+
+                  <rect x="143" y="207" width="6" height="6" fill="none" stroke="#164C3E" stroke-width="1.5" class="trisys-node-ring"></rect>
+                  <rect x="143" y="207" width="6" height="6" fill="#164C3E"></rect>
+
+                  <text x="44" y="286" fill="#172C45" font-family="Montserrat, sans-serif" font-size="11" font-weight="700">01. SYSTEMS</text>
+                  <text x="206" y="42" fill="#172C45" font-family="Montserrat, sans-serif" font-size="11" font-weight="700">02. INNOVATION</text>
+                  <text x="234" y="286" fill="#164C3E" font-family="Montserrat, sans-serif" font-size="11" font-weight="700">03. DELIVERY</text>
+                </svg>
+
+                <div class="mt-4 pt-3 border-t border-outline-subtle flex items-center justify-between text-on-surface-muted relative z-10">
+                  <span class="font-body text-body-sm">Three pieces, one system</span>
+                  <span class="font-label text-label-sm text-deep-navy tabular-nums">60° Architecture</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Capabilities VFX Strip -->
+      <div class="bg-deep-navy text-on-deep-navy border-y border-deep-navy-hover py-2.5 overflow-hidden select-none" aria-label="Core capabilities stream">
+        <div class="trisys-ticker-track font-label text-label-sm tracking-wider">
+          <div class="flex items-center gap-8 px-4">
+            <span class="text-warm-gold">◆ AI AUTOMATIONS</span>
+            <span>LLM APPLICATIONS</span>
+            <span class="text-warm-gold">◆ RAG CHATBOTS</span>
+            <span>AI AGENTS</span>
+            <span class="text-warm-gold">◆ DATA ENGINEERING</span>
+            <span>WEB & APP SYSTEMS</span>
+            <span class="text-warm-gold">◆ TIME & COST ROI</span>
+          </div>
+          <div class="flex items-center gap-8 px-4" aria-hidden="true">
+            <span class="text-warm-gold">◆ AI AUTOMATIONS</span>
+            <span>LLM APPLICATIONS</span>
+            <span class="text-warm-gold">◆ RAG CHATBOTS</span>
+            <span>AI AGENTS</span>
+            <span class="text-warm-gold">◆ DATA ENGINEERING</span>
+            <span>WEB & APP SYSTEMS</span>
+            <span class="text-warm-gold">◆ TIME & COST ROI</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Divider: Deep Navy to White -->
+      <div class="bg-canvas leading-none" aria-hidden="true">
+        <svg viewBox="0 0 1440 48" preserveAspectRatio="none" class="w-full h-10 block">
+          <polygon points="0,0 1440,0 1440,48 1360,48 1332,0 0,0" fill="#172C45"></polygon>
+          <polygon points="0,0 120,0 92,48 0,48" fill="#172C45"></polygon>
+          <polygon points="120,0 126,0 98,48 92,48" fill="#C3993C"></polygon>
+        </svg>
+      </div>
+
+      <!-- Three Pillars Section -->
+      <section id="pillars" class="bg-canvas text-on-canvas py-16 lg:py-20">
+        <div class="max-w-[1160px] mx-auto px-page-margin">
+          <div class="max-w-2xl mb-12 flex flex-col gap-3 reveal-item">
+            <div class="flex items-center gap-3">
+              <span class="w-6 h-1 bg-warm-gold" aria-hidden="true"></span>
+              <span class="font-label text-label-md text-deep-navy">Three pieces, one system</span>
+            </div>
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-deep-navy text-balance">
+              Built to remove operational friction at scale
+            </h2>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty">
+              Every engagement combines core engineering, applied AI, and disciplined production delivery so your team sees measurable ROI—not isolated prototypes.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+            <article class="reveal-item trisys-cut-card bg-mist text-on-mist border border-outline-subtle border-t-4 border-t-deep-navy p-8 flex flex-col justify-between gap-6 h-full transition-transform duration-surface-enter hover:-translate-y-1.5">
+              <div class="flex flex-col gap-4">
+                <header class="flex items-center justify-between gap-2">
+                  <h3 class="font-headline text-headline-md text-deep-navy">Systems</h3>
+                  <span class="material-symbols-outlined text-deep-navy text-[24px]" aria-hidden="true">hub</span>
+                </header>
+                <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                  Eliminate slow manual workflows and fragmented data. Built with workflow automation, data engineering, and web/app platforms.
+                </p>
+                <ul class="flex flex-col gap-2 pt-2 border-t border-outline-subtle">
+                  <li class="flex items-center gap-2 font-body text-body-sm text-deep-navy">
+                    <span class="w-1.5 h-1.5 bg-deep-navy shrink-0" aria-hidden="true"></span>
+                    End-to-end workflow automation
+                  </li>
+                  <li class="flex items-center gap-2 font-body text-body-sm text-deep-navy">
+                    <span class="w-1.5 h-1.5 bg-deep-navy shrink-0" aria-hidden="true"></span>
+                    Unified data engineering & ETL
+                  </li>
+                  <li class="flex items-center gap-2 font-body text-body-sm text-deep-navy">
+                    <span class="w-1.5 h-1.5 bg-deep-navy shrink-0" aria-hidden="true"></span>
+                    Custom internal web & app platforms
+                  </li>
+                </ul>
+              </div>
+              <div class="pt-4 border-t border-outline-subtle flex items-center justify-between">
+                <span class="font-label text-label-sm text-on-surface-muted">Core Infrastructure</span>
+                <span class="font-label text-label-sm text-deep-navy">01</span>
+              </div>
+            </article>
+
+            <article class="reveal-item trisys-cut-card bg-mist text-on-mist border border-outline-subtle border-t-4 border-t-warm-gold p-8 flex flex-col justify-between gap-6 h-full transition-transform duration-surface-enter hover:-translate-y-1.5">
+              <div class="flex flex-col gap-4">
+                <header class="flex items-center justify-between gap-2">
+                  <h3 class="font-headline text-headline-md text-deep-navy">Innovation</h3>
+                  <span class="material-symbols-outlined text-deep-navy text-[24px]" aria-hidden="true">psychology</span>
+                </header>
+                <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                  Turn scattered knowledge and repetitive support/ops tasks into fast, accurate execution. Built with RAG chatbots, LLM applications, and AI agents.
+                </p>
+                <ul class="flex flex-col gap-2 pt-2 border-t border-outline-subtle">
+                  <li class="flex items-center gap-2 font-body text-body-sm text-deep-navy">
+                    <span class="w-1.5 h-1.5 bg-warm-gold shrink-0" aria-hidden="true"></span>
+                    Enterprise RAG knowledge chatbots
+                  </li>
+                  <li class="flex items-center gap-2 font-body text-body-sm text-deep-navy">
+                    <span class="w-1.5 h-1.5 bg-warm-gold shrink-0" aria-hidden="true"></span>
+                    Domain-specific LLM applications
+                  </li>
+                  <li class="flex items-center gap-2 font-body text-body-sm text-deep-navy">
+                    <span class="w-1.5 h-1.5 bg-warm-gold shrink-0" aria-hidden="true"></span>
+                    Autonomous ops & triage AI agents
+                  </li>
+                </ul>
+              </div>
+              <div class="pt-4 border-t border-outline-subtle flex items-center justify-between">
+                <span class="font-label text-label-sm text-on-surface-muted">Applied Intelligence</span>
+                <span class="font-label text-label-sm text-deep-navy">02</span>
+              </div>
+            </article>
+
+            <article class="reveal-item trisys-cut-card bg-mist text-on-mist border border-outline-subtle border-t-4 border-t-forest-green p-8 flex flex-col justify-between gap-6 h-full transition-transform duration-surface-enter hover:-translate-y-1.5">
+              <div class="flex flex-col gap-4">
+                <header class="flex items-center justify-between gap-2">
+                  <h3 class="font-headline text-headline-md text-deep-navy">Delivery</h3>
+                  <span class="material-symbols-outlined text-forest-green text-[24px]" aria-hidden="true">verified</span>
+                </header>
+                <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                  Ship production-ready systems tied to real hours saved, lower cost, and dependable scaling.
+                </p>
+                <ul class="flex flex-col gap-2 pt-2 border-t border-outline-subtle">
+                  <li class="flex items-center gap-2 font-body text-body-sm text-deep-navy">
+                    <span class="w-1.5 h-1.5 bg-forest-green shrink-0" aria-hidden="true"></span>
+                    Audited security & role permissions
+                  </li>
+                  <li class="flex items-center gap-2 font-body text-body-sm text-deep-navy">
+                    <span class="w-1.5 h-1.5 bg-forest-green shrink-0" aria-hidden="true"></span>
+                    Measurable cost & SLA benchmarks
+                  </li>
+                  <li class="flex items-center gap-2 font-body text-body-sm text-deep-navy">
+                    <span class="w-1.5 h-1.5 bg-forest-green shrink-0" aria-hidden="true"></span>
+                    Full team handoff & documentation
+                  </li>
+                </ul>
+              </div>
+              <div class="pt-4 border-t border-outline-subtle flex items-center justify-between">
+                <span class="font-label text-label-sm text-forest-green">Production Ready</span>
+                <span class="font-label text-label-sm text-forest-green">03</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Divider: White to Deep Navy -->
+      <div class="bg-deep-navy leading-none" aria-hidden="true">
+        <svg viewBox="0 0 1440 48" preserveAspectRatio="none" class="w-full h-10 block">
+          <polygon points="0,0 1440,0 1440,48 1360,48 1332,0 0,0" fill="#FFFFFF"></polygon>
+          <polygon points="0,0 120,0 92,48 0,48" fill="#FFFFFF"></polygon>
+          <polygon points="120,0 126,0 98,48 92,48" fill="#C3993C"></polygon>
+        </svg>
+      </div>
+
+      <!-- How We Solve Problems in Action -->
+      <section id="workflow" class="bg-deep-navy text-on-deep-navy py-16 lg:py-20">
+        <div class="max-w-[1160px] mx-auto px-page-margin">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12 reveal-item">
+            <div class="max-w-2xl flex flex-col gap-3">
+              <div class="flex items-center gap-3">
+                <span class="w-6 h-1 bg-warm-gold" aria-hidden="true"></span>
+                <span class="font-label text-label-md text-warm-gold">Active Delivery Workflow</span>
+              </div>
+              <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-deep-navy text-balance">
+                How we solve problems in action
+              </h2>
+              <p class="font-body text-body-md text-outline text-pretty">
+                Click any stage or let live simulation cycle through how we apply AI automations, LLM apps, RAG chatbots, AI agents, data pipelines, and web/app builds for real ROI.
+              </p>
+            </div>
+            <button id="toggle-workflow-cycle" type="button" class="self-start md:self-auto inline-flex items-center gap-2 bg-deep-navy-hover border border-warm-gold/60 text-warm-gold px-4 py-2 rounded-xs font-label text-label-sm hover:border-warm-gold transition-colors cursor-pointer">
+              <span class="w-2 h-2 bg-warm-gold trisys-live-indicator" aria-hidden="true"></span>
+              <span id="workflow-cycle-label">Auto-Cycle: ON</span>
+            </button>
+          </div>
+
+          <div class="relative reveal-item">
+            <div class="hidden lg:block absolute top-8 left-16 right-16 h-0.5 bg-deep-navy-hover" aria-hidden="true">
+              <div id="workflow-progress-bar" class="h-full bg-warm-gold transition-all duration-500 ease-out w-1/3"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 relative z-10">
+              <button type="button" data-workflow-step="1" class="workflow-step-card text-left bg-deep-navy-hover border border-warm-gold p-7 flex flex-col gap-4 transition-all duration-state-change cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warm-gold">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center justify-center w-8 h-8 bg-warm-gold text-on-warm-gold font-headline text-label-md tabular-nums">01</span>
+                  <span class="workflow-status-badge inline-flex items-center gap-1.5 bg-forest-green text-on-forest-green px-2.5 py-0.5 rounded-xs font-label text-label-sm">
+                    <span class="w-1.5 h-1.5 bg-on-forest-green trisys-live-indicator" aria-hidden="true"></span>
+                    Active Stage
+                  </span>
+                </div>
+                <h3 class="font-headline text-title-lg text-on-deep-navy">01 Audit bottleneck & cost</h3>
+                <p class="font-body text-body-md text-outline text-pretty">
+                  We map manual handoffs, data silos, and support queues to quantify hours lost and pinpoint where automation or an AI agent pays back fastest.
+                </p>
+                <div class="pt-3 border-t border-deep-navy flex items-center justify-between mt-auto">
+                  <span class="font-label text-label-sm text-warm-gold">Week 1 · Discovery</span>
+                  <span class="material-symbols-outlined text-warm-gold text-[18px]" aria-hidden="true">arrow_forward</span>
+                </div>
+              </button>
+
+              <button type="button" data-workflow-step="2" class="workflow-step-card text-left bg-deep-navy border border-outline/30 p-7 flex flex-col gap-4 transition-all duration-state-change hover:border-warm-gold cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warm-gold">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center justify-center w-8 h-8 bg-deep-navy-hover border border-outline/40 text-on-deep-navy font-headline text-label-md tabular-nums">02</span>
+                  <span class="workflow-status-badge inline-flex items-center gap-1.5 bg-deep-navy-hover text-outline px-2.5 py-0.5 rounded-xs font-label text-label-sm">
+                    Build Phase
+                  </span>
+                </div>
+                <h3 class="font-headline text-title-lg text-on-deep-navy">02 Architect & ship the system</h3>
+                <p class="font-body text-body-md text-outline text-pretty">
+                  We engineer production RAG chatbots, LLM workflows, data pipelines, and internal web/app tools integrated directly into your existing stack.
+                </p>
+                <div class="pt-3 border-t border-deep-navy-hover flex items-center justify-between mt-auto">
+                  <span class="font-label text-label-sm text-outline">Weeks 2–5 · Engineering</span>
+                  <span class="material-symbols-outlined text-outline text-[18px]" aria-hidden="true">arrow_forward</span>
+                </div>
+              </button>
+
+              <button type="button" data-workflow-step="3" class="workflow-step-card text-left bg-deep-navy border border-outline/30 p-7 flex flex-col gap-4 transition-all duration-state-change hover:border-warm-gold cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warm-gold">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center justify-center w-8 h-8 bg-deep-navy-hover border border-outline/40 text-on-deep-navy font-headline text-label-md tabular-nums">03</span>
+                  <span class="workflow-status-badge inline-flex items-center gap-1.5 bg-deep-navy-hover text-outline px-2.5 py-0.5 rounded-xs font-label text-label-sm">
+                    ROI Tracking
+                  </span>
+                </div>
+                <h3 class="font-headline text-title-lg text-on-deep-navy">03 Track time saved & ROI</h3>
+                <p class="font-body text-body-md text-outline text-pretty">
+                  Every deployment ships with live telemetry, error monitoring, and SLA benchmarks so leadership can verify hours saved and cost reduction.
+                </p>
+                <div class="pt-3 border-t border-deep-navy-hover flex items-center justify-between mt-auto">
+                  <span class="font-label text-label-sm text-outline">Ongoing · Production</span>
+                  <span class="material-symbols-outlined text-outline text-[18px]" aria-hidden="true">verified</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Divider: Deep Navy to Mist -->
+      <div class="bg-mist leading-none" aria-hidden="true">
+        <svg viewBox="0 0 1440 48" preserveAspectRatio="none" class="w-full h-10 block">
+          <polygon points="0,0 1440,0 1440,48 1360,48 1332,0 0,0" fill="#172C45"></polygon>
+          <polygon points="0,0 120,0 92,48 0,48" fill="#172C45"></polygon>
+          <polygon points="120,0 126,0 98,48 92,48" fill="#164C3E"></polygon>
+        </svg>
+      </div>
+
+      <!-- Selected Work & Real Problems Solved -->
+      <section id="outcomes" class="bg-mist text-on-mist py-16 lg:py-20">
+        <div class="max-w-[1160px] mx-auto px-page-margin">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 reveal-item">
+            <div class="max-w-2xl flex flex-col gap-3">
+              <div class="flex items-center gap-3">
+                <span class="w-6 h-1 bg-forest-green" aria-hidden="true"></span>
+                <span class="font-label text-label-md text-forest-green">Case Studies</span>
+              </div>
+              <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-deep-navy text-balance">
+                Selected work & real problems solved
+              </h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter case studies by pillar">
+              <button type="button" data-filter="all" class="case-filter-btn bg-deep-navy text-on-deep-navy px-4 py-2 rounded-xs font-label text-label-sm transition-colors duration-state-change cursor-pointer">All</button>
+              <button type="button" data-filter="Systems" class="case-filter-btn bg-canvas text-deep-navy border border-outline-subtle px-4 py-2 rounded-xs font-label text-label-sm hover:border-deep-navy transition-colors duration-state-change cursor-pointer">Systems</button>
+              <button type="button" data-filter="Innovation" class="case-filter-btn bg-canvas text-deep-navy border border-outline-subtle px-4 py-2 rounded-xs font-label text-label-sm hover:border-deep-navy transition-colors duration-state-change cursor-pointer">Innovation</button>
+              <button type="button" data-filter="Delivery" class="case-filter-btn bg-canvas text-deep-navy border border-outline-subtle px-4 py-2 rounded-xs font-label text-label-sm hover:border-deep-navy transition-colors duration-state-change cursor-pointer">Delivery</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            <article data-pillar="Systems" class="case-study-card reveal-item trisys-cut-card bg-canvas text-on-canvas border border-outline-subtle border-t-4 border-t-deep-navy p-7 flex flex-col justify-between gap-6 h-full transition-all duration-surface-enter hover:border-deep-navy hover:-translate-y-1.5">
+              <div class="flex flex-col gap-4">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 bg-mist text-deep-navy border border-outline-subtle px-2.5 py-0.5 rounded-xs font-label text-label-sm">Systems</span>
+                  <span class="inline-flex items-center gap-1.5 bg-forest-green-tint text-forest-green px-2 py-0.5 rounded-xs font-label text-label-sm">42 hrs/wk saved</span>
+                </div>
+                <h3 class="font-headline text-title-lg text-deep-navy">Automated Multi-Region Order Reconciliation</h3>
+                <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                  Replaced manual spreadsheet cross-checking across 14 warehouses with an event-driven data pipeline and exception queue.
+                </p>
+                <div class="pt-3 border-t border-outline-subtle">
+                  <span class="font-label text-label-sm text-on-surface-muted block mb-1">Stack used</span>
+                  <span class="font-body text-body-sm text-deep-navy">Python ETL · PostgreSQL · Workflow Automation</span>
+                </div>
+              </div>
+              <footer class="pt-4 border-t border-outline-subtle flex items-center justify-between">
+                <a href="#book-call" class="inline-flex items-center gap-1.5 font-label text-label-md text-deep-navy hover:text-forest-green transition-colors duration-state-change">
+                  Read case study
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                </a>
+                <span class="font-label text-label-sm text-on-surface-muted tabular-nums">4-wk build</span>
+              </footer>
+            </article>
+
+            <article data-pillar="Innovation" class="case-study-card reveal-item trisys-cut-card bg-canvas text-on-canvas border border-outline-subtle border-t-4 border-t-warm-gold p-7 flex flex-col justify-between gap-6 h-full transition-all duration-surface-enter hover:border-deep-navy hover:-translate-y-1.5">
+              <div class="flex flex-col gap-4">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 bg-warm-gold-tint text-deep-navy px-2.5 py-0.5 rounded-xs font-label text-label-sm">Innovation</span>
+                  <span class="inline-flex items-center gap-1.5 bg-forest-green-tint text-forest-green px-2 py-0.5 rounded-xs font-label text-label-sm">68% faster triage</span>
+                </div>
+                <h3 class="font-headline text-title-lg text-deep-navy">Grounded RAG Assistant & Triage Agent</h3>
+                <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                  Connected technical documentation, Jira history, and account tier rules into a verified response agent for support leads.
+                </p>
+                <div class="pt-3 border-t border-outline-subtle">
+                  <span class="font-label text-label-sm text-on-surface-muted block mb-1">Stack used</span>
+                  <span class="font-body text-body-sm text-deep-navy">RAG Chatbot · LLM Agent · Vector DB · Jira API</span>
+                </div>
+              </div>
+              <footer class="pt-4 border-t border-outline-subtle flex items-center justify-between">
+                <a href="#book-call" class="inline-flex items-center gap-1.5 font-label text-label-md text-deep-navy hover:text-forest-green transition-colors duration-state-change">
+                  Read case study
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                </a>
+                <span class="font-label text-label-sm text-on-surface-muted tabular-nums">5-wk build</span>
+              </footer>
+            </article>
+
+            <article data-pillar="Delivery" class="case-study-card reveal-item trisys-cut-card bg-canvas text-on-canvas border border-outline-subtle border-t-4 border-t-forest-green p-7 flex flex-col justify-between gap-6 h-full transition-all duration-surface-enter hover:border-deep-navy hover:-translate-y-1.5">
+              <div class="flex flex-col gap-4">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 bg-forest-green-tint text-forest-green px-2.5 py-0.5 rounded-xs font-label text-label-sm">Delivery</span>
+                  <span class="inline-flex items-center gap-1.5 bg-forest-green-tint text-forest-green px-2 py-0.5 rounded-xs font-label text-label-sm">$180k/yr saved</span>
+                </div>
+                <h3 class="font-headline text-title-lg text-deep-navy">Client Onboarding & Document Extraction</h3>
+                <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                  Built a custom web portal with LLM document parsing and human-in-the-loop approval, cutting onboarding lag by 4x.
+                </p>
+                <div class="pt-3 border-t border-outline-subtle">
+                  <span class="font-label text-label-sm text-on-surface-muted block mb-1">Stack used</span>
+                  <span class="font-body text-body-sm text-deep-navy">Web Platform · Document LLM · RBAC · Audit Log</span>
+                </div>
+              </div>
+              <footer class="pt-4 border-t border-outline-subtle flex items-center justify-between">
+                <a href="#book-call" class="inline-flex items-center gap-1.5 font-label text-label-md text-deep-navy hover:text-forest-green transition-colors duration-state-change">
+                  Read case study
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                </a>
+                <span class="font-label text-label-sm text-on-surface-muted tabular-nums">6-wk build</span>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Divider: Mist to White -->
+      <div class="bg-canvas leading-none" aria-hidden="true">
+        <svg viewBox="0 0 1440 48" preserveAspectRatio="none" class="w-full h-10 block">
+          <polygon points="0,0 1440,0 1440,48 1360,48 1332,0 0,0" fill="#F4F6F8"></polygon>
+          <polygon points="0,0 120,0 92,48 0,48" fill="#F4F6F8"></polygon>
+          <polygon points="120,0 126,0 98,48 92,48" fill="#C3993C"></polygon>
+        </svg>
+      </div>
+
+      <!-- Measurable Business Impact with Animated Counters -->
+      <section id="impact" class="bg-canvas text-on-canvas py-16 lg:py-20">
+        <div class="max-w-[1160px] mx-auto px-page-margin">
+          <div class="max-w-2xl mb-12 flex flex-col gap-3 reveal-item">
+            <div class="flex items-center gap-3">
+              <span class="w-6 h-1 bg-warm-gold" aria-hidden="true"></span>
+              <span class="font-label text-label-md text-deep-navy">Verified Benchmarks</span>
+            </div>
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-deep-navy text-balance">
+              Measurable business impact
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            <div class="reveal-item trisys-cut-card bg-mist border border-outline-subtle border-t-4 border-t-deep-navy p-8 flex flex-col justify-between gap-4">
+              <div class="flex flex-col gap-2">
+                <span class="font-display text-display-lg-mobile lg:text-display-lg text-deep-navy tabular-nums stat-counter" data-target="65" data-prefix="40–" data-suffix="%">40–65%</span>
+                <h3 class="font-headline text-title-md text-deep-navy">Reduction in manual ops hours</h3>
+                <p class="font-body text-body-sm text-on-surface-muted text-pretty">
+                  Across recurring data entry, reconciliation, and internal triage workflows.
+                </p>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-muted pt-3 border-t border-outline-subtle">[Placeholder — verify with client stats]</span>
+            </div>
+
+            <div class="reveal-item trisys-cut-card bg-mist border border-outline-subtle border-t-4 border-t-warm-gold p-8 flex flex-col justify-between gap-4">
+              <div class="flex flex-col gap-2">
+                <span class="font-display text-display-lg-mobile lg:text-display-lg text-deep-navy tabular-nums stat-counter" data-target="150" data-prefix="$" data-suffix="k+">$150k+</span>
+                <h3 class="font-headline text-title-md text-deep-navy">Annualized operational savings</h3>
+                <p class="font-body text-body-sm text-on-surface-muted text-pretty">
+                  Average yearly cost avoided per core system deployed into production.
+                </p>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-muted pt-3 border-t border-outline-subtle">[Placeholder — verify with client stats]</span>
+            </div>
+
+            <div class="reveal-item trisys-cut-card bg-mist border border-outline-subtle border-t-4 border-t-forest-green p-8 flex flex-col justify-between gap-4">
+              <div class="flex flex-col gap-2">
+                <span class="font-display text-display-lg-mobile lg:text-display-lg text-forest-green tabular-nums stat-counter" data-target="6" data-prefix="3–" data-suffix=" wks">3–6 wks</span>
+                <h3 class="font-headline text-title-md text-deep-navy">Time to production delivery</h3>
+                <p class="font-body text-body-sm text-on-surface-muted text-pretty">
+                  From bottleneck audit to live, monitored system with full team handoff.
+                </p>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-muted pt-3 border-t border-outline-subtle">[Placeholder — verify with client stats]</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Divider: White to Forest Green CTA -->
+      <div class="bg-forest-green leading-none" aria-hidden="true">
+        <svg viewBox="0 0 1440 48" preserveAspectRatio="none" class="w-full h-10 block">
+          <polygon points="0,0 1440,0 1440,48 1360,48 1332,0 0,0" fill="#FFFFFF"></polygon>
+          <polygon points="0,0 120,0 92,48 0,48" fill="#FFFFFF"></polygon>
+          <polygon points="120,0 126,0 98,48 92,48" fill="#C3993C"></polygon>
+        </svg>
+      </div>
+
+      <!-- Forest Green CTA Band -->
+      <section id="book-call" class="bg-forest-green text-on-forest-green py-16 lg:py-20">
+        <div class="max-w-[1160px] mx-auto px-page-margin">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center reveal-item">
+            <div class="lg:col-span-8 flex flex-col gap-4">
+              <div class="flex items-center gap-3">
+                <span class="w-6 h-1 bg-warm-gold" aria-hidden="true"></span>
+                <span class="font-label text-label-md text-on-forest-green">Direct Architecture Review</span>
+              </div>
+              <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-forest-green text-balance">
+                Cut operational waste and give your team back hundreds of hours every quarter.
+              </h2>
+            </div>
+            <div class="lg:col-span-4 flex lg:justify-end">
+              <a href="#contact" class="inline-flex items-center justify-center bg-warm-gold text-on-warm-gold px-7 py-4 rounded-xs font-label text-label-lg transition-all duration-state-change hover:bg-warm-gold-tint hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas whitespace-nowrap">
+                <span>Book a 30-minute call</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Divider: Forest Green to Mist Inquiry -->
+      <div class="bg-mist leading-none" aria-hidden="true">
+        <svg viewBox="0 0 1440 48" preserveAspectRatio="none" class="w-full h-10 block">
+          <polygon points="0,0 1440,0 1440,48 1360,48 1332,0 0,0" fill="#164C3E"></polygon>
+          <polygon points="0,0 120,0 92,48 0,48" fill="#164C3E"></polygon>
+          <polygon points="120,0 126,0 98,48 92,48" fill="#C3993C"></polygon>
+        </svg>
+      </div>
+
+      <!-- International Client Inquiry / Contact Block -->
+      <section id="contact" class="bg-mist text-on-mist py-16 lg:py-24">
+        <div class="max-w-[1160px] mx-auto px-page-margin">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            <div class="lg:col-span-5 flex flex-col gap-6 reveal-item">
+              <div class="flex flex-col gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="w-6 h-1 bg-deep-navy" aria-hidden="true"></span>
+                  <span class="font-label text-label-md text-deep-navy">International Client Inquiry</span>
+                </div>
+                <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-deep-navy text-balance">
+                  Tell us what slows your team down
+                </h2>
+                <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                  Share the operational bottleneck, manual workflow, or system gap you want to solve. A senior systems architect—never a junior sales rep—will review your note.
+                </p>
+              </div>
+
+              <div class="bg-canvas border border-outline-subtle border-l-4 border-l-forest-green p-5 flex items-start gap-3">
+                <span class="material-symbols-outlined text-forest-green text-[22px] shrink-0 mt-0.5" aria-hidden="true">schedule</span>
+                <div class="flex flex-col gap-1">
+                  <span class="font-headline text-title-md text-deep-navy text-balance">We respond within 1 business day</span>
+                  <span class="font-body text-body-sm text-on-surface-muted">Direct scheduling across North America, UK, EU, and APAC time zones.</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-4 pt-2 border-t border-outline-subtle">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-deep-navy text-[20px]" aria-hidden="true">mail</span>
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-sm text-on-surface-muted">Direct Email</span>
+                    <a href="mailto:hello@trisys-systems.com" class="font-label text-label-md text-deep-navy hover:text-forest-green transition-colors duration-state-change">hello@trisys-systems.com</a>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-deep-navy text-[20px]" aria-hidden="true">public</span>
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-sm text-on-surface-muted">Engagement Coverage</span>
+                    <span class="font-body text-body-sm text-deep-navy">Remote-first B2B delivery · US, Europe, Middle East & APAC</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 reveal-item">
+              <div class="trisys-cut-card bg-canvas border border-outline-subtle border-t-4 border-t-deep-navy p-8 lg:p-10">
+                <form id="trisys-inquiry-form" class="flex flex-col gap-6" novalidate>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="flex flex-col gap-2">
+                      <label for="inquiry-name" class="font-label text-label-md text-deep-navy">
+                        Full Name <span class="text-forest-green" aria-hidden="true">*</span>
+                      </label>
+                      <input id="inquiry-name" name="fullName" type="text" required placeholder="Elena Rostova" class="w-full bg-mist border border-outline-subtle rounded-xs px-4 py-3 font-body text-body-md text-deep-navy placeholder:text-on-surface-muted/60 focus:border-deep-navy focus:ring-0 focus:outline-none">
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                      <label for="inquiry-email" class="font-label text-label-md text-deep-navy">
+                        Work Email <span class="text-forest-green" aria-hidden="true">*</span>
+                      </label>
+                      <input id="inquiry-email" name="workEmail" type="email" required placeholder="elena@company.com" class="w-full bg-mist border border-outline-subtle rounded-xs px-4 py-3 font-body text-body-md text-deep-navy placeholder:text-on-surface-muted/60 focus:border-deep-navy focus:ring-0 focus:outline-none">
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="flex flex-col gap-2">
+                      <label for="inquiry-company" class="font-label text-label-md text-deep-navy">
+                        Company / Website <span class="font-body text-body-sm text-on-surface-muted">(optional)</span>
+                      </label>
+                      <input id="inquiry-company" name="company" type="text" placeholder="northstarlogistics.com" class="w-full bg-mist border border-outline-subtle rounded-xs px-4 py-3 font-body text-body-md text-deep-navy placeholder:text-on-surface-muted/60 focus:border-deep-navy focus:ring-0 focus:outline-none">
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                      <label for="inquiry-budget" class="font-label text-label-md text-deep-navy">
+                        Estimated budget / timeline <span class="font-body text-body-sm text-on-surface-muted">(optional)</span>
+                      </label>
+                      <select id="inquiry-budget" name="budgetTimeline" class="w-full bg-mist border border-outline-subtle rounded-xs px-4 py-3 font-body text-body-md text-deep-navy focus:border-deep-navy focus:ring-0 focus:outline-none">
+                        <option value="">Select an estimate</option>
+                        <option value="15k-30k-4w">$15k–$30k · 3–4 weeks</option>
+                        <option value="30k-60k-6w">$30k–$60k · 4–6 weeks</option>
+                        <option value="60k-plus-8w">$60k+ · Multi-system roadmap</option>
+                        <option value="unsure">Not sure yet — need architecture audit</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-col gap-2">
+                    <label for="inquiry-problem" class="font-label text-label-md text-deep-navy">
+                      What bottleneck or problem do you want to solve? <span class="text-forest-green" aria-hidden="true">*</span>
+                    </label>
+                    <textarea id="inquiry-problem" name="problem" rows="4" required placeholder="Describe the manual process, disconnected data, or support load costing your team time..." class="w-full bg-mist border border-outline-subtle rounded-xs px-4 py-3 font-body text-body-md text-deep-navy placeholder:text-on-surface-muted/60 focus:border-deep-navy focus:ring-0 focus:outline-none"></textarea>
+                  </div>
+
+                  <div id="inquiry-error" hidden class="bg-error/10 border border-error text-error px-4 py-3 rounded-xs font-body text-body-sm">
+                    Please enter your name, a valid work email, and a brief description of the bottleneck.
+                  </div>
+
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                    <button type="submit" class="inline-flex items-center justify-center bg-warm-gold text-on-warm-gold px-7 py-3.5 rounded-xs font-label text-label-lg transition-all duration-state-change hover:bg-warm-gold-tint hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-navy cursor-pointer">
+                      <span>Send inquiry</span>
+                    </button>
+                    <span class="font-body text-body-sm text-on-surface-muted">
+                      NDA available prior to technical discovery.
+                    </span>
+                  </div>
+
+                  <div id="inquiry-confirmation" hidden class="bg-forest-green-tint border border-forest-green p-4 flex items-center gap-3">
+                    <span class="material-symbols-outlined text-forest-green text-[20px]" aria-hidden="true">check_box</span>
+                    <span class="font-body text-body-sm text-forest-green">
+                      Inquiry received. A senior TRISYS architect will reply within 1 business day.
+                    </span>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Divider: Mist to Deep Navy Footer -->
+      <div class="bg-deep-navy leading-none" aria-hidden="true">
+        <svg viewBox="0 0 1440 48" preserveAspectRatio="none" class="w-full h-10 block">
+          <polygon points="0,0 1440,0 1440,48 1360,48 1332,0 0,0" fill="#F4F6F8"></polygon>
+          <polygon points="0,0 120,0 92,48 0,48" fill="#F4F6F8"></polygon>
+          <polygon points="120,0 126,0 98,48 92,48" fill="#C3993C"></polygon>
+        </svg>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer id="about" class="bg-deep-navy text-on-deep-navy pt-16 pb-10">
+      <div class="max-w-[1160px] mx-auto px-page-margin">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-deep-navy-hover">
+          <div class="md:col-span-4 flex flex-col gap-4">
+            <a href="#" class="flex items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas">
+              <svg width="36" height="32" viewBox="0 0 120 104" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <polygon points="0,104 42,31 56,55 28,104" fill="#FFFFFF"></polygon>
+                <polygon points="48,21 60,0 106,80 78,80" fill="#FFFFFF"></polygon>
+                <polygon points="36,104 50,80 106,80 120,104" fill="#FFFFFF"></polygon>
+              </svg>
+              <div class="flex flex-col">
+                <span class="font-wordmark text-wordmark text-on-deep-navy uppercase leading-none">TRISYS</span>
+                <span class="font-wordmark text-wordmark-sub text-outline uppercase leading-none mt-1">SYSTEMS & INNOVATION</span>
+              </div>
+            </a>
+            <p class="font-body text-body-sm text-outline max-w-xs text-pretty">
+              International B2B systems and AI engineering agency helping founders and COOs eliminate operational bottlenecks.
+            </p>
+          </div>
+
+          <div class="md:col-span-3 flex flex-col gap-3">
+            <h3 class="font-headline text-label-md text-warm-gold">Capabilities</h3>
+            <ul class="flex flex-col gap-2.5">
+              <li><a href="#pillars" class="font-body text-body-sm text-outline hover:text-on-deep-navy transition-colors duration-state-change">AI Automations</a></li>
+              <li><a href="#pillars" class="font-body text-body-sm text-outline hover:text-on-deep-navy transition-colors duration-state-change">RAG & LLM Applications</a></li>
+              <li><a href="#pillars" class="font-body text-body-sm text-outline hover:text-on-deep-navy transition-colors duration-state-change">AI Agents & Triage</a></li>
+              <li><a href="#pillars" class="font-body text-body-sm text-outline hover:text-on-deep-navy transition-colors duration-state-change">Data & Web/App Systems</a></li>
+            </ul>
+          </div>
+
+          <div class="md:col-span-2 flex flex-col gap-3">
+            <h3 class="font-headline text-label-md text-warm-gold">Company</h3>
+            <ul class="flex flex-col gap-2.5">
+              <li><a href="#pillars" class="font-body text-body-sm text-outline hover:text-on-deep-navy transition-colors duration-state-change">How We Help</a></li>
+              <li><a href="#workflow" class="font-body text-body-sm text-outline hover:text-on-deep-navy transition-colors duration-state-change">Delivery Workflow</a></li>
+              <li><a href="#outcomes" class="font-body text-body-sm text-outline hover:text-on-deep-navy transition-colors duration-state-change">Case Studies</a></li>
+              <li><a href="#impact" class="font-body text-body-sm text-outline hover:text-on-deep-navy transition-colors duration-state-change">Business Impact</a></li>
+            </ul>
+          </div>
+
+          <div class="md:col-span-3 flex flex-col gap-3">
+            <h3 class="font-headline text-label-md text-warm-gold">Connect</h3>
+            <ul class="flex flex-col gap-2.5">
+              <li><a href="#contact" class="font-body text-body-sm text-outline hover:text-on-deep-navy transition-colors duration-state-change">Book a 30-minute call</a></li>
+              <li><a href="#contact" class="font-body text-body-sm text-outline hover:text-on-deep-navy transition-colors duration-state-change">Client Inquiry Form</a></li>
+              <li><a href="mailto:hello@trisys-systems.com" class="font-body text-body-sm text-outline hover:text-on-deep-navy transition-colors duration-state-change">hello@trisys-systems.com</a></li>
+              <li><span class="font-body text-body-sm text-outline">1-Business-Day Response</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <span class="font-body text-body-sm text-outline">
+            © 2026 TRISYS Systems & Innovation. All rights reserved.
+          </span>
+          <div class="flex items-center gap-6">
+            <a href="#contact" class="font-body text-body-sm text-outline hover:text-on-deep-navy transition-colors duration-state-change">Privacy Policy</a>
+            <a href="#contact" class="font-body text-body-sm text-outline hover:text-on-deep-navy transition-colors duration-state-change">Security & NDA</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Scroll progress bar & sticky header elevation
+      var scrollBar = document.getElementById('scroll-progress-bar');
+      var siteHeader = document.getElementById('site-header');
+      window.addEventListener('scroll', function () {
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var scrolled = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+        if (scrollBar) scrollBar.style.width = scrolled + '%';
+        if (siteHeader) {
+          siteHeader.classList.toggle('shadow-sm', window.scrollY > 8);
+        }
+      }, { passive: true });
+
+      // Subtle pointer tilt/glide on Hero VFX card
+      var heroVfxCard = document.getElementById('hero-vfx-card');
+      if (heroVfxCard && !prefersReducedMotion) {
+        heroVfxCard.addEventListener('mousemove', function (e) {
+          var rect = heroVfxCard.getBoundingClientRect();
+          var x = (e.clientX - rect.left) / rect.width - 0.5;
+          var y = (e.clientY - rect.top) / rect.height - 0.5;
+          heroVfxCard.style.transform = 'perspective(900px) rotateY(' + (x * 6).toFixed(2) + 'deg) rotateX(' + (-y * 6).toFixed(2) + 'deg)';
+        });
+        heroVfxCard.addEventListener('mouseleave', function () {
+          heroVfxCard.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg)';
+        });
+      }
+
+      // Live telemetry status cycle
+      var telemetryEl = document.getElementById('live-telemetry-readout');
+      var telemetryStates = [
+        'Pipeline Active · 99.98%',
+        'RAG Index Synced · 18ms',
+        'Agents Running · 0 Errors'
+      ];
+      var telemetryIdx = 0;
+      if (telemetryEl && !prefersReducedMotion) {
+        setInterval(function () {
+          telemetryIdx = (telemetryIdx + 1) % telemetryStates.length;
+          telemetryEl.textContent = telemetryStates[telemetryIdx];
+        }, 2800);
+      }
+
+      // Mobile nav toggle
+      var menuBtn = document.getElementById('mobile-menu-btn');
+      var mobileDrawer = document.getElementById('mobile-nav-drawer');
+      if (menuBtn && mobileDrawer) {
+        menuBtn.addEventListener('click', function () {
+          var isHidden = mobileDrawer.hasAttribute('hidden');
+          if (isHidden) {
+            mobileDrawer.removeAttribute('hidden');
+            menuBtn.setAttribute('aria-expanded', 'true');
+          } else {
+            mobileDrawer.setAttribute('hidden', '');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+        document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
+          link.addEventListener('click', function () {
+            mobileDrawer.setAttribute('hidden', '');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      // Scroll reveal observer with stagger
+      var revealEls = document.querySelectorAll('.reveal-item');
+      if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+        revealEls.forEach(function (el) { el.classList.add('is-visible'); });
+      } else {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry, idx) {
+            if (entry.isIntersecting) {
+              setTimeout(function () {
+                entry.target.classList.add('is-visible');
+              }, idx * 70);
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        revealEls.forEach(function (el) { observer.observe(el); });
+      }
+
+      // Animated metric counters on scroll
+      var counters = document.querySelectorAll('.stat-counter');
+      function animateCounter(el) {
+        var target = parseInt(el.getAttribute('data-target') || '0', 10);
+        var prefix = el.getAttribute('data-prefix') || '';
+        var suffix = el.getAttribute('data-suffix') || '';
+        if (prefersReducedMotion || !target) {
+          el.textContent = prefix + target + suffix;
+          return;
+        }
+        var duration = 900;
+        var startTime = null;
+        function step(now) {
+          if (!startTime) startTime = now;
+          var progress = Math.min(1, (now - startTime) / duration);
+          var eased = 1 - Math.pow(1 - progress, 3);
+          var current = Math.round(eased * target);
+          el.textContent = prefix + current + suffix;
+          if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      if (counters.length) {
+        if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+          counters.forEach(animateCounter);
+        } else {
+          var counterObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                animateCounter(entry.target);
+                counterObserver.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.25 });
+          counters.forEach(function (c) { counterObserver.observe(c); });
+        }
+      }
+
+      // Interactive 3-step workflow progress + auto-cycle toggle
+      var stepCards = document.querySelectorAll('.workflow-step-card');
+      var progressBar = document.getElementById('workflow-progress-bar');
+      var widthClasses = { '1': 'w-1/3', '2': 'w-2/3', '3': 'w-full' };
+      var currentStep = 1;
+      var autoCycle = !prefersReducedMotion;
+
+      function setActiveWorkflowStep(stepNum) {
+        var stepStr = String(stepNum);
+        currentStep = Number(stepNum);
+        if (progressBar && widthClasses[stepStr]) {
+          progressBar.classList.remove('w-1/3', 'w-2/3', 'w-full');
+          progressBar.classList.add(widthClasses[stepStr]);
+        }
+        stepCards.forEach(function (item) {
+          var isSelected = item.getAttribute('data-workflow-step') === stepStr;
+          item.classList.toggle('bg-deep-navy-hover', isSelected);
+          item.classList.toggle('bg-deep-navy', !isSelected);
+          item.classList.toggle('border-warm-gold', isSelected);
+          item.classList.toggle('border-outline/30', !isSelected);
+
+          var badge = item.querySelector('.workflow-status-badge');
+          if (badge) {
+            badge.classList.toggle('bg-forest-green', isSelected);
+            badge.classList.toggle('text-on-forest-green', isSelected);
+            badge.classList.toggle('bg-deep-navy-hover', !isSelected);
+            badge.classList.toggle('text-outline', !isSelected);
+          }
+        });
+      }
+
+      stepCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          autoCycle = false;
+          if (cycleLabel) cycleLabel.textContent = 'Auto-Cycle: OFF';
+          setActiveWorkflowStep(card.getAttribute('data-workflow-step'));
+        });
+      });
+
+      var cycleBtn = document.getElementById('toggle-workflow-cycle');
+      var cycleLabel = document.getElementById('workflow-cycle-label');
+      if (cycleLabel && !autoCycle) {
+        cycleLabel.textContent = 'Auto-Cycle: OFF';
+      }
+      if (cycleBtn && cycleLabel) {
+        cycleBtn.addEventListener('click', function () {
+          autoCycle = !autoCycle;
+          cycleLabel.textContent = autoCycle ? 'Auto-Cycle: ON' : 'Auto-Cycle: OFF';
+        });
+      }
+
+      setInterval(function () {
+        if (!autoCycle) return;
+        var next = currentStep >= 3 ? 1 : currentStep + 1;
+        setActiveWorkflowStep(next);
+      }, 3200);
+
+      // Interactive case-study pillar filter
+      var filterButtons = document.querySelectorAll('.case-filter-btn');
+      var caseCards = document.querySelectorAll('.case-study-card');
+
+      filterButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var filter = btn.getAttribute('data-filter');
+          filterButtons.forEach(function (b) {
+            var active = b === btn;
+            b.classList.toggle('bg-deep-navy', active);
+            b.classList.toggle('text-on-deep-navy', active);
+            b.classList.toggle('bg-canvas', !active);
+            b.classList.toggle('text-deep-navy', !active);
+            b.classList.toggle('border', !active);
+            b.classList.toggle('border-outline-subtle', !active);
+          });
+
+          caseCards.forEach(function (card) {
+            var pillar = card.getAttribute('data-pillar');
+            var show = filter === 'all' || pillar === filter;
+            if (show) {
+              card.removeAttribute('hidden');
+            } else {
+              card.setAttribute('hidden', '');
+            }
+          });
+        });
+      });
+
+      // Inquiry form validation & confirmation
+      var inquiryForm = document.getElementById('trisys-inquiry-form');
+      var inquiryError = document.getElementById('inquiry-error');
+      var inquiryConfirmation = document.getElementById('inquiry-confirmation');
+      if (inquiryForm && inquiryConfirmation) {
+        inquiryForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var nameVal = (document.getElementById('inquiry-name')?.value || '').trim();
+          var emailVal = (document.getElementById('inquiry-email')?.value || '').trim();
+          var problemVal = (document.getElementById('inquiry-problem')?.value || '').trim();
+          var validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
+
+          if (!nameVal || !validEmail || !problemVal) {
+            if (inquiryError) inquiryError.removeAttribute('hidden');
+            inquiryConfirmation.setAttribute('hidden', '');
+            return;
+          }
+          if (inquiryError) inquiryError.setAttribute('hidden', '');
+          inquiryConfirmation.removeAttribute('hidden');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
