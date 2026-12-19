@@ -1,6 +1,7 @@
 import { Logo } from "@/components/ui/Logo";
 import { SmartLink } from "@/components/ui/SmartLink";
-import { bookingLink, footerNav, routes, type NavLink } from "@/config/site";
+import { getFeatures, type Features } from "@/config/features";
+import { bookingLink, footerNav, routes, visibleLinks, type NavLink } from "@/config/site";
 import { footerCopy } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { focusRing } from "@/lib/styles";
@@ -39,7 +40,7 @@ function LinkList({ links, labelledBy }: { links: readonly NavLink[]; labelledBy
 }
 
 /** Site footer (design l. 986–1048, ARD FR-10). */
-export function Footer() {
+export function Footer({ features = getFeatures() }: { features?: Features } = {}) {
   return (
     <footer className="bg-deep-navy pt-16 pb-10 text-on-deep-navy">
       <div className="mx-auto max-w-[1160px] px-page-margin">
@@ -69,7 +70,10 @@ export function Footer() {
 
           <div className="flex flex-col gap-3 md:col-span-2">
             <ColumnHeading id="footer-company">{footerCopy.columns.company}</ColumnHeading>
-            <LinkList links={footerNav.company} labelledBy="footer-company" />
+            <LinkList
+              links={visibleLinks(footerNav.company, features)}
+              labelledBy="footer-company"
+            />
           </div>
 
           <div className="flex flex-col gap-3 md:col-span-3">
