@@ -140,4 +140,47 @@
     background-color: var(--color-canvas);
     color: var(--color-on-canvas);
   }
+
+  /* Anchor targets land below the 72 px sticky header, not under it. */
+  [id] {
+    scroll-margin-top: 88px;
+  }
+
+  /* Safety net: anything without its own focus style still gets a visible ring. */
+  :focus-visible {
+    outline: 2px solid var(--color-deep-navy);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Header elevation once the page scrolls (design l. 1064), set by ScrollProgress. */
+  html[data-scrolled="true"] .site-header {
+    box-shadow:
+      0 1px 3px 0 rgb(0 0 0 / 0.1),
+      0 1px 2px -1px rgb(0 0 0 / 0.1);
+  }
+
+  /* Visually hidden until focused, then pinned above the header. */
+  .skip-link {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 70;
+    padding: 12px 16px;
+    border-radius: var(--radius-xs);
+    background-color: var(--color-deep-navy);
+    color: var(--color-on-deep-navy);
+    font-family: var(--font-label);
+    font-size: var(--text-label-md);
+    font-weight: 600;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(0);
+    /* Navy ring (not gold) so it reaches 3:1 against the white header behind it. */
+    outline: 2px solid var(--color-deep-navy);
+    outline-offset: 2px;
+  }
 }

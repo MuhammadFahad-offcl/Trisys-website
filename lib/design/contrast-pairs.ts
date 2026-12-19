@@ -1,0 +1,1070 @@
+/**
+ * Every foreground/background colour pair used on the site, with the WCAG
+ * requirement it must meet. Checked by tests/unit/contrast.test.ts.
+ *
+ * - `text` (4.5:1) and `large-text` (3:1): WCAG 1.4.3.
+ * - `ui` (3:1): WCAG 1.4.11. Form control boundaries, selected-state
+ *   indicators, focus rings and icons that are the only label of a control.
+ * - `decorative`: no requirement (dividers, card outlines on controls already
+ *   identified by their text, accent bars). Each needs a written reason.
+ *
+ * `bg` is a stack, bottom first: the first layer is opaque and later layers
+ * are composited on top with their alpha (e.g. the 95 % header over navy).
+ * Pairs for sections built in later phases come straight from the design and
+ * owner decisions, so those phases are held to them as they land.
+ */
+
+export type ColorToken =
+  | "canvas"
+  | "mist"
+  | "deep-navy"
+  | "deep-navy-hover"
+  | "warm-gold"
+  | "warm-gold-tint"
+  | "forest-green"
+  | "forest-green-tint"
+  | "on-surface-muted"
+  | "outline"
+  | "outline-subtle"
+  | "error"
+  | "input-border"
+  | "placeholder"
+  // Aliases that resolve to the same hex as a base token.
+  | "on-canvas"
+  | "on-mist"
+  | "on-deep-navy"
+  | "on-warm-gold"
+  | "on-forest-green"
+  | "on-error";
+
+export interface Paint {
+  token: ColorToken;
+  /** 0–1; omitted means opaque. */
+  alpha?: number;
+}
+
+export type PairKind = "text" | "large-text" | "ui" | "decorative";
+export type PairState =
+  "default" | "hover" | "focus" | "active" | "disabled" | "placeholder" | "error" | "success";
+
+export interface ContrastPair {
+  id: string;
+  /** Where it appears (component and design line). */
+  usage: string;
+  state: PairState;
+  kind: PairKind;
+  fg: Paint;
+  bg: readonly [Paint, ...Paint[]];
+  /** Phase in which the UI using this pair is built. */
+  phase: number;
+  /** Required for `decorative` pairs. */
+  reason?: string;
+}
+
+const c = (token: ColorToken, alpha?: number): Paint =>
+  alpha === undefined ? { token } : { token, alpha };
+
+/** The translucent header (bg-canvas/95) is worst-case over the navy sections. */
+const HEADER_BG = [c("deep-navy"), c("canvas", 0.95)] as const;
+
+type PairInput = Omit<ContrastPair, "state"> & { state?: PairState };
+const pair = ({ state = "default", ...rest }: PairInput): ContrastPair => ({ state, ...rest });
+
+export const CONTRAST_PAIRS: readonly ContrastPair[] = [
+  // ---------------------------------------------------------------- Base (Phase 1–2)
+  pair({
+    id: "body.canvas",
+    usage: "Default body text (<body> text-on-canvas)",
+    kind: "text",
+    fg: c("on-canvas"),
+    bg: [c("canvas")],
+    phase: 1,
+  }),
+  pair({
+    id: "body.mist",
+    usage: "Default text on mist sections (text-on-mist, l. 293)",
+    kind: "text",
+    fg: c("on-mist"),
+    bg: [c("mist")],
+    phase: 3,
+  }),
+
+  // ---------------------------------------------------------------- Header (Phase 2)
+  pair({
+    id: "header.nav",
+    usage: "Header desktop nav links (l. 265)",
+    kind: "text",
+    fg: c("deep-navy"),
+    bg: HEADER_BG,
+    phase: 2,
+  }),
+  pair({
+    id: "header.nav.hover",
+    usage: "Header nav link hover (l. 265)",
+    state: "hover",
+    kind: "text",
+    fg: c("forest-green"),
+    bg: HEADER_BG,
+    phase: 2,
+  }),
+  pair({
+    id: "header.nav.underline",
+    usage: "Header nav gold underline on hover/focus",
+    state: "hover",
+    kind: "decorative",
+    fg: c("warm-gold"),
+    bg: HEADER_BG,
+    phase: 2,
+    reason: "Reinforces the colour change; the link text and focus ring carry the state.",
+  }),
+  pair({
+    id: "header.wordmark",
+    usage: "Logo wordmark TRISYS (l. 259)",
+    kind: "text",
+    fg: c("deep-navy"),
+    bg: HEADER_BG,
+    phase: 2,
+  }),
+  pair({
+    id: "header.tagline",
+    usage: "Logo sub-line SYSTEMS & INNOVATION, 12px (l. 260)",
+    kind: "text",
+    fg: c("on-surface-muted"),
+    bg: HEADER_BG,
+    phase: 2,
+  }),
+  pair({
+    id: "header.border",
+    usage: "Header bottom border",
+    kind: "decorative",
+    fg: c("outline-subtle"),
+    bg: [c("canvas")],
+    phase: 2,
+    reason: "Surface separator, not a control boundary.",
+  }),
+  pair({
+    id: "header.focus",
+    usage: "Focus ring on header links and logo",
+    state: "focus",
+    kind: "ui",
+    fg: c("deep-navy"),
+    bg: HEADER_BG,
+    phase: 2,
+  }),
+  pair({
+    id: "menu.icon",
+    usage: "Mobile menu toggle icon, the control's only visible label (l. 277)",
+    kind: "ui",
+    fg: c("deep-navy"),
+    bg: [c("canvas")],
+    phase: 2,
+  }),
+  pair({
+    id: "menu.icon.hover",
+    usage: "Mobile menu toggle hover background (l. 276)",
+    state: "hover",
+    kind: "ui",
+    fg: c("deep-navy"),
+    bg: [c("mist")],
+    phase: 2,
+  }),
+  pair({
+    id: "menu.border",
+    usage: "Mobile menu toggle border",
+    kind: "decorative",
+    fg: c("outline-subtle"),
+    bg: [c("canvas")],
+    phase: 2,
+    reason: "The icon (>= 3:1) identifies the control; the border is styling.",
+  }),
+  pair({
+    id: "menu.focus",
+    usage: "Mobile menu toggle focus ring",
+    state: "focus",
+    kind: "ui",
+    fg: c("deep-navy"),
+    bg: [c("canvas")],
+    phase: 2,
+  }),
+  pair({
+    id: "drawer.link",
+    usage: "Mobile drawer links (l. 283)",
+    kind: "text",
+    fg: c("deep-navy"),
+    bg: [c("canvas")],
+    phase: 2,
+  }),
+  pair({
+    id: "drawer.link.hover",
+    usage: "Mobile drawer link hover",
+    state: "hover",
+    kind: "text",
+    fg: c("forest-green"),
+    bg: [c("canvas")],
+    phase: 2,
+  }),
+  pair({
+    id: "skip.text",
+    usage: "Skip link",
+    state: "focus",
+    kind: "text",
+    fg: c("on-deep-navy"),
+    bg: [c("deep-navy")],
+    phase: 2,
+  }),
+  pair({
+    id: "skip.focus",
+    usage: "Skip link focus ring over the header",
+    state: "focus",
+    kind: "ui",
+    fg: c("deep-navy"),
+    bg: [c("canvas")],
+    phase: 2,
+  }),
+
+  // ------------------------------------------------- Primary CTA "Book a call" (Phases 2, 3, 6)
+  pair({
+    id: "cta.primary",
+    usage: "Gold CTA text (l. 272, 314, 841, 955)",
+    kind: "text",
+    fg: c("on-warm-gold"),
+    bg: [c("warm-gold")],
+    phase: 2,
+  }),
+  pair({
+    id: "cta.primary.hover",
+    usage: "Gold CTA hover (bg-warm-gold-tint)",
+    state: "hover",
+    kind: "text",
+    fg: c("on-warm-gold"),
+    bg: [c("warm-gold-tint")],
+    phase: 2,
+  }),
+  pair({
+    id: "cta.primary.disabled",
+    usage: "Submit button while sending (bg-warm-gold/60 on the form card)",
+    state: "disabled",
+    kind: "text",
+    fg: c("on-warm-gold"),
+    bg: [c("canvas"), c("warm-gold", 0.6)],
+    phase: 6,
+  }),
+  pair({
+    id: "cta.primary.focus.light",
+    usage: "Gold CTA focus ring on canvas",
+    state: "focus",
+    kind: "ui",
+    fg: c("deep-navy"),
+    bg: [c("canvas")],
+    phase: 2,
+  }),
+  pair({
+    id: "cta.primary.focus.mist",
+    usage: "Gold CTA focus ring on mist",
+    state: "focus",
+    kind: "ui",
+    fg: c("deep-navy"),
+    bg: [c("mist")],
+    phase: 3,
+  }),
+  pair({
+    id: "cta.primary.focus.forest",
+    usage: "CTA band button focus ring (outline-canvas, l. 841)",
+    state: "focus",
+    kind: "ui",
+    fg: c("canvas"),
+    bg: [c("forest-green")],
+    phase: 3,
+  }),
+
+  // ---------------------------------------------------------------- Footer (Phase 2)
+  pair({
+    id: "footer.wordmark",
+    usage: "Footer wordmark (l. 998)",
+    kind: "text",
+    fg: c("on-deep-navy"),
+    bg: [c("deep-navy")],
+    phase: 2,
+  }),
+  pair({
+    id: "footer.tagline",
+    usage: "Footer tagline and blurb (l. 999, 1002)",
+    kind: "text",
+    fg: c("outline"),
+    bg: [c("deep-navy")],
+    phase: 2,
+  }),
+  pair({
+    id: "footer.heading",
+    usage: "Footer column headings (l. 1008)",
+    kind: "text",
+    fg: c("warm-gold"),
+    bg: [c("deep-navy")],
+    phase: 2,
+  }),
+  pair({
+    id: "footer.link",
+    usage: "Footer links and © line (l. 1010)",
+    kind: "text",
+    fg: c("outline"),
+    bg: [c("deep-navy")],
+    phase: 2,
+  }),
+  pair({
+    id: "footer.link.hover",
+    usage: "Footer link hover",
+    state: "hover",
+    kind: "text",
+    fg: c("on-deep-navy"),
+    bg: [c("deep-navy")],
+    phase: 2,
+  }),
+  pair({
+    id: "footer.focus",
+    usage: "Footer link focus ring",
+    state: "focus",
+    kind: "ui",
+    fg: c("warm-gold"),
+    bg: [c("deep-navy")],
+    phase: 2,
+  }),
+  pair({
+    id: "footer.logo.focus",
+    usage: "Footer logo focus ring (outline-canvas, l. 991)",
+    state: "focus",
+    kind: "ui",
+    fg: c("canvas"),
+    bg: [c("deep-navy")],
+    phase: 2,
+  }),
+  pair({
+    id: "footer.rule",
+    usage: "Footer divider rule",
+    kind: "decorative",
+    fg: c("deep-navy-hover"),
+    bg: [c("deep-navy")],
+    phase: 2,
+    reason: "Surface separator.",
+  }),
+
+  // ----------------------------------------------------------------- Hero (Phase 3)
+  pair({
+    id: "hero.badge",
+    usage: "Hero badge text (l. 299)",
+    kind: "text",
+    fg: c("forest-green"),
+    bg: [c("forest-green-tint")],
+    phase: 3,
+  }),
+  pair({
+    id: "hero.badge.border",
+    usage: "Hero badge border",
+    kind: "decorative",
+    fg: c("forest-green"),
+    bg: [c("mist")],
+    phase: 3,
+    reason: "Non-interactive label.",
+  }),
+  pair({
+    id: "hero.h1",
+    usage: "Hero H1 and stat values (l. 305, 325)",
+    kind: "large-text",
+    fg: c("deep-navy"),
+    bg: [c("mist")],
+    phase: 3,
+  }),
+  pair({
+    id: "hero.body",
+    usage: "Hero sub-copy and stat labels (l. 309, 326)",
+    kind: "text",
+    fg: c("on-surface-muted"),
+    bg: [c("mist")],
+    phase: 3,
+  }),
+  pair({
+    id: "cta.secondary",
+    usage: "'See how it works' text (l. 318)",
+    kind: "text",
+    fg: c("forest-green"),
+    bg: [c("canvas")],
+    phase: 3,
+  }),
+  pair({
+    id: "cta.secondary.border",
+    usage: "'See how it works' border on mist",
+    kind: "ui",
+    fg: c("forest-green"),
+    bg: [c("mist")],
+    phase: 3,
+  }),
+  pair({
+    id: "cta.secondary.hover",
+    usage: "'See how it works' hover",
+    state: "hover",
+    kind: "text",
+    fg: c("on-forest-green"),
+    bg: [c("forest-green")],
+    phase: 3,
+  }),
+  pair({
+    id: "cta.secondary.focus",
+    usage: "'See how it works' focus ring",
+    state: "focus",
+    kind: "ui",
+    fg: c("forest-green"),
+    bg: [c("mist")],
+    phase: 3,
+  }),
+  pair({
+    id: "hero.card.label",
+    usage: "Hero card header/footer labels (l. 346, 408)",
+    kind: "text",
+    fg: c("deep-navy"),
+    bg: [c("canvas")],
+    phase: 3,
+  }),
+  pair({
+    id: "hero.card.muted",
+    usage: "Hero card 'Three pieces, one system' and 'Illustrative'",
+    kind: "text",
+    fg: c("on-surface-muted"),
+    bg: [c("canvas")],
+    phase: 3,
+  }),
+  pair({
+    id: "hero.telemetry",
+    usage: "Telemetry readout (l. 349)",
+    kind: "text",
+    fg: c("forest-green"),
+    bg: [c("canvas")],
+    phase: 3,
+  }),
+  pair({
+    id: "hero.diagram.label",
+    usage: "Diagram labels 01/02 (11px, l. 401)",
+    kind: "text",
+    fg: c("deep-navy"),
+    bg: [c("canvas")],
+    phase: 3,
+  }),
+  pair({
+    id: "hero.diagram.label.forest",
+    usage: "Diagram label 03 DELIVERY (l. 403)",
+    kind: "text",
+    fg: c("forest-green"),
+    bg: [c("canvas")],
+    phase: 3,
+  }),
+  pair({
+    id: "hero.card.border",
+    usage: "Hero card and stat rule borders",
+    kind: "decorative",
+    fg: c("outline-subtle"),
+    bg: [c("mist")],
+    phase: 3,
+    reason: "Card outline, not a control.",
+  }),
+
+  // --------------------------------------------------------------- Ticker (Phase 3)
+  pair({
+    id: "ticker.text",
+    usage: "Ticker items (l. 421)",
+    kind: "text",
+    fg: c("on-deep-navy"),
+    bg: [c("deep-navy")],
+    phase: 3,
+  }),
+  pair({
+    id: "ticker.accent",
+    usage: "Ticker gold items (l. 420)",
+    kind: "text",
+    fg: c("warm-gold"),
+    bg: [c("deep-navy")],
+    phase: 3,
+  }),
+  pair({
+    id: "ticker.pause.icon",
+    usage: "Ticker pause/play button icon (Q10)",
+    kind: "ui",
+    fg: c("warm-gold"),
+    bg: [c("deep-navy")],
+    phase: 3,
+  }),
+  pair({
+    id: "ticker.pause.focus",
+    usage: "Ticker pause/play focus ring",
+    state: "focus",
+    kind: "ui",
+    fg: c("warm-gold"),
+    bg: [c("deep-navy")],
+    phase: 3,
+  }),
+
+  // -------------------------------------------------- Section headers and cards (Phase 3)
+  pair({
+    id: "section.eyebrow.canvas",
+    usage: "Eyebrow labels on canvas (l. 455, 774)",
+    kind: "text",
+    fg: c("deep-navy"),
+    bg: [c("canvas")],
+    phase: 3,
+  }),
+  pair({
+    id: "section.heading.canvas",
+    usage: "H2s on canvas (l. 457, 776)",
+    kind: "large-text",
+    fg: c("deep-navy"),
+    bg: [c("canvas")],
+    phase: 3,
+  }),
+  pair({
+    id: "section.body.canvas",
+    usage: "Section intro text on canvas (l. 460)",
+    kind: "text",
+    fg: c("on-surface-muted"),
+    bg: [c("canvas")],
+    phase: 3,
+  }),
+  pair({
+    id: "card.mist.title",
+    usage: "Pillar/impact card titles and list items on mist (l. 469, 476)",
+    kind: "text",
+    fg: c("deep-navy"),
+    bg: [c("mist")],
+    phase: 3,
+  }),
+  pair({
+    id: "card.mist.body",
+    usage: "Pillar/impact card body and labels on mist (l. 472, 491)",
+    kind: "text",
+    fg: c("on-surface-muted"),
+    bg: [c("mist")],
+    phase: 3,
+  }),
+  pair({
+    id: "card.mist.forest",
+    usage: "'Production Ready' / '03' and forest stat (l. 551, 806)",
+    kind: "text",
+    fg: c("forest-green"),
+    bg: [c("mist")],
+    phase: 3,
+  }),
+  pair({
+    id: "card.border",
+    usage: "Card outlines (outline-subtle) on canvas",
+    kind: "decorative",
+    fg: c("outline-subtle"),
+    bg: [c("canvas")],
+    phase: 3,
+    reason: "Card outline, not a control.",
+  }),
+  pair({
+    id: "card.accent",
+    usage: "Card top accent bars (navy/gold/forest)",
+    kind: "decorative",
+    fg: c("warm-gold"),
+    bg: [c("canvas")],
+    phase: 3,
+    reason: "Brand accent; the pillar is also named in text.",
+  }),
+
+  // ------------------------------------------------------------- Workflow (Phases 3–4)
+  pair({
+    id: "workflow.eyebrow",
+    usage: "Workflow eyebrow (l. 575)",
+    kind: "text",
+    fg: c("warm-gold"),
+    bg: [c("deep-navy")],
+    phase: 3,
+  }),
+  pair({
+    id: "workflow.heading",
+    usage: "Workflow H2 (l. 577)",
+    kind: "large-text",
+    fg: c("on-deep-navy"),
+    bg: [c("deep-navy")],
+    phase: 3,
+  }),
+  pair({
+    id: "workflow.body",
+    usage: "Workflow intro and inactive step body (l. 580, 622)",
+    kind: "text",
+    fg: c("outline"),
+    bg: [c("deep-navy")],
+    phase: 3,
+  }),
+  pair({
+    id: "workflow.toggle",
+    usage: "Auto-cycle toggle text (l. 584)",
+    kind: "text",
+    fg: c("warm-gold"),
+    bg: [c("deep-navy-hover")],
+    phase: 3,
+  }),
+  pair({
+    id: "workflow.toggle.border",
+    usage: "Auto-cycle toggle border (border-warm-gold/60)",
+    kind: "decorative",
+    fg: c("warm-gold", 0.6),
+    bg: [c("deep-navy")],
+    phase: 3,
+    reason: "The toggle's text label identifies it; state is in its text and aria-pressed.",
+  }),
+  pair({
+    id: "workflow.focus",
+    usage: "Workflow toggle and step focus ring (l. 596)",
+    state: "focus",
+    kind: "ui",
+    fg: c("warm-gold"),
+    bg: [c("deep-navy")],
+    phase: 3,
+  }),
+  pair({
+    id: "workflow.step.active.border",
+    usage: "Active step border, the selected-state indicator (l. 596)",
+    state: "active",
+    kind: "ui",
+    fg: c("warm-gold"),
+    bg: [c("deep-navy")],
+    phase: 4,
+  }),
+  pair({
+    id: "workflow.step.active.title",
+    usage: "Active step title and body (l. 604)",
+    state: "active",
+    kind: "text",
+    fg: c("on-deep-navy"),
+    bg: [c("deep-navy-hover")],
+    phase: 3,
+  }),
+  pair({
+    id: "workflow.step.active.body",
+    usage: "Active step body (l. 605)",
+    state: "active",
+    kind: "text",
+    fg: c("outline"),
+    bg: [c("deep-navy-hover")],
+    phase: 3,
+  }),
+  pair({
+    id: "workflow.step.active.meta",
+    usage: "Active step 'Week 1 · Discovery' (l. 609)",
+    state: "active",
+    kind: "text",
+    fg: c("warm-gold"),
+    bg: [c("deep-navy-hover")],
+    phase: 3,
+  }),
+  pair({
+    id: "workflow.step.number.active",
+    usage: "Active step number chip (l. 598)",
+    state: "active",
+    kind: "text",
+    fg: c("on-warm-gold"),
+    bg: [c("warm-gold")],
+    phase: 3,
+  }),
+  pair({
+    id: "workflow.step.badge.active",
+    usage: "'Active Stage' badge (l. 599)",
+    state: "active",
+    kind: "text",
+    fg: c("on-forest-green"),
+    bg: [c("forest-green")],
+    phase: 3,
+  }),
+  pair({
+    id: "workflow.step.title",
+    usage: "Inactive step title (l. 621)",
+    kind: "text",
+    fg: c("on-deep-navy"),
+    bg: [c("deep-navy")],
+    phase: 3,
+  }),
+  pair({
+    id: "workflow.step.number",
+    usage: "Inactive step number chip (l. 616)",
+    kind: "text",
+    fg: c("on-deep-navy"),
+    bg: [c("deep-navy-hover")],
+    phase: 3,
+  }),
+  pair({
+    id: "workflow.step.badge",
+    usage: "Inactive step badge (l. 617)",
+    kind: "text",
+    fg: c("outline"),
+    bg: [c("deep-navy-hover")],
+    phase: 3,
+  }),
+  pair({
+    id: "workflow.step.border",
+    usage: "Inactive step border (border-outline/30)",
+    kind: "decorative",
+    fg: c("outline", 0.3),
+    bg: [c("deep-navy")],
+    phase: 3,
+    reason: "Steps are buttons named by their text; the active border carries the selected state.",
+  }),
+  pair({
+    id: "workflow.step.hover.border",
+    usage: "Inactive step hover border (l. 614)",
+    state: "hover",
+    kind: "ui",
+    fg: c("warm-gold"),
+    bg: [c("deep-navy")],
+    phase: 3,
+  }),
+  pair({
+    id: "workflow.progress",
+    usage: "Progress rail (gold on deep-navy-hover)",
+    kind: "decorative",
+    fg: c("warm-gold"),
+    bg: [c("deep-navy-hover")],
+    phase: 4,
+    reason: "aria-hidden; the active step carries the same information.",
+  }),
+
+  // --------------------------------------------------------- Case studies (Phases 3–4)
+  pair({
+    id: "cases.eyebrow",
+    usage: "Case studies eyebrow (l. 668)",
+    kind: "text",
+    fg: c("forest-green"),
+    bg: [c("mist")],
+    phase: 3,
+  }),
+  pair({
+    id: "cases.heading",
+    usage: "Case studies H2 (l. 670)",
+    kind: "large-text",
+    fg: c("deep-navy"),
+    bg: [c("mist")],
+    phase: 3,
+  }),
+  pair({
+    id: "filter.active",
+    usage: "Active filter button text (l. 676)",
+    state: "active",
+    kind: "text",
+    fg: c("on-deep-navy"),
+    bg: [c("deep-navy")],
+    phase: 4,
+  }),
+  pair({
+    id: "filter.active.fill",
+    usage: "Active filter fill vs section, the pressed-state indicator",
+    state: "active",
+    kind: "ui",
+    fg: c("deep-navy"),
+    bg: [c("mist")],
+    phase: 4,
+  }),
+  pair({
+    id: "filter.inactive",
+    usage: "Inactive filter button text (l. 677)",
+    kind: "text",
+    fg: c("deep-navy"),
+    bg: [c("canvas")],
+    phase: 4,
+  }),
+  pair({
+    id: "filter.inactive.border",
+    usage: "Inactive filter border",
+    kind: "decorative",
+    fg: c("outline-subtle"),
+    bg: [c("mist")],
+    phase: 4,
+    reason: "Buttons are named by their text; the pressed state uses the navy fill.",
+  }),
+  pair({
+    id: "filter.hover.border",
+    usage: "Inactive filter hover border (l. 677)",
+    state: "hover",
+    kind: "ui",
+    fg: c("deep-navy"),
+    bg: [c("mist")],
+    phase: 4,
+  }),
+  pair({
+    id: "filter.focus",
+    usage: "Filter button focus ring",
+    state: "focus",
+    kind: "ui",
+    fg: c("deep-navy"),
+    bg: [c("mist")],
+    phase: 4,
+  }),
+  pair({
+    id: "case.title",
+    usage: "Case card title and stack (l. 690, 696)",
+    kind: "text",
+    fg: c("deep-navy"),
+    bg: [c("canvas")],
+    phase: 3,
+  }),
+  pair({
+    id: "case.body",
+    usage: "Case card body, labels and 'Example engagement' (l. 692)",
+    kind: "text",
+    fg: c("on-surface-muted"),
+    bg: [c("canvas")],
+    phase: 3,
+  }),
+  pair({
+    id: "case.tag.systems",
+    usage: "'Systems' tag (l. 687)",
+    kind: "text",
+    fg: c("deep-navy"),
+    bg: [c("mist")],
+    phase: 3,
+  }),
+  pair({
+    id: "case.tag.innovation",
+    usage: "'Innovation' tag (l. 711)",
+    kind: "text",
+    fg: c("deep-navy"),
+    bg: [c("warm-gold-tint")],
+    phase: 3,
+  }),
+  pair({
+    id: "case.tag.outcome",
+    usage: "Outcome/Delivery tags (l. 688, 735)",
+    kind: "text",
+    fg: c("forest-green"),
+    bg: [c("forest-green-tint")],
+    phase: 3,
+  }),
+  pair({
+    id: "case.hover.border",
+    usage: "Case card hover border",
+    state: "hover",
+    kind: "decorative",
+    fg: c("deep-navy"),
+    bg: [c("mist")],
+    phase: 3,
+    reason: "Cards are not interactive (links hidden per Q4).",
+  }),
+
+  // ------------------------------------------------------------------ CTA band (Phase 3)
+  pair({
+    id: "band.text",
+    usage: "CTA band eyebrow and H2 (l. 834, 836)",
+    kind: "text",
+    fg: c("on-forest-green"),
+    bg: [c("forest-green")],
+    phase: 3,
+  }),
+
+  // ---------------------------------------------------------- Contact column (Phase 3)
+  pair({
+    id: "contact.text",
+    usage: "Contact eyebrow, H2, coverage (l. 866, 868, 896)",
+    kind: "text",
+    fg: c("deep-navy"),
+    bg: [c("mist")],
+    phase: 3,
+  }),
+  pair({
+    id: "contact.muted",
+    usage: "Contact intro and labels (l. 871, 888)",
+    kind: "text",
+    fg: c("on-surface-muted"),
+    bg: [c("mist")],
+    phase: 3,
+  }),
+  pair({
+    id: "contact.email.hover",
+    usage: "Contact email link hover (l. 889)",
+    state: "hover",
+    kind: "text",
+    fg: c("forest-green"),
+    bg: [c("mist")],
+    phase: 3,
+  }),
+  pair({
+    id: "contact.email.focus",
+    usage: "Contact email focus ring",
+    state: "focus",
+    kind: "ui",
+    fg: c("deep-navy"),
+    bg: [c("mist")],
+    phase: 3,
+  }),
+  pair({
+    id: "contact.card.title",
+    usage: "Response-time card title (l. 879)",
+    kind: "text",
+    fg: c("deep-navy"),
+    bg: [c("canvas")],
+    phase: 3,
+  }),
+  pair({
+    id: "contact.card.body",
+    usage: "Response-time card body (l. 880)",
+    kind: "text",
+    fg: c("on-surface-muted"),
+    bg: [c("canvas")],
+    phase: 3,
+  }),
+
+  // ------------------------------------------------------------- Inquiry form (Phase 6)
+  pair({
+    id: "form.label",
+    usage: "Field labels (l. 907)",
+    kind: "text",
+    fg: c("deep-navy"),
+    bg: [c("canvas")],
+    phase: 6,
+  }),
+  pair({
+    id: "form.required",
+    usage: "Required asterisk (l. 908)",
+    kind: "text",
+    fg: c("forest-green"),
+    bg: [c("canvas")],
+    phase: 6,
+  }),
+  pair({
+    id: "form.optional",
+    usage: "'(optional)' hints and NDA note (l. 924, 958)",
+    kind: "text",
+    fg: c("on-surface-muted"),
+    bg: [c("canvas")],
+    phase: 6,
+  }),
+  pair({
+    id: "form.input.text",
+    usage: "Typed input text (l. 910)",
+    kind: "text",
+    fg: c("deep-navy"),
+    bg: [c("mist")],
+    phase: 6,
+  }),
+  pair({
+    id: "form.input.placeholder",
+    usage: "Input placeholder (owner Q12: #6B6E76)",
+    state: "placeholder",
+    kind: "text",
+    fg: c("placeholder"),
+    bg: [c("mist")],
+    phase: 6,
+  }),
+  pair({
+    id: "form.input.border.inner",
+    usage: "Input border vs its mist fill (owner Q12: #767A85)",
+    kind: "ui",
+    fg: c("input-border"),
+    bg: [c("mist")],
+    phase: 6,
+  }),
+  pair({
+    id: "form.input.border.outer",
+    usage: "Input border vs the canvas card",
+    kind: "ui",
+    fg: c("input-border"),
+    bg: [c("canvas")],
+    phase: 6,
+  }),
+  pair({
+    id: "form.input.focus",
+    usage: "Input focus border and ring (l. 910 focus:border-deep-navy)",
+    state: "focus",
+    kind: "ui",
+    fg: c("deep-navy"),
+    bg: [c("canvas")],
+    phase: 6,
+  }),
+  pair({
+    id: "form.input.focus.inner",
+    usage: "Input focus border vs its mist fill",
+    state: "focus",
+    kind: "ui",
+    fg: c("deep-navy"),
+    bg: [c("mist")],
+    phase: 6,
+  }),
+  pair({
+    id: "form.checkbox.border",
+    usage: "Consent checkbox border (ARD §6.2)",
+    kind: "ui",
+    fg: c("input-border"),
+    bg: [c("canvas")],
+    phase: 6,
+  }),
+  pair({
+    id: "form.error.text",
+    usage: "Inline field errors",
+    state: "error",
+    kind: "text",
+    fg: c("error"),
+    bg: [c("canvas")],
+    phase: 6,
+  }),
+  pair({
+    id: "form.error.border",
+    usage: "Invalid input border vs mist fill",
+    state: "error",
+    kind: "ui",
+    fg: c("error"),
+    bg: [c("mist")],
+    phase: 6,
+  }),
+  pair({
+    id: "form.error.border.outer",
+    usage: "Invalid input border vs canvas card",
+    state: "error",
+    kind: "ui",
+    fg: c("error"),
+    bg: [c("canvas")],
+    phase: 6,
+  }),
+  pair({
+    id: "form.error.banner",
+    usage: "Error banner (bg-error/10, l. 950)",
+    state: "error",
+    kind: "text",
+    fg: c("error"),
+    bg: [c("canvas"), c("error", 0.1)],
+    phase: 6,
+  }),
+  pair({
+    id: "form.success",
+    usage: "Success message (l. 963)",
+    state: "success",
+    kind: "text",
+    fg: c("forest-green"),
+    bg: [c("forest-green-tint")],
+    phase: 6,
+  }),
+  pair({
+    id: "form.success.border",
+    usage: "Success message border",
+    state: "success",
+    kind: "decorative",
+    fg: c("forest-green"),
+    bg: [c("canvas")],
+    phase: 6,
+    reason: "Status container outline; the message text carries the meaning.",
+  }),
+  pair({
+    id: "form.card.accent",
+    usage: "Form card top accent",
+    kind: "decorative",
+    fg: c("deep-navy"),
+    bg: [c("mist")],
+    phase: 6,
+    reason: "Brand accent.",
+  }),
+
+  // ------------------------------------------------------------- Section dividers (Phase 2)
+  pair({
+    id: "divider.slash",
+    usage: "SectionDivider polygons and accent slash",
+    kind: "decorative",
+    fg: c("warm-gold"),
+    bg: [c("deep-navy")],
+    phase: 2,
+    reason: "aria-hidden decoration.",
+  }),
+];
