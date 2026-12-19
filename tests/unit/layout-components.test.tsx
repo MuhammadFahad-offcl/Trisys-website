@@ -1,0 +1,161 @@
+import { render, screen, within } from "@testing-library/react";
+
+import { Footer } from "@/components/layout/Footer";
+import { Header } from "@/components/layout/Header";
+import { DESIGN_DIVIDERS, SectionDivider } from "@/components/layout/SectionDivider";
+import { BookCallLink } from "@/components/ui/BookCallLink";
+import { LogoMark } from "@/components/ui/Logo";
+import { SmartLink } from "@/components/ui/SmartLink";
+import { primaryNav, resolveBookingLink } from "@/config/site";
+import { brand } from "@/content/site";
+import { primaryButtonClasses, secondaryButtonClasses } from "@/lib/styles";
+
+describe("Header", () => {
+  it("renders the logo home link, primary nav, Book a call and the menu toggle", () => {
+    render(<Header />);
+    const banner = screen.getByRole("banner");
+    expect(within(banner).getByRole("link", { name: /TRISYS/ })).toHaveAttribute("href", "/");
+    const nav = within(banner).getByRole("navigation", { name: "Primary" });
+    const navLinks = within(nav).getAllByRole("link");
+    expect(navLinks.map((link) => link.textContent)).toEqual(primaryNav.map((l) => l.label));
+    expect(navLinks.map((link) => link.getAttribute("href"))).toEqual([
+      "/#pillars",
+      "/#outcomes",
+      "/#workflow",
+      "/#impact",
+    ]);
+    expect(within(banner).getByRole("link", { name: "Book a call" })).toBeInTheDocument();
+    expect(
+      within(banner).getByRole("button", { name: "Toggle navigation menu" }),
+    ).toBeInTheDocument();
+  });
+
+  it("is 72px tall and sticky", () => {
+    render(<Header />);
+    expect(screen.getByRole("banner").className).toMatch(/sticky.*h-\[72px\]/);
+  });
+});
+
+describe("Footer", () => {
+  it("uses h2 column headings (valid outline, ARD §8.3)", () => {
+    render(<Footer />);
+    const headings = screen.getAllByRole("heading");
+    expect(headings.map((h) => [h.tagName, h.textContent])).toEqual([
+      ["H2", "Capabilities"],
+      ["H2", "Company"],
+      ["H2", "Connect"],
+    ]);
+  });
+
+  it("uses the trisys.solutions email, never the old domain", () => {
+    const { container } = render(<Footer />);
+    expect(screen.getByRole("link", { name: brand.email })).toHaveAttribute(
+      "href",
+      "mailto:hello@trisys.solutions",
+    );
+    expect(container.innerHTML).not.toContain("trisys-systems.com");
+  });
+
+  it("links Privacy Policy and Terms to their pages (owner Q7)", () => {
+    render(<Footer />);
+    const legal = screen.getByRole("navigation", { name: "Legal" });
+    expect(
+      within(legal)
+        .getAllByRole("link")
+        .map((link) => [link.textContent, link.getAttribute("href")]),
+    ).toEqual([
+      ["Privacy Policy", "/privacy"],
+      ["Terms", "/terms"],
+    ]);
+    expect(screen.queryByText("Security & NDA")).not.toBeInTheDocument();
+  });
+
+  it("labels each link list with its column heading", () => {
+    render(<Footer />);
+    expect(screen.getByRole("list", { name: "Capabilities" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Company" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Connect" })).toBeInTheDocument();
+  });
+});
+
+describe("SectionDivider", () => {
+  it.each(DESIGN_DIVIDERS)("$from → $to with $accent accent", ({ from, to, accent }) => {
+    const { container } = render(<SectionDivider from={from} to={to} accent={accent} />);
+    const wrapper = container.firstElementChild;
+    expect(wrapper).toHaveAttribute("aria-hidden", "true");
+    expect(wrapper?.className).toContain(`bg-${to}`);
+    const polygons = container.querySelectorAll("polygon");
+    expect(polygons).toHaveLength(3);
+    expect(polygons[0]?.getAttribute("class")).toBe(`fill-${from}`);
+    expect(polygons[1]?.getAttribute("class")).toBe(`fill-${from}`);
+    expect(polygons[2]?.getAttribute("class")).toBe(`fill-${accent}`);
+  });
+
+  it("covers all seven dividers in the design", () => {
+    expect(new Set(DESIGN_DIVIDERS.map((d) => `${d.from}>${d.to}`)).size).toBe(7);
+  });
+});
+
+describe("links and buttons", () => {
+  it("resolves Book a call to the booking URL, or #contact when it is not set", () => {
+    expect(resolveBookingLink("https://cal.com/trisys/30min")).toEqual({
+      href: "https://cal.com/trisys/30min",
+      external: true,
+    });
+    expect(resolveBookingLink(undefined)).toEqual({ href: "/#contact", external: false });
+  });
+
+  it("opens external links in a new tab safely and announces it", () => {
+    render(
+      <SmartLink href="https://cal.com/x" external>
+        Book
+      </SmartLink>,
+    );
+    const link = screen.getByRole("link", { name: "Book (opens in a new tab)" });
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("keeps internal links in the same tab", () => {
+    render(<SmartLink href="/#contact">Contact</SmartLink>);
+    const link = screen.getByRole("link", { name: "Contact" });
+    expect(link).not.toHaveAttribute("target");
+    expect(link).not.toHaveAttribute("rel");
+  });
+
+  it("renders every Book a call CTA with the same style and destination", () => {
+    render(
+      <>
+        <BookCallLink label="Book a call" size="sm" link={{ href: "/#contact", external: false }} />
+        <BookCallLink
+          label="Book a 30-minute call"
+          size="lg"
+          focus="light"
+          link={{ href: "/#contact", external: false }}
+        />
+      </>,
+    );
+    const ctas = screen.getAllByRole("link");
+    for (const cta of ctas) {
+      expect(cta).toHaveAttribute("href", "/#contact");
+      expect(cta).toHaveAttribute("data-cta", "book-call");
+      expect(cta.className).toContain("bg-warm-gold");
+    }
+    expect(ctas[1]?.className).toContain("focus-visible:outline-canvas");
+  });
+
+  it("builds button classes with sizes, disabled state and the secondary style", () => {
+    expect(primaryButtonClasses()).toContain("text-label-lg");
+    expect(primaryButtonClasses()).toContain("disabled:bg-warm-gold/60");
+    expect(primaryButtonClasses({ size: "lg", className: "x" })).toMatch(/px-7.* x$/);
+    expect(secondaryButtonClasses()).toContain("border-forest-green");
+    expect(secondaryButtonClasses({ size: "sm", className: "y" })).toMatch(/px-5.* y$/);
+  });
+
+  it("renders a mono logo mark for dark surfaces", () => {
+    const { container } = render(<LogoMark variant="mono-light" />);
+    const fills = [...container.querySelectorAll("polygon")].map((p) => p.getAttribute("class"));
+    expect(fills).toEqual(["fill-canvas", "fill-canvas", "fill-canvas"]);
+    expect(container.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+  });
+});

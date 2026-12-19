@@ -1,0 +1,184 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+
+import { expect, test } from "./fixtures";
+
+const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+
+const audit = (page: Page) => new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+
+/** Audit item 14: these widths must never scroll horizontally. */
+const RESPONSIVE_WIDTHS = [320, 375, 390, 768, 1024, 1440] as const;
+
+test.describe("responsive layout", () => {
+  for (const width of RESPONSIVE_WIDTHS) {
+    test(`no horizontal overflow at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+});
+
+test.describe("header at 1440px (desktop)", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("shows the full nav and Book a call, hides the menu toggle", async ({ page }) => {
+    await page.goto("/");
+    const header = page.getByRole("banner");
+    await expect(header).toHaveCSS("height", "72px");
+    await expect(header).toHaveCSS("position", "sticky");
+    await expect(header.getByRole("navigation", { name: "Primary" })).toBeVisible();
+    await expect(header.getByRole("link", { name: "Book a call" })).toBeVisible();
+    await expect(header.getByRole("button", { name: "Toggle navigation menu" })).toBeHidden();
+  });
+
+  test("grows the gold underline on keyboard focus", async ({ page }) => {
+    await page.goto("/");
+    const link = page.getByRole("navigation", { name: "Primary" }).getByRole("link").first();
+    const underline = () => link.evaluate((el) => getComputedStyle(el, "::after").width);
+    expect(await underline()).toBe("0px");
+    await page.keyboard.press("Tab"); // focus-visible needs keyboard focus
+    await link.focus();
+    await expect.poll(underline).not.toBe("0px");
+  });
+
+  test("stays pinned to the top and gains a shadow after scrolling; progress bar fills", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const header = page.getByRole("banner");
+    await expect(header).toHaveCSS("box-shadow", "none");
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(() => header.evaluate((el) => el.getBoundingClientRect().top)).toBe(0);
+    await expect(header).not.toHaveCSS("box-shadow", "none");
+    const bar = page.getByTestId("scroll-progress-bar");
+    await expect.poll(() => bar.evaluate((el) => el.style.transform)).toBe("scaleX(1)");
+  });
+
+  test("has no axe violations", async ({ page }) => {
+    await page.goto("/");
+    expect((await audit(page)).violations).toEqual([]);
+  });
+});
+
+test.describe("header at 768px (tablet)", () => {
+  test.use({ viewport: { width: 768, height: 1024 } });
+
+  test("shows the desktop nav from the md breakpoint", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Toggle navigation menu" })).toBeHidden();
+    await expect(page.getByRole("banner").getByRole("link", { name: "Book a call" })).toBeVisible();
+  });
+
+  test("has no axe violations", async ({ page }) => {
+    await page.goto("/");
+    expect((await audit(page)).violations).toEqual([]);
+  });
+});
+
+test.describe("header at 390px (mobile)", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("hides the desktop nav and header CTA, shows a 44px menu toggle", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("navigation", { name: "Primary" })).toBeHidden();
+    // Regression: `hidden` on the button lost to its own `inline-flex` (overflowed at 320px).
+    await expect(page.getByRole("banner").getByRole("link", { name: "Book a call" })).toBeHidden();
+    const toggle = page.getByRole("button", { name: "Toggle navigation menu" });
+    await expect(toggle).toBeVisible();
+    const box = await toggle.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+  });
+
+  test("drawer opens, traps nothing, closes on Esc and returns focus", async ({ page }) => {
+    await page.goto("/");
+    const toggle = page.getByRole("button", { name: "Toggle navigation menu" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const drawer = page.getByRole("navigation", { name: "Mobile" });
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByRole("link", { name: "How We Help" })).toBeFocused();
+    await expect(drawer.getByRole("link")).toHaveCount(5);
+    for (const link of await drawer.getByRole("link").all()) {
+      const box = await link.boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+    }
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+    await expect(toggle).toBeFocused();
+  });
+
+  test("drawer can be operated with the keyboard alone", async ({ page }) => {
+    await page.goto("/");
+    const toggle = page.getByRole("button", { name: "Toggle navigation menu" });
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("navigation", { name: "Mobile" }).getByRole("link", { name: "Case Studies" }),
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("navigation", { name: "Mobile" })).toBeHidden();
+    await expect(page).toHaveURL(/#outcomes$/);
+  });
+
+  test("drawer closes on a link tap and on a tap outside", async ({ page }) => {
+    await page.goto("/");
+    const toggle = page.getByRole("button", { name: "Toggle navigation menu" });
+    const drawer = page.getByRole("navigation", { name: "Mobile" });
+    await toggle.click();
+    await drawer.getByRole("link", { name: "Impact" }).click();
+    await expect(drawer).toBeHidden();
+    await toggle.click();
+    await expect(drawer).toBeVisible();
+    await page.mouse.click(200, 700);
+    await expect(drawer).toBeHidden();
+  });
+
+  test("has no axe violations with the drawer closed and open", async ({ page }) => {
+    await page.goto("/");
+    expect((await audit(page)).violations).toEqual([]);
+    await page.getByRole("button", { name: "Toggle navigation menu" }).click();
+    expect((await audit(page)).violations).toEqual([]);
+  });
+});
+
+test.describe("page structure", () => {
+  test("skip link is the first tab stop and moves focus to main", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Tab");
+    const skip = page.getByRole("link", { name: "Skip to content" });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("main#main")).toBeFocused();
+  });
+
+  test("has one h1 and no skipped heading levels", async ({ page }) => {
+    await page.goto("/");
+    const levels = await page
+      .locator("h1, h2, h3, h4, h5, h6")
+      .evaluateAll((els) => els.map((el) => Number(el.tagName.slice(1))));
+    expect(levels.filter((level) => level === 1)).toHaveLength(1);
+    levels.reduce((previous, level) => {
+      expect(level - previous, `heading order ${levels.join(",")}`).toBeLessThanOrEqual(1);
+      return level;
+    }, 0);
+  });
+
+  test("footer email uses the trisys.solutions domain", async ({ page }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("contentinfo").getByRole("link", { name: "hello@trisys.solutions" }),
+    ).toHaveAttribute("href", "mailto:hello@trisys.solutions");
+    expect(await page.content()).not.toContain("trisys-systems.com");
+  });
+});
