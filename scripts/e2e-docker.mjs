@@ -39,7 +39,12 @@ try {
     if (Date.now() > deadline) throw new Error("Playwright run-server did not start in 120s");
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
-  const result = spawnSync("npx", ["playwright", "test", ...process.argv.slice(2)], {
+  // One quoted command string: passing args alongside shell:true is deprecated in Node.
+  const args = process.argv
+    .slice(2)
+    .map((arg) => JSON.stringify(arg))
+    .join(" ");
+  const result = spawnSync(`npx playwright test ${args}`, {
     stdio: "inherit",
     shell: true,
     env: { ...process.env, PW_REMOTE_WS_ENDPOINT: `ws://127.0.0.1:${port}/` },

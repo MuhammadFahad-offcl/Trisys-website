@@ -23,6 +23,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: 0,
+  // Waits only; assertions are unchanged. Gives slow or busy machines room (local Docker runs 3 browsers at once).
+  expect: { timeout: 10_000 },
   workers: isCI ? 2 : undefined,
   reporter: isCI ? [["github"], ["html", { open: "never" }]] : [["list"]],
   use: {

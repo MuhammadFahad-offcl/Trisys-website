@@ -12,7 +12,7 @@ import { primaryButtonClasses, secondaryButtonClasses } from "@/lib/styles";
 
 describe("Header", () => {
   it("renders the logo home link, primary nav, Book a call and the menu toggle", () => {
-    render(<Header />);
+    render(<Header features={{ caseStudies: true, team: false }} />);
     const banner = screen.getByRole("banner");
     expect(within(banner).getByRole("link", { name: /TRISYS/ })).toHaveAttribute("href", "/");
     const nav = within(banner).getByRole("navigation", { name: "Primary" });
@@ -31,14 +31,14 @@ describe("Header", () => {
   });
 
   it("is 72px tall and sticky", () => {
-    render(<Header />);
+    render(<Header features={{ caseStudies: true, team: false }} />);
     expect(screen.getByRole("banner").className).toMatch(/sticky.*h-\[72px\]/);
   });
 });
 
 describe("Footer", () => {
   it("uses h2 column headings (valid outline, ARD §8.3)", () => {
-    render(<Footer />);
+    render(<Footer features={{ caseStudies: true, team: false }} />);
     const headings = screen.getAllByRole("heading");
     expect(headings.map((h) => [h.tagName, h.textContent])).toEqual([
       ["H2", "Capabilities"],
@@ -48,7 +48,7 @@ describe("Footer", () => {
   });
 
   it("uses the trisys.solutions email, never the old domain", () => {
-    const { container } = render(<Footer />);
+    const { container } = render(<Footer features={{ caseStudies: true, team: false }} />);
     expect(screen.getByRole("link", { name: brand.email })).toHaveAttribute(
       "href",
       "mailto:hello@trisys.solutions",
@@ -57,7 +57,7 @@ describe("Footer", () => {
   });
 
   it("links Privacy Policy and Terms to their pages (owner Q7)", () => {
-    render(<Footer />);
+    render(<Footer features={{ caseStudies: true, team: false }} />);
     const legal = screen.getByRole("navigation", { name: "Legal" });
     expect(
       within(legal)
@@ -71,7 +71,7 @@ describe("Footer", () => {
   });
 
   it("labels each link list with its column heading", () => {
-    render(<Footer />);
+    render(<Footer features={{ caseStudies: true, team: false }} />);
     expect(screen.getByRole("list", { name: "Capabilities" })).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Company" })).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Connect" })).toBeInTheDocument();
