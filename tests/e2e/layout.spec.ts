@@ -151,6 +151,33 @@ test.describe("header at 390px (mobile)", () => {
   });
 });
 
+test.describe("footer tap targets (owner decision: 44px below md, 24px from md)", () => {
+  const footerLinkHeights = async (page: Page) =>
+    page
+      .getByRole("contentinfo")
+      .getByRole("link")
+      .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().height));
+
+  test("every footer link is at least 44px tall at 390px", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const heights = await footerLinkHeights(page);
+    expect(heights.length).toBeGreaterThan(10);
+    for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
+  });
+
+  test("footer text links are 24–43px tall at 1440px (design spacing kept)", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    // The first footer link is the logo; the rest are text links.
+    const [, ...textLinks] = await footerLinkHeights(page);
+    for (const height of textLinks) {
+      expect(height).toBeGreaterThanOrEqual(24);
+      expect(height).toBeLessThan(44);
+    }
+  });
+});
+
 test.describe("page structure", () => {
   test("skip link is the first tab stop and moves focus to main", async ({ page }) => {
     await page.goto("/");

@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "check:bundle": "node scripts/check-bundle-budget.mjs",
     "start": "next start",
     "lint": "eslint --max-warnings=0",
     "format": "prettier --write .",
@@ -20,7 +21,7 @@
     "test:e2e": "playwright test",
     "test:e2e:docker": "node scripts/e2e-docker.mjs",
     "lhci": "lhci autorun",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run test:integration && npm run build && npm run test:e2e:docker && npm run lhci"
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run test:integration && npm run build && npm run check:bundle && npm run test:e2e:docker && npm run lhci"
   },
   "dependencies": {
     "lucide-react": "1.94.0",

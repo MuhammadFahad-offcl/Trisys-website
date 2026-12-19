@@ -221,7 +221,7 @@ Full migration: `supabase/migrations/0001_inquiries.sql`.
 ## 8. Non-functional requirements
 
 ### 8.1 Performance
-- Marketing page is statically rendered; total JS on first load < 90 KB gzipped.
+- Marketing page is statically rendered; total JS on first load ≤ 159 KB gzipped (measured framework baseline 134 KB + 25 KB for our own code), enforced in CI by `npm run check:bundle` and Lighthouse CI. _Revised 19 Dec 2026 from < 90 KB, which the Next.js 16 + React 19 runtime alone exceeds; see `docs/ARCHITECTURE.md` → Performance budget._
 - LCP < 2.0 s, CLS < 0.05, INP < 200 ms on mid-range mobile.
 - All animations use `transform`/`opacity` only; the hero card tilt and counters run only when in view.
 

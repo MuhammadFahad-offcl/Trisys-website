@@ -5,8 +5,10 @@ import { footerCopy } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { focusRing } from "@/lib/styles";
 
+// Tap targets (owner decision, 19 Dec 2026): 44px tall on touch-sized screens,
+// 24px minimum (WCAG 2.2 AA 2.5.8) from md up to keep the design's spacing.
 const linkClasses = cn(
-  "inline-flex min-h-6 items-center font-body text-body-sm text-outline transition-colors duration-state-change hover:text-on-deep-navy",
+  "inline-flex min-h-11 items-center font-body text-body-sm text-outline transition-colors duration-state-change hover:text-on-deep-navy md:min-h-6",
   focusRing.gold,
 );
 
@@ -46,7 +48,7 @@ export function Footer() {
             <a
               href={routes.home}
               className={cn(
-                "flex w-fit items-center",
+                "flex min-h-11 w-fit items-center",
                 focusRing.light,
                 "focus-visible:outline-offset-4",
               )}

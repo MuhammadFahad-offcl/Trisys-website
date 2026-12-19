@@ -13,10 +13,15 @@ test("loads exactly the design fonts, self-hosted, and uses every preload", asyn
   await page.goto("/");
   const loaded = await page.evaluate(async () => {
     await document.fonts.ready;
-    return [...document.fonts]
-      .filter((face) => face.status === "loaded")
-      .map((face) => `${face.family.replaceAll('"', "")} ${face.weight}`)
-      .sort();
+    return (
+      [...document.fonts]
+        .filter((face) => face.status === "loaded")
+        // next/font's generated "<Family> Fallback" faces use local() system fonts
+        // with metric overrides (no download); WebKit reports them as loaded.
+        .filter((face) => !/ Fallback$/.test(face.family.replaceAll('"', "")))
+        .map((face) => `${face.family.replaceAll('"', "")} ${face.weight}`)
+        .sort()
+    );
   });
   expect(loaded).toEqual([
     "Montserrat 600",

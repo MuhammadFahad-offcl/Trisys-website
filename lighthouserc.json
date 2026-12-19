@@ -13,21 +13,52 @@
       "assertions": {
         "categories:performance": [
           "error",
-          { "minScore": 0.95, "aggregationMethod": "median-run" }
+          {
+            "minScore": 0.95,
+            "aggregationMethod": "median-run"
+          }
         ],
-        "categories:accessibility": ["error", { "minScore": 1, "aggregationMethod": "median-run" }],
-        "categories:seo": ["error", { "minScore": 1, "aggregationMethod": "median-run" }],
+        "categories:accessibility": [
+          "error",
+          {
+            "minScore": 1,
+            "aggregationMethod": "median-run"
+          }
+        ],
+        "categories:seo": [
+          "error",
+          {
+            "minScore": 1,
+            "aggregationMethod": "median-run"
+          }
+        ],
         "categories:best-practices": [
           "error",
-          { "minScore": 1, "aggregationMethod": "median-run" }
+          {
+            "minScore": 1,
+            "aggregationMethod": "median-run"
+          }
         ],
         "largest-contentful-paint": [
           "error",
-          { "maxNumericValue": 2000, "aggregationMethod": "median-run" }
+          {
+            "maxNumericValue": 2000,
+            "aggregationMethod": "median-run"
+          }
         ],
         "cumulative-layout-shift": [
           "error",
-          { "maxNumericValue": 0.05, "aggregationMethod": "median-run" }
+          {
+            "maxNumericValue": 0.05,
+            "aggregationMethod": "median-run"
+          }
+        ],
+        "resource-summary:script:size": [
+          "error",
+          {
+            "maxNumericValue": 162816,
+            "aggregationMethod": "median-run"
+          }
         ]
       }
     },
