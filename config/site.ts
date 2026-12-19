@@ -1,0 +1,77 @@
+import { brand, footerCopy, navCopy } from "@/content/site";
+import { publicEnv } from "@/lib/public-env";
+
+/**
+ * Structural site configuration: routes, anchors and links. Copy comes from
+ * `content/site.ts`; adding a nav item or footer link is a change here only.
+ */
+
+/** Section anchors on the home page (design ids). */
+export const anchors = {
+  pillars: "pillars",
+  outcomes: "outcomes",
+  workflow: "workflow",
+  impact: "impact",
+  bookCall: "book-call",
+  contact: "contact",
+  main: "main",
+} as const;
+
+/** Absolute-path anchor so links also work from /privacy, /terms and the 404 page. */
+export const homeAnchor = (id: string) => `/#${id}`;
+
+export interface NavLink {
+  label: string;
+  href: string;
+}
+
+export const primaryNav: readonly NavLink[] = [
+  { label: navCopy.howWeHelp, href: homeAnchor(anchors.pillars) },
+  { label: navCopy.caseStudies, href: homeAnchor(anchors.outcomes) },
+  { label: navCopy.process, href: homeAnchor(anchors.workflow) },
+  { label: navCopy.impact, href: homeAnchor(anchors.impact) },
+];
+
+export interface ExternalAwareLink {
+  href: string;
+  /** True when the link leaves the site and opens in a new tab. */
+  external: boolean;
+}
+
+/**
+ * Every "Book a call" button goes to the Cal.com link (owner decision Q17).
+ * Without NEXT_PUBLIC_BOOKING_URL (local/preview) it falls back to the
+ * contact section so no button is ever dead.
+ */
+export function resolveBookingLink(bookingUrl: string | undefined): ExternalAwareLink {
+  return bookingUrl
+    ? { href: bookingUrl, external: true }
+    : { href: homeAnchor(anchors.contact), external: false };
+}
+
+export const bookingLink: ExternalAwareLink = resolveBookingLink(publicEnv.bookingUrl);
+
+export const routes = {
+  home: "/",
+  privacy: "/privacy",
+  terms: "/terms",
+} as const;
+
+export const footerNav = {
+  capabilities: footerCopy.capabilities.map((label): NavLink => ({
+    label,
+    href: homeAnchor(anchors.pillars),
+  })),
+  company: [
+    { label: footerCopy.company.howWeHelp, href: homeAnchor(anchors.pillars) },
+    { label: footerCopy.company.workflow, href: homeAnchor(anchors.workflow) },
+    { label: footerCopy.company.caseStudies, href: homeAnchor(anchors.outcomes) },
+    { label: footerCopy.company.impact, href: homeAnchor(anchors.impact) },
+  ] satisfies NavLink[],
+  inquiryForm: { label: footerCopy.connect.inquiryForm, href: homeAnchor(anchors.contact) },
+  email: { label: brand.email, href: `mailto:${brand.email}` },
+  legal: [
+    { label: footerCopy.legal.privacy, href: routes.privacy },
+    { label: footerCopy.legal.terms, href: routes.terms },
+  ] satisfies NavLink[],
+} as const;

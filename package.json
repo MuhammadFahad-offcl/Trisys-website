@@ -23,6 +23,7 @@
     "check": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run test:integration && npm run build && npm run test:e2e:docker && npm run lhci"
   },
   "dependencies": {
+    "lucide-react": "1.94.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",

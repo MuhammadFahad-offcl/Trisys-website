@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { Montserrat, Source_Sans_3 } from "next/font/google";
 
+import { Footer } from "@/components/layout/Footer";
+import { Header } from "@/components/layout/Header";
+import { ScrollProgress } from "@/components/layout/ScrollProgress";
+import { anchors } from "@/config/site";
+import { headerCopy } from "@/content/site";
 import { publicEnv } from "@/lib/public-env";
 
 import "./globals.css";
@@ -35,7 +40,19 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       data-scroll-behavior="smooth"
       className={`${montserrat.variable} ${sourceSans.variable}`}
     >
-      <body className="bg-canvas font-body text-on-canvas antialiased">{children}</body>
+      <body className="bg-canvas font-body text-on-canvas antialiased">
+        <a href={`#${anchors.main}`} className="skip-link">
+          {headerCopy.skipLink}
+        </a>
+        <ScrollProgress />
+        <div className="flex min-h-screen flex-col">
+          <Header />
+          <main id={anchors.main} tabIndex={-1} className="flex-1 focus:outline-none">
+            {children}
+          </main>
+          <Footer />
+        </div>
+      </body>
     </html>
   );
 }
