@@ -707,6 +707,15 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     reason: "Steps are buttons named by their text; the active border carries the selected state.",
   }),
   pair({
+    id: "workflow.step.number.border",
+    usage: "Inactive step number chip border (border-outline/40, l. 616)",
+    kind: "decorative",
+    fg: c("outline", 0.4),
+    bg: [c("deep-navy-hover")],
+    phase: 3,
+    reason: "Outline of a number that is itself text (>= 4.5:1).",
+  }),
+  pair({
     id: "workflow.step.hover.border",
     usage: "Inactive step hover border (l. 614)",
     state: "hover",

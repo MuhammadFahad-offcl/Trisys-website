@@ -25,6 +25,18 @@ export interface NavLink {
   href: string;
 }
 
+/** Links whose target section can be switched off by a feature flag. */
+export interface SectionVisibility {
+  caseStudies: boolean;
+}
+
+/** Drop links to sections that are hidden, so no anchor is ever dead. */
+export function visibleLinks(links: readonly NavLink[], visibility: SectionVisibility): NavLink[] {
+  return links.filter(
+    (link) => visibility.caseStudies || link.href !== homeAnchor(anchors.outcomes),
+  );
+}
+
 export const primaryNav: readonly NavLink[] = [
   { label: navCopy.howWeHelp, href: homeAnchor(anchors.pillars) },
   { label: navCopy.caseStudies, href: homeAnchor(anchors.outcomes) },

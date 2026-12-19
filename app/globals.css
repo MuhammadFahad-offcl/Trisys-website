@@ -184,3 +184,254 @@
     outline-offset: 2px;
   }
 }
+
+/* ======================================================================
+ * Section visual effects, ported from design/design_final.html l. 101–238.
+ * Everything animates transform/opacity only, except the flow-line dash
+ * (stroke-dashoffset; tiny SVG paint, documented deviation from ARD §8.1).
+ * ==================================================================== */
+@layer components {
+  /* Signature 60-degree top-left cut on architectural cards (l. 102). */
+  .trisys-cut-card {
+    clip-path: polygon(24px 0, 100% 0, 100% 100%, 0 100%, 0 42px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Gold sheen sweeping across the card on hover (l. 109). */
+  .trisys-cut-card::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    left: -120%;
+    width: 65%;
+    height: 180%;
+    background: linear-gradient(
+      60deg,
+      transparent 0%,
+      rgb(255 255 255 / 0) 35%,
+      rgb(195 153 60 / 0.14) 50%,
+      rgb(255 255 255 / 0) 65%,
+      transparent 100%
+    );
+    transform: rotate(60deg);
+    transition: left 650ms cubic-bezier(0.2, 0, 0, 1);
+    pointer-events: none;
+  }
+
+  .trisys-cut-card:hover::after {
+    left: 140%;
+  }
+
+  .trisys-flow-line {
+    stroke-dasharray: 6 6;
+    animation: flowDash 1.3s linear infinite;
+  }
+
+  .trisys-scan-beam {
+    animation: scanSweep 4.2s cubic-bezier(0.2, 0, 0, 1) infinite;
+  }
+
+  .trisys-piece-navy,
+  .trisys-piece-gold,
+  .trisys-piece-forest,
+  .trisys-node-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .trisys-piece-navy {
+    animation: assembleNavy 720ms cubic-bezier(0.2, 0, 0, 1) 80ms both;
+  }
+
+  .trisys-piece-gold {
+    animation: assembleGold 720ms cubic-bezier(0.2, 0, 0, 1) 210ms both;
+  }
+
+  .trisys-piece-forest {
+    animation: assembleForest 720ms cubic-bezier(0.2, 0, 0, 1) 340ms both;
+  }
+
+  .trisys-live-indicator {
+    animation: statusPulse 1.6s ease-in-out infinite;
+  }
+
+  .trisys-node-ring {
+    animation: nodePing 2s ease-out infinite;
+  }
+
+  .trisys-ticker-track {
+    display: flex;
+    width: max-content;
+    animation: marqueeSlide 24s linear infinite;
+  }
+
+  .trisys-ticker-track:hover,
+  .trisys-ticker-track:focus-within {
+    animation-play-state: paused;
+  }
+
+  /*
+   * Data packets (l. 365–373). The design used SMIL <animateMotion>, which
+   * prefers-reduced-motion cannot stop. Each path is a straight segment, so a
+   * CSS translate between its end points is identical and can be switched off.
+   * The resting transform is the start point, so with motion off the packet
+   * sits at the start of its path instead of the SVG origin.
+   */
+  .trisys-packet {
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  .trisys-packet-1 {
+    transform: translate(105px, 180px);
+    animation-name: packetPath1;
+    animation-duration: 2.2s;
+  }
+
+  .trisys-packet-2 {
+    transform: translate(225px, 130px);
+    animation-name: packetPath2;
+    animation-duration: 2.5s;
+  }
+
+  .trisys-packet-3 {
+    transform: translate(145px, 232px);
+    animation-name: packetPath3;
+    animation-duration: 2.1s;
+  }
+}
+
+@keyframes flowDash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes scanSweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(340%);
+    opacity: 0;
+  }
+}
+
+@keyframes assembleNavy {
+  0% {
+    opacity: 0;
+    transform: translate(-36px, 22px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes assembleGold {
+  0% {
+    opacity: 0;
+    transform: translate(0, -36px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes assembleForest {
+  0% {
+    opacity: 0;
+    transform: translate(32px, 28px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes statusPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes nodePing {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes marqueeSlide {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes packetPath1 {
+  from {
+    transform: translate(105px, 180px);
+  }
+  to {
+    transform: translate(148px, 106px);
+  }
+}
+
+@keyframes packetPath2 {
+  from {
+    transform: translate(225px, 130px);
+  }
+  to {
+    transform: translate(258px, 188px);
+  }
+}
+
+@keyframes packetPath3 {
+  from {
+    transform: translate(145px, 232px);
+  }
+  to {
+    transform: translate(245px, 232px);
+  }
+}
+
+/* Every animation and hover motion stops under reduced motion (ARD §8.2). */
+@media (prefers-reduced-motion: reduce) {
+  .trisys-flow-line,
+  .trisys-scan-beam,
+  .trisys-piece-navy,
+  .trisys-piece-gold,
+  .trisys-piece-forest,
+  .trisys-live-indicator,
+  .trisys-node-ring,
+  .trisys-ticker-track,
+  .trisys-packet {
+    animation: none !important;
+  }
+
+  .trisys-cut-card::after {
+    display: none !important;
+  }
+}

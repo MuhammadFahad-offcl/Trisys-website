@@ -1,6 +1,7 @@
 import { BookCallLink } from "@/components/ui/BookCallLink";
 import { Logo } from "@/components/ui/Logo";
-import { bookingLink, primaryNav, routes } from "@/config/site";
+import { getFeatures, type Features } from "@/config/features";
+import { primaryNav, routes, visibleLinks } from "@/config/site";
 import { headerCopy } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { focusRing } from "@/lib/styles";
@@ -20,7 +21,8 @@ const navLinkClasses = cn(
  * mobile drawer is interactive. The shadow after scrolling is driven by the
  * `data-scrolled` attribute that ScrollProgress sets on <html>.
  */
-export function Header() {
+export function Header({ features = getFeatures() }: { features?: Features } = {}) {
+  const links = visibleLinks(primaryNav, features);
   return (
     <header className="site-header sticky top-0 z-50 h-[72px] border-b border-outline-subtle bg-canvas/95 backdrop-blur-xs transition-shadow duration-state-change">
       <div className="mx-auto flex h-full max-w-[1160px] items-center justify-between gap-gutter-lg px-page-margin">
@@ -37,7 +39,7 @@ export function Header() {
         </a>
 
         <nav aria-label={headerCopy.primaryNavLabel} className="hidden items-center gap-8 md:flex">
-          {primaryNav.map((link) => (
+          {links.map((link) => (
             <a key={link.href} href={link.href} className={navLinkClasses}>
               {link.label}
             </a>
@@ -50,7 +52,12 @@ export function Header() {
           <div className="hidden sm:block">
             <BookCallLink label={headerCopy.bookCall} size="sm" />
           </div>
-          <MobileNav links={primaryNav} bookingLink={bookingLink} />
+          <MobileNav
+            links={links}
+            toggleLabel={headerCopy.menuToggle}
+            navLabel={headerCopy.mobileNavLabel}
+            cta={<BookCallLink label={headerCopy.bookCall} size="sm" className="mt-1" />}
+          />
         </div>
       </div>
     </header>

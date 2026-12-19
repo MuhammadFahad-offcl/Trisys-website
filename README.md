@@ -25,19 +25,20 @@ malformed variable by name (values are never printed).
 
 ## Scripts
 
-| Script                     | What it does                                                                   |
-| -------------------------- | ------------------------------------------------------------------------------ |
-| `npm run dev`              | Development server                                                             |
-| `npm run build` / `start`  | Production build / serve it                                                    |
-| `npm run lint`             | ESLint (Next.js + TypeScript rules), zero warnings allowed                     |
-| `npm run format:check`     | Prettier check (`npm run format` to fix)                                       |
-| `npm run typecheck`        | `tsc --noEmit`                                                                 |
-| `npm run test`             | Vitest unit/component tests with coverage thresholds                           |
-| `npm run test:integration` | Integration tests against local Supabase (from Phase 5)                        |
-| `npm run test:e2e`         | Playwright (Chromium, Firefox, WebKit) against the production build            |
-| `npm run test:e2e:docker`  | Same, with browsers hosted in the official Playwright Docker image (see below) |
-| `npm run lhci`             | Lighthouse CI budgets against the production build                             |
-| `npm run check`            | Everything above, in order                                                     |
+| Script                     | What it does                                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`              | Development server                                                                                            |
+| `npm run build` / `start`  | Production build / serve it                                                                                   |
+| `npm run lint`             | ESLint (Next.js + TypeScript rules), zero warnings allowed                                                    |
+| `npm run format:check`     | Prettier check (`npm run format` to fix)                                                                      |
+| `npm run typecheck`        | `tsc --noEmit`                                                                                                |
+| `npm run test`             | Vitest unit/component tests with coverage thresholds                                                          |
+| `npm run test:integration` | Integration tests against local Supabase (from Phase 5)                                                       |
+| `npm run test:e2e`         | Playwright (Chromium, Firefox, WebKit) against the production build                                           |
+| `npm run test:e2e:docker`  | Same, with browsers hosted in the official Playwright Docker image (see below)                                |
+| `npm run fidelity`         | Design vs build screenshots per section at 1440/390px → `test-results/fidelity/` (needs a build and internet) |
+| `npm run lhci`             | Lighthouse CI budgets against the production build                                                            |
+| `npm run check`            | Everything above, in order                                                                                    |
 
 E2E and Lighthouse need a production build first (`npm run build`); `npm run check` does that for
 you.

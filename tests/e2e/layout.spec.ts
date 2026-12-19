@@ -41,8 +41,13 @@ test.describe("header at 1440px (desktop)", () => {
     const link = page.getByRole("navigation", { name: "Primary" }).getByRole("link").first();
     const underline = () => link.evaluate((el) => getComputedStyle(el, "::after").width);
     expect(await underline()).toBe("0px");
-    await page.keyboard.press("Tab"); // focus-visible needs keyboard focus
-    await link.focus();
+    // Reach the link with real Tab presses (skip link → logo → first nav link) rather
+    // than focus(), so :focus-visible doesn't depend on a browser heuristic.
+    for (let presses = 0; presses < 5; presses += 1) {
+      await page.keyboard.press("Tab");
+      if (await link.evaluate((el) => el === document.activeElement)) break;
+    }
+    await expect(link).toBeFocused();
     await expect.poll(underline).not.toBe("0px");
   });
 
@@ -105,7 +110,8 @@ test.describe("header at 390px (mobile)", () => {
     const drawer = page.getByRole("navigation", { name: "Mobile" });
     await expect(drawer).toBeVisible();
     await expect(drawer.getByRole("link", { name: "How We Help" })).toBeFocused();
-    await expect(drawer.getByRole("link")).toHaveCount(5);
+    // 3 nav links (Case Studies is hidden by default) + Book a call.
+    await expect(drawer.getByRole("link")).toHaveCount(4);
     for (const link of await drawer.getByRole("link").all()) {
       const box = await link.boundingBox();
       expect(box?.height).toBeGreaterThanOrEqual(44);
@@ -123,11 +129,11 @@ test.describe("header at 390px (mobile)", () => {
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await page.keyboard.press("Tab");
     await expect(
-      page.getByRole("navigation", { name: "Mobile" }).getByRole("link", { name: "Case Studies" }),
+      page.getByRole("navigation", { name: "Mobile" }).getByRole("link", { name: "Process" }),
     ).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("navigation", { name: "Mobile" })).toBeHidden();
-    await expect(page).toHaveURL(/#outcomes$/);
+    await expect(page).toHaveURL(/#workflow$/);
   });
 
   test("drawer closes on a link tap and on a tap outside", async ({ page }) => {

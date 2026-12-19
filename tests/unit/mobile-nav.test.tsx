@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { MobileNav } from "@/components/layout/MobileNav";
+import { BookCallLink } from "@/components/ui/BookCallLink";
 import type { NavLink } from "@/config/site";
 
 const links: NavLink[] = [
@@ -16,7 +17,18 @@ function setup() {
   const view = render(
     <div>
       <p>Outside</p>
-      <MobileNav links={links} bookingLink={{ href: "https://cal.com/x", external: true }} />
+      <MobileNav
+        links={links}
+        toggleLabel="Toggle navigation menu"
+        navLabel="Mobile"
+        cta={
+          <BookCallLink
+            label="Book a call"
+            size="sm"
+            link={{ href: "https://cal.com/x", external: true }}
+          />
+        }
+      />
     </div>,
   );
   const toggle = screen.getByRole("button", { name: "Toggle navigation menu" });
