@@ -55,3 +55,24 @@
   framework rows above, and update `FRAMEWORK_BASELINE_KB` in `scripts/check-bundle-budget.mjs`
   and this table in the same PR. The 25 KB allowance for our code does not change without an
   owner decision.
+
+## Client/server boundary
+
+- **Sections are Server Components.** Only interactive islands are `"use client"` (today:
+  `MobileNav`, `ScrollProgress`; Phase 4 adds workflow, filter, counters, telemetry and tilt).
+- **Client islands never import `content/` or `config/`.** They receive copy, links and nested
+  server-rendered elements (e.g. the drawer's "Book a call" button) as props. `content/site.ts`
+  calls `PLACEHOLDER()`, which the bundler treats as a side effect, so importing any of it from a
+  client file would ship all page copy to the browser. Measured: removing that import saved 2 KB.
+- **Images:** use `getImageProps()` from `next/image` in Server Components (as `Team` does). It
+  produces the same optimised AVIF/WebP `srcSet` and lazy loading as `<Image>` but renders a plain
+  `<img>`, so the ~6 KB `next/image` client component is not shipped. Use `<Image>` only where a
+  client-side feature (e.g. `placeholder="blur"`) is required.
+
+## Feature flags
+
+- `FEATURE_CASE_STUDIES` and `FEATURE_TEAM` are server-only env vars read through
+  `config/features.ts` at build time (pages are static, so flags are baked into the HTML).
+- A hidden section also hides every link to it (`visibleLinks()` in `config/site.ts`), so no anchor
+  is ever dead. Header and Footer accept a `features` prop for tests.
+- To preview a hidden section locally: `FEATURE_CASE_STUDIES=true npm run build && npm start`.
