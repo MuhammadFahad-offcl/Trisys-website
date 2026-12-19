@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Phase 0, awaiting approval |
+| **Status** | Phase 0 approved 19 Dec 2026. Owner decisions in §9 override the questions in §7 |
 | **Date** | 19 Dec 2026 |
 | **Sources read in full** | `docs/ARD.md` (366 lines), `design/design_final.html` (1,285 lines), `supabase/migrations/0001_inquiries.sql` (48 lines), `CLAUDE_CODE_MASTER_PROMPT.md` |
 | **Precedence** | Owner's chat messages → ARD → design → engineering judgment (asked first if it affects behaviour, data, security, cost or visible content) |
@@ -220,3 +220,33 @@ Each has a recommendation. **I need answers before Phase 1** on Q1 and Q2. The r
 | 8 | `phase-8-launch` | Lighthouse, load test, launch-check, docs, final audit |
 
 Each phase ends with `npm run check` passing, CI green, a PR into `main` and the report in master prompt §4.
+
+---
+
+## 9. Owner decisions (19 Dec 2026)
+
+| Q | Decision |
+|---|---|
+| Q1 | Repo stays **public**. Branch protection on `main`: PR + passing CI required. gitleaks secret scan in CI is **mandatory and blocking**. |
+| Q2 | Tailwind v4 (`@theme`). |
+| Q3 | Case studies kept, flagged `PLACEHOLDER`, hidden in production by `FEATURE_CASE_STUDIES=false`. |
+| Q4 | "Read case study" links hidden until case-study pages exist. |
+| Q5 | Hero stat becomes "Typical target: 30–65%"; the Impact card uses the same 30–65% range. Both `PLACEHOLDER`. |
+| Q6 | Telemetry keeps its strings, plus a small "Illustrative" label. |
+| Q7 | Keep "NDA available prior to technical discovery". Remove "Audited security" wording (not in the ARD). Footer "Security & NDA" link replaced by "Terms". Other promises stay, flagged `PLACEHOLDER`. |
+| Q8 | No team content now; build a `Team` section component behind `FEATURE_TEAM=false`. |
+| Q9 | Plausible. Consent banner built and tested, off by default via a config flag. |
+| Q10 | Ticker gets a pause/play button. |
+| Q11 | Both ends of a range count up from 0. |
+| Q12 | New named tokens: `input-border` #767A85, `placeholder` #6B6E76. |
+| Q13 | "See how it works" → `#workflow`. |
+| Q14 | Idempotency via `0002_*.sql`. |
+| Q15 | Honeypot → silent `200 { ok: true }`, no row, no email. |
+| Q16 | Rate limit fails open when the DB is down, logged at `warn`; Turnstile still applies. |
+| Q17 | Cal.com. Every "Book a call" → `NEXT_PUBLIC_BOOKING_URL`, fallback `#contact` when empty. Owner supplies the URL. |
+| Q18 | No-JS: `mailto:` fallback in `<noscript>`. |
+| Q19 | Optional `SUPABASE_STUDIO_URL`. |
+| Q20 | Notifications to `hello@trisys.solutions`. |
+| Q21 | Budget ranges unchanged, `PLACEHOLDER`. Supabase region `eu-central-1` (Frankfurt). Arabic in v2; all copy stays in `content/site.ts` for translation. |
+| Q22 | Server-only code in `server/`. |
+| Extra a11y | Focus outlines, skip link, `scroll-margin-top`, 44 px menu button, ticker ARIA fix, CSS-driven packets: all approved. |
