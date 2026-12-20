@@ -94,6 +94,16 @@ export const REQUIRED_IN_PRODUCTION = [
   "CRON_SECRET",
 ] as const satisfies readonly (keyof ServerEnv | keyof PublicEnv)[];
 
+/**
+ * Cloudflare's public test keys, site and secret. They accept (or refuse) everyone, so a
+ * production site that uses one has no spam protection.
+ * https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+ */
+export const TURNSTILE_TEST_KEY = /\b[123]x0{20}(?:AA|AB|BB|FF)\b|\b[123]x0{31}AA\b/;
+
+export const isTurnstileTestKey = (value: string | undefined): boolean =>
+  value !== undefined && TURNSTILE_TEST_KEY.test(value);
+
 export type EnvSource = Readonly<Record<string, string | undefined>>;
 
 export type EnvResult =
@@ -129,6 +139,11 @@ export function validateEnv(source: EnvSource, options: { requireAll: boolean })
     for (const name of REQUIRED_IN_PRODUCTION) {
       if (blankToUndefined(source[name]) === undefined) {
         errors.push(`${name}: is required in production`);
+      }
+    }
+    for (const name of ["NEXT_PUBLIC_TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"]) {
+      if (isTurnstileTestKey(source[name])) {
+        errors.push(`${name}: is one of Cloudflare's test keys, which let every bot through`);
       }
     }
   }

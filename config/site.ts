@@ -1,6 +1,8 @@
 import { brand, footerCopy, navCopy } from "@/content/site";
 import { publicEnv } from "@/lib/public-env";
 
+import { routes } from "./routes";
+
 /**
  * Structural site configuration: routes, anchors and links. Copy comes from
  * `content/site.ts`; adding a nav item or footer link is a change here only.
@@ -63,11 +65,7 @@ export function resolveBookingLink(bookingUrl: string | undefined): ExternalAwar
 
 export const bookingLink: ExternalAwareLink = resolveBookingLink(publicEnv.bookingUrl);
 
-export const routes = {
-  home: "/",
-  privacy: "/privacy",
-  terms: "/terms",
-} as const;
+export { routes };
 
 export const footerNav = {
   capabilities: footerCopy.capabilities.map((label): NavLink => ({

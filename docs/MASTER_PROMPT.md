@@ -74,6 +74,8 @@ These answers override anything earlier in the master prompt if they conflict.
 - Without a trusted client IP address, the per-IP limit is skipped for that request and logged.
 - Phase 8 is delivered in two pull requests: the host switch, then QA and launch readiness.
 - No load test ever runs against Netlify.
+- A production build refuses Cloudflare's public test keys, as it refuses missing variables.
+- Plausible stays off until the owners decide.
 
 **Open items**
 

@@ -77,7 +77,19 @@ test("after Accept, analytics loads and counts booking clicks and inquiries", as
   await expect(banner(page)).toHaveCount(0);
 });
 
-test("consent can be withdrawn from the footer, which stops analytics", async ({ page }) => {
+test("consent can be withdrawn from the footer, which stops analytics", async ({
+  page,
+  browserName,
+  expectedConsole,
+}) => {
+  // Not our code: Playwright's trace recorder reads every element's scroll position, and after
+  // the reload below it can do so before the styles have loaded. Firefox names the script that
+  // forced the layout: "debugger eval code" is Playwright's, ours would be a /_next/ address.
+  if (browserName === "firefox") {
+    expectedConsole.push(
+      /^\[console\.warning\] \[JavaScript Warning: "Layout was forced before the page was fully loaded\. If stylesheets are not yet loaded this may cause a flash of unstyled content\." \{file: "debugger eval code" line: \d+\}\]$/,
+    );
+  }
   const { loads, events } = await watchAnalytics(page);
   await page.goto("/privacy");
   await answer(page, "Accept");

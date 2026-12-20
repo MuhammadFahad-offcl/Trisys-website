@@ -100,7 +100,8 @@ describe("validation", () => {
     await waitFor(() => expect(field()).toHaveAccessibleDescription(error));
     expect(field()).toBeInvalid();
     expect(field()).toHaveFocus();
-    expect(status()).toHaveTextContent(inquiryApiCopy.validation_failed);
+    // Announced in an effect, so it can come just after the field error.
+    await waitFor(() => expect(status()).toHaveTextContent(inquiryApiCopy.validation_failed));
     expect(request).not.toHaveBeenCalled();
   });
 
@@ -221,7 +222,7 @@ describe("sending", () => {
     fill();
     fireEvent.click(submitButton());
     await waitFor(() => expect(failureBox()).toHaveTextContent(inquiryApiCopy[code]));
-    expect(status()).toHaveTextContent(inquiryApiCopy[code]);
+    await waitFor(() => expect(status()).toHaveTextContent(inquiryApiCopy[code]));
     expect(within(failureBox() as HTMLElement).getByRole("link")).toHaveAttribute(
       "href",
       "mailto:hello@trisys.solutions",

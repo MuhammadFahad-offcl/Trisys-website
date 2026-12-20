@@ -266,7 +266,10 @@ export const impactCopy = {
   // "Verified" is a claim while the figures are unverified (ARD §9).
   eyebrow: PLACEHOLDER("Verified Benchmarks", "ARD §9: 'Verified' only once the figures are real"),
   heading: "Measurable business impact", // l. 777
-  placeholderNote: "[Placeholder — verify with client stats]", // l. 790
+  placeholderNote: PLACEHOLDER(
+    "[Placeholder — verify with client stats]", // l. 790
+    "Remove from the impact section once its figures are verified",
+  ),
   stats: [
     {
       // Owner Q5: same range as the hero stat (design had 40–65%).
