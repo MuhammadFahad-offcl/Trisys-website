@@ -1,5 +1,7 @@
 import * as z from "zod/mini";
 
+import { HONEYPOT_FIELD } from "./inquiry-fields";
+
 /**
  * Inquiry form rules (ARD §6.2), shared by the browser form and the API route.
  * - Built with zod/mini: the same engine as zod, several times smaller in the browser.
@@ -9,9 +11,6 @@ import * as z from "zod/mini";
 
 export const BUDGET_TIMELINES = ["15k-30k-4w", "30k-60k-6w", "60k-plus-8w", "unsure"] as const;
 export type BudgetTimeline = (typeof BUDGET_TIMELINES)[number];
-
-/** Hidden field that only bots fill in (ARD §6.2). */
-export const HONEYPOT_FIELD = "website_url";
 
 export const FIELD_ERRORS = ["required", "invalid", "too_short", "too_long"] as const;
 export type FieldError = (typeof FIELD_ERRORS)[number];
@@ -91,6 +90,7 @@ export const inquirySchema = z.object({
 /** Validated and normalised inquiry. */
 export type Inquiry = z.output<typeof inquirySchema>;
 export type InquiryField = keyof Inquiry;
+
 export type FieldErrors = Partial<Record<InquiryField, FieldError>>;
 
 export type InquiryParseResult =

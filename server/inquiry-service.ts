@@ -1,6 +1,7 @@
 import "server-only";
 
-import { HONEYPOT_FIELD, type Inquiry } from "@/lib/schema";
+import { HONEYPOT_FIELD } from "@/lib/inquiry-fields";
+import type { Inquiry } from "@/lib/schema";
 import type { InquiryRow, NewInquiry } from "@/types/inquiry";
 
 import type { EmailService } from "./email/service";

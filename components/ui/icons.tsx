@@ -6,6 +6,7 @@ import {
   Globe,
   Mail,
   Network,
+  SquareCheck,
   type LucideIcon,
 } from "lucide-react";
 
@@ -21,6 +22,7 @@ export const icons = {
   schedule: Clock,
   mail: Mail,
   public: Globe,
+  check_box: SquareCheck,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
