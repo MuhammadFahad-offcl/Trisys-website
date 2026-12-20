@@ -8,7 +8,8 @@ import { supabaseInquiryStore } from "@/server/inquiry-store";
 import { createLogger } from "@/server/logger";
 
 /**
- * Daily job, called by Vercel Cron (vercel.json); see server/daily-maintenance.ts.
+ * Daily job, called by .github/workflows/daily-maintenance.yml; see
+ * server/daily-maintenance.ts.
  * Reading the request headers first also guarantees that the route is never prerendered.
  */
 export async function GET(request: Request): Promise<Response> {

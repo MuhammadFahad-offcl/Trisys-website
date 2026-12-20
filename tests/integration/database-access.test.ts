@@ -126,7 +126,7 @@ describe("GET /api/cron/keepalive", () => {
     expect((await storedRows()).filter((stored) => stored.status === "new")).toHaveLength(3);
   });
 
-  it("reports a reminder that could not be sent, so the failed run shows in Vercel", async () => {
+  it("reports a reminder that could not be sent, so the daily workflow fails", async () => {
     await store([{ name: "Waiting First", hours: 25 }]);
     providers.respondToEmail = async () => new Response(null, { status: 500 });
     expect((await run()).status).toBe(503);

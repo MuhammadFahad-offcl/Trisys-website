@@ -71,6 +71,9 @@ test("sitemap.xml lists every public page and robots.txt points to it", async ({
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("Disallow: /api/");
   expect(robots).toContain("Disallow: /admin/");
+  // Search engines may read everything else; AI training crawlers nothing.
+  expect(robots).toMatch(/^User-Agent: \*\nAllow: \/$/m);
+  expect(robots).toMatch(/^User-Agent: GPTBot\n(User-Agent: .+\n)*Disallow: \/$/m);
   expect(robots).toContain(`Sitemap: ${SITE}/sitemap.xml`);
 });
 

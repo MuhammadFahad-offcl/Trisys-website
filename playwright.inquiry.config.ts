@@ -27,7 +27,8 @@ export default defineConfig({
       // SUPABASE_URL and its key are inherited from the script. Low-entropy fixtures,
       // so the secret scan never mistakes them for credentials.
       env: {
-        NODE_OPTIONS: "--import ./tests/e2e-inquiry/redirect-resend.mjs",
+        NODE_OPTIONS:
+          "--import ./tests/e2e-inquiry/redirect-resend.mjs --import ./tests/e2e-inquiry/netlify-context.mjs",
         MAILBOX_URL,
         TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA",
         RESEND_API_KEY: "placeholder-resend-key",

@@ -58,7 +58,7 @@ export async function runDailyMaintenance(
       await email.send({
         ...content,
         to: config.notifyTo,
-        // Vercel can run a cron job twice. The date lets tomorrow's identical reminder through.
+        // The workflow retries, and can be run by hand. The date lets tomorrow's identical reminder through.
         idempotencyKey: `inquiries-waiting/${now.toISOString().slice(0, 10)}/${digest(content.text)}`,
       });
     }),

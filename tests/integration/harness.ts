@@ -92,6 +92,14 @@ const fakeFetch: typeof fetch = async (input, init = {}) => {
 export const deferred: (() => Promise<void>)[] = [];
 export const runDeferred = () => Promise.all(deferred.splice(0).map((task) => task()));
 
+/**
+ * What Netlify reports about the visitor. Each test file mocks `@netlify/functions` with it.
+ * Undefined means that the request did not come through Netlify.
+ */
+export const netlify = {
+  context: undefined as { ip: string; geo: { country?: { code?: string } } } | undefined,
+};
+
 export const VISITOR = {
   ip: "203.0.113.77",
   fullName: "Ada Example",
@@ -115,7 +123,6 @@ export const post = (body: unknown, headers: Record<string, string> = {}) =>
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "X-Forwarded-For": VISITOR.ip,
       "User-Agent": "integration-test",
       ...headers,
     },
@@ -144,6 +151,7 @@ export function installHarness(): void {
     providers.webhooks = [];
     providers.respondToEmail = accept;
     providers.respondToWebhook = accept;
+    netlify.context = { ip: VISITOR.ip, geo: {} };
     deferred.length = 0;
     logLines.length = 0;
     vi.stubGlobal("fetch", fakeFetch);

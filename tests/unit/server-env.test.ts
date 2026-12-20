@@ -16,8 +16,10 @@ describe("getServerEnv", () => {
     expect(() => getServerEnv({ SUPABASE_URL: "nope" })).toThrow(/SUPABASE_URL: /);
   });
 
-  it("enforces required variables when VERCEL_ENV is production", () => {
-    expect(() => getServerEnv({ VERCEL_ENV: "production" })).toThrow(/is required in production/);
+  it("enforces required variables in a Netlify production build", () => {
+    expect(() => getServerEnv({ NETLIFY: "true", CONTEXT: "production" })).toThrow(
+      /is required in production/,
+    );
   });
 
   it("reads process.env once and caches the result", () => {

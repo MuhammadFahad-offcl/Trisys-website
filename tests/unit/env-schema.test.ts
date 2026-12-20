@@ -149,10 +149,12 @@ describe("validateEnv", () => {
 
 describe("shouldRequireAllEnv", () => {
   it.each([
-    [{ VERCEL_ENV: "production" }, true],
+    [{ NETLIFY: "true", CONTEXT: "production" }, true],
     [{ REQUIRE_ALL_ENV: "true" }, true],
-    [{ VERCEL_ENV: "preview" }, false],
-    [{ VERCEL_ENV: "development" }, false],
+    [{ NETLIFY: "true", CONTEXT: "deploy-preview" }, false],
+    [{ NETLIFY: "true", CONTEXT: "branch-deploy" }, false],
+    // CONTEXT alone is too common a name to mean Netlify.
+    [{ CONTEXT: "production" }, false],
     [{}, false],
   ])("%j → %s", (source, expected) => {
     expect(shouldRequireAllEnv(source)).toBe(expected);
