@@ -37,6 +37,8 @@ malformed variable by name (values are never printed).
 | `npm run db:reset`              | Recreate the local database from `supabase/migrations/`                                                             |
 | `npm run db:types`              | Regenerate `types/database.ts` from the local database; run after every migration                                   |
 | `npm run test:integration`      | Integration tests against local Supabase (`npm run db:start` first)                                                 |
+| `npm run build:test`            | Production build with Cloudflare's test key, for e2e and Lighthouse; never deploy it                                |
+| `npm run test:e2e:inquiry`      | Inquiry form end to end against local Supabase (`npm run db:start` and `npm run build:test` first)                  |
 | `npm run test:e2e`              | Playwright (Chromium, Firefox, WebKit) against the production build                                                 |
 | `npm run test:e2e:docker`       | Same, with browsers hosted in the official Playwright Docker image (see below)                                      |
 | `npm run test:e2e:case-studies` | Builds with `FEATURE_CASE_STUDIES=true` and tests the case studies in Docker browsers; leaves that build in `.next` |
@@ -44,8 +46,7 @@ malformed variable by name (values are never printed).
 | `npm run lhci`                  | Lighthouse CI budgets against the production build                                                                  |
 | `npm run check`                 | Everything above, in order                                                                                          |
 
-E2E and Lighthouse need a production build first (`npm run build`); `npm run check` does that for
-you.
+E2E and Lighthouse need a test build first (`npm run build:test`); `npm run check` does that for you.
 
 ## Local development
 
@@ -97,9 +98,10 @@ npm run db:stop
   the same version in a Linux container, which it gives access to Docker. Nothing to configure.
 - The integration tests call Cloudflare's live test keys, so they need internet. Resend and n8n are
   faked, and the tests refuse to run against any database that is not on `127.0.0.1`.
-- To try the API by hand, fill `.env.local` with `SUPABASE_URL=http://127.0.0.1:54321`, the
+- To try the form or the API by hand, fill `.env.local` with `SUPABASE_URL=http://127.0.0.1:54321`, the
   `SERVICE_ROLE_KEY` from `node scripts/supabase.mjs status -o env`, and Cloudflare's
-  [test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/). Without a Resend
+  [test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) (secret and site
+  key; without a site key the form cannot send). Without a Resend
   key the emails fail and are logged; the row is still stored.
 - The stack listens on all network interfaces with publicly known keys. Keep real data out of it.
 
