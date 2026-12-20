@@ -22,19 +22,17 @@ describe("readPublicEnv", () => {
     expect(env.turnstileSiteKey).toBeUndefined();
   });
 
-  it("enables analytics only when both provider and domain are set", () => {
+  it("enables analytics only when both provider and ID are set", () => {
     expect(
       readPublicEnv({ NEXT_PUBLIC_ANALYTICS_PROVIDER: "plausible" }).analytics,
     ).toBeUndefined();
-    expect(
-      readPublicEnv({ NEXT_PUBLIC_ANALYTICS_DOMAIN: "trisys.solutions" }).analytics,
-    ).toBeUndefined();
+    expect(readPublicEnv({ NEXT_PUBLIC_ANALYTICS_ID: "pa-example" }).analytics).toBeUndefined();
     expect(
       readPublicEnv({
         NEXT_PUBLIC_ANALYTICS_PROVIDER: "plausible",
-        NEXT_PUBLIC_ANALYTICS_DOMAIN: "trisys.solutions",
+        NEXT_PUBLIC_ANALYTICS_ID: "pa-example",
       }).analytics,
-    ).toEqual({ provider: "plausible", domain: "trisys.solutions" });
+    ).toEqual({ provider: "plausible", id: "pa-example" });
   });
 
   it.each([

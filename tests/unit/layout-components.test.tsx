@@ -70,6 +70,14 @@ describe("Footer", () => {
     expect(screen.queryByText("Security & NDA")).not.toBeInTheDocument();
   });
 
+  it("offers the cookie settings only while the consent banner is in use", () => {
+    const features = { caseStudies: true, team: false };
+    const { rerender } = render(<Footer features={features} consentBanner={false} />);
+    expect(screen.queryByRole("button", { name: "Cookie settings" })).not.toBeInTheDocument();
+    rerender(<Footer features={features} consentBanner />);
+    expect(screen.getByRole("button", { name: "Cookie settings" })).toBeInTheDocument();
+  });
+
   it("labels each link list with its column heading", () => {
     render(<Footer features={{ caseStudies: true, team: false }} />);
     expect(screen.getByRole("list", { name: "Capabilities" })).toBeInTheDocument();

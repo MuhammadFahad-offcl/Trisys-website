@@ -9,14 +9,18 @@
 const blank = (value: string | undefined): string | undefined =>
   value === undefined || value.trim() === "" ? undefined : value.trim();
 
-export type AnalyticsProvider = "plausible";
+export interface AnalyticsConfig {
+  provider: "plausible";
+  /** Plausible's per-site script name, "pa-…". */
+  id: string;
+}
 
 export interface PublicEnv {
   siteUrl: string;
   turnstileSiteKey: string | undefined;
   /** Cal.com link. Undefined in local/preview builds; callers fall back to `#contact`. */
   bookingUrl: string | undefined;
-  analytics: { provider: AnalyticsProvider; domain: string } | undefined;
+  analytics: AnalyticsConfig | undefined;
   consentBanner: boolean;
 }
 
@@ -25,16 +29,16 @@ export function readPublicEnv(source: {
   NEXT_PUBLIC_TURNSTILE_SITE_KEY?: string | undefined;
   NEXT_PUBLIC_BOOKING_URL?: string | undefined;
   NEXT_PUBLIC_ANALYTICS_PROVIDER?: string | undefined;
-  NEXT_PUBLIC_ANALYTICS_DOMAIN?: string | undefined;
+  NEXT_PUBLIC_ANALYTICS_ID?: string | undefined;
   NEXT_PUBLIC_CONSENT_BANNER?: string | undefined;
 }): PublicEnv {
   const provider = blank(source.NEXT_PUBLIC_ANALYTICS_PROVIDER);
-  const domain = blank(source.NEXT_PUBLIC_ANALYTICS_DOMAIN);
+  const id = blank(source.NEXT_PUBLIC_ANALYTICS_ID);
   return {
     siteUrl: (blank(source.NEXT_PUBLIC_SITE_URL) ?? "https://trisys.solutions").replace(/\/+$/, ""),
     turnstileSiteKey: blank(source.NEXT_PUBLIC_TURNSTILE_SITE_KEY),
     bookingUrl: blank(source.NEXT_PUBLIC_BOOKING_URL),
-    analytics: provider === "plausible" && domain ? { provider, domain } : undefined,
+    analytics: provider === "plausible" && id ? { provider, id } : undefined,
     consentBanner: ["true", "1", "yes", "on"].includes(
       (blank(source.NEXT_PUBLIC_CONSENT_BANNER) ?? "").toLowerCase(),
     ),
@@ -46,6 +50,6 @@ export const publicEnv: PublicEnv = readPublicEnv({
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
   NEXT_PUBLIC_BOOKING_URL: process.env.NEXT_PUBLIC_BOOKING_URL,
   NEXT_PUBLIC_ANALYTICS_PROVIDER: process.env.NEXT_PUBLIC_ANALYTICS_PROVIDER,
-  NEXT_PUBLIC_ANALYTICS_DOMAIN: process.env.NEXT_PUBLIC_ANALYTICS_DOMAIN,
+  NEXT_PUBLIC_ANALYTICS_ID: process.env.NEXT_PUBLIC_ANALYTICS_ID,
   NEXT_PUBLIC_CONSENT_BANNER: process.env.NEXT_PUBLIC_CONSENT_BANNER,
 });

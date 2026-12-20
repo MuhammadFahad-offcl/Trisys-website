@@ -407,3 +407,295 @@ export const inquiryEmailCopy = {
   booking: "Want to skip the wait? Book a call now", // ARD §6.2
   notYou: "If you did not send this inquiry, you can ignore this email.",
 } as const;
+
+/** Titles and descriptions for search results and shared links. */
+export const seoCopy = {
+  home: {
+    title: "TRISYS — Systems & Innovation", // design <title>
+    description:
+      "International B2B systems and AI engineering agency helping founders and COOs eliminate operational bottlenecks.",
+  },
+  privacy: {
+    title: "Privacy Policy | TRISYS",
+    description:
+      "What personal data the TRISYS website collects, why, who processes it, how long it is kept, and how to have it deleted.",
+  },
+  terms: {
+    title: "Terms | TRISYS",
+    description: "The terms that apply when you use the TRISYS website and its inquiry form.",
+  },
+  notFound: {
+    title: "Page not found | TRISYS",
+    description: "This page does not exist on the TRISYS website.",
+  },
+  imageAlt: "TRISYS — Systems & Innovation",
+} as const;
+
+/** Where TRISYS works, for structured data. Same areas as `contactCopy.coverage`. */
+export const areasServed = ["United States", "Europe", "Middle East", "Asia-Pacific"] as const;
+
+export const notFoundCopy = {
+  eyebrow: "Error 404",
+  heading: "We can't find that page",
+  body: "The address may be mistyped, or the page may have moved.",
+  home: "Go to the home page",
+  contact: "Contact us",
+} as const;
+
+export const consentCopy = {
+  label: "Cookie consent",
+  body: "We would like to use analytics to see which pages are useful. It loads only if you accept.",
+  privacyLink: "Privacy Policy",
+  accept: "Accept",
+  reject: "Reject",
+  settings: "Cookie settings",
+} as const;
+
+// ================================================================ Legal pages
+// Written from what the site does (docs/ARD.md §6–§8). Everything that needs a lawyer or
+// a fact about the company is a PLACEHOLDER in square brackets.
+
+export interface LegalTerm {
+  term: string;
+  text: string;
+}
+/** A paragraph or a list. */
+export type LegalBlock = string | { items: readonly (string | LegalTerm)[] };
+export interface LegalSection {
+  heading: string;
+  blocks: readonly LegalBlock[];
+}
+export interface LegalDocument {
+  heading: string;
+  updated: string;
+  notice: string;
+  sections: readonly LegalSection[];
+}
+
+const legalUpdated = PLACEHOLDER(
+  "Last updated: 20 December 2026",
+  "Legal pages: set the date on which the approved text is published",
+);
+const legalNotice = PLACEHOLDER(
+  "[Draft. The passages in square brackets must be completed, and the whole text reviewed by a lawyer, before launch.]",
+  "Legal pages: remove once a lawyer has approved the text",
+);
+const companyDetails = PLACEHOLDER(
+  "[Registered company name, registration number, country of registration and postal address]",
+  "Legal pages: company details, once registration is done",
+);
+
+const privacyPlaceholders = {
+  legalBasis: PLACEHOLDER(
+    "[Legal basis, to be confirmed by a lawyer. Suggested: your consent for contacting you about your inquiry, and our legitimate interest in keeping the site and the form secure.]",
+    "Privacy Policy: confirm the legal basis",
+  ),
+  retention: PLACEHOLDER(
+    "[How long inquiries and the emails about them are kept when they do not lead to a project]",
+    "Privacy Policy: decide the retention period for inquiries",
+  ),
+  mailbox: PLACEHOLDER(
+    "[Provider of the hello@trisys.solutions mailbox]",
+    "Privacy Policy: name the team's email provider",
+  ),
+  transfers: PLACEHOLDER(
+    "[Safeguards for transfers outside the EU and UK, such as standard contractual clauses, to be confirmed for each provider]",
+    "Privacy Policy: confirm the transfer safeguards in each provider's data processing agreement",
+  ),
+};
+
+/** Which optional services this build uses, so that the policy never contradicts the site. */
+export interface PrivacyOptions {
+  analytics: boolean;
+  consentBanner: boolean;
+  /** The n8n webhook is set up. */
+  automation: boolean;
+}
+
+/** Privacy Policy (audit item 1, ARD §8.5). */
+export function privacyCopy(options: PrivacyOptions): LegalDocument {
+  const when = <T>(condition: boolean, ...values: T[]) => (condition ? values : []);
+  return {
+    heading: "Privacy Policy",
+    updated: legalUpdated,
+    notice: legalNotice,
+    sections: [
+      {
+        heading: "Who we are",
+        blocks: [
+          `TRISYS runs this website and decides how the personal data described here is used. ${companyDetails}`,
+          `For any question about your data, email ${brand.email}.`,
+        ],
+      },
+      {
+        heading: "What we collect",
+        blocks: [
+          "When you send the inquiry form, we store:",
+          {
+            items: [
+              "your name, work email and description of the problem, and, if you give them, your company and estimated budget",
+              "the fact that you agreed to be contacted, and when",
+              "how you reached us: campaign tags in the link you followed, the referring website and the page you arrived on",
+              "your country, derived from your IP address, and your browser's identification string",
+              "a one-way hash of your IP address, used to limit repeated submissions. We do not store the IP address itself.",
+            ],
+          },
+          "If you only visit the site, we do not store anything that identifies you. Our hosting provider processes your IP address to deliver the pages.",
+          ...when(
+            options.analytics,
+            "We also count page views, clicks on our booking buttons and sent inquiries with Plausible Analytics. It uses no cookies, does not store your IP address, and cannot recognise you from one day to the next.",
+          ),
+        ],
+      },
+      {
+        heading: "Why we use it",
+        blocks: [
+          "We use your inquiry to reply to you and discuss your project, and the information about how you reached us to learn which of our messages are useful. We use the IP hash and the spam check to keep the form from being abused.",
+          privacyPlaceholders.legalBasis,
+        ],
+      },
+      {
+        heading: "Who processes it for us",
+        blocks: [
+          "We share your data only with the services that run this website and our communication:",
+          {
+            items: [
+              { term: "Vercel", text: "hosts the website and handles the form." },
+              {
+                term: "Supabase",
+                text: "stores inquiries in a database in Frankfurt, Germany.",
+              },
+              {
+                term: "Resend",
+                text: "delivers the email that tells us about your inquiry and the confirmation sent to you.",
+              },
+              {
+                term: "Cloudflare Turnstile",
+                text: "checks that the form is used by a person. It receives your IP address and information about your browser. It loads when you come near the form.",
+              },
+              {
+                term: "Cal.com",
+                text: "handles bookings. It receives data only if you follow a booking link, and its own privacy policy applies there.",
+              },
+              ...when(options.analytics, {
+                term: "Plausible Analytics",
+                text: "counts visits. Its servers are in the European Union.",
+              }),
+              ...when(options.automation, {
+                term: "n8n",
+                text: "passes your inquiry, without the IP hash, to our internal tools.",
+              }),
+              { term: "Email", text: privacyPlaceholders.mailbox },
+            ],
+          },
+          `Some of these companies are based in, or process data in, the United States. ${privacyPlaceholders.transfers}`,
+        ],
+      },
+      {
+        heading: "Cookies and local storage",
+        blocks: [
+          "This website sets no cookies of its own.",
+          ...when(
+            options.consentBanner,
+            "It stores one entry in your browser's local storage, trisys-consent, to remember whether you accepted analytics. Analytics loads only if you accept. You can change your choice at any time with the Cookie settings link at the bottom of every page.",
+          ),
+          "Cloudflare's spam check runs in its own frame and may use browser storage there, only for that check.",
+        ],
+      },
+      {
+        heading: "How long we keep it",
+        blocks: [
+          {
+            items: [
+              "Inquiries that we mark as spam are deleted automatically once they are 30 days old.",
+              privacyPlaceholders.retention,
+              "We delete your inquiry earlier if you ask us to.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Your rights",
+        blocks: [
+          "Depending on where you live, you can ask us for a copy of your data, ask us to correct or delete it, object to how we use it, or withdraw your agreement to be contacted.",
+          `Email ${brand.email} to do so. You can also complain to the data protection authority where you live.`,
+        ],
+      },
+      {
+        heading: "Changes to this policy",
+        blocks: ["If we change this policy, we will publish the new version here with a new date."],
+      },
+    ],
+  };
+}
+
+/** Terms (audit item 2). */
+export const termsCopy: LegalDocument = {
+  heading: "Terms",
+  updated: legalUpdated,
+  notice: legalNotice,
+  sections: [
+    {
+      heading: "About these terms",
+      blocks: [
+        `These terms apply when you use the TRISYS website. ${companyDetails}`,
+        "They do not cover project work, which has its own written agreement.",
+      ],
+    },
+    {
+      heading: "Inquiries and calls",
+      blocks: [
+        "Sending an inquiry or booking a call is free and commits neither of us to anything. Work starts only once we have both signed a written agreement.",
+        "Please do not send confidential information through the form. If you need a non-disclosure agreement first, tell us in your inquiry.",
+      ],
+    },
+    {
+      heading: "Information on this website",
+      blocks: [
+        "The website describes our services in general terms. Figures such as time saved, cost saved, budgets and delivery times are targets or examples. They are not a promise of the result in your project.",
+      ],
+    },
+    {
+      heading: "Using the website",
+      blocks: [
+        "Please do not use the website to break the law, send spam, or try to disrupt it or get into parts of it that are not public.",
+      ],
+    },
+    {
+      heading: "Content and trademarks",
+      blocks: [
+        "The text, design and logo on this website belong to TRISYS or are used with permission. You may link to the website and quote short passages with a link. Please ask us before any other use.",
+      ],
+    },
+    {
+      heading: "Other websites",
+      blocks: [
+        "Our booking links lead to Cal.com, which has its own terms and privacy policy. We do not control other websites and are not responsible for their content.",
+      ],
+    },
+    {
+      heading: "Liability",
+      blocks: [
+        PLACEHOLDER(
+          "[Limitation of liability, to be written by a lawyer for the country of registration]",
+          "Terms: liability clause",
+        ),
+      ],
+    },
+    {
+      heading: "Governing law",
+      blocks: [
+        PLACEHOLDER(
+          "[Governing law and place of jurisdiction]",
+          "Terms: depends on the country of registration",
+        ),
+      ],
+    },
+    {
+      heading: "Changes and contact",
+      blocks: [
+        `If we change these terms, we will publish the new version here with a new date. Questions? Email ${brand.email}.`,
+      ],
+    },
+  ],
+};

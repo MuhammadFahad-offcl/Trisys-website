@@ -9,20 +9,27 @@ import { Impact } from "@/components/sections/Impact";
 import { Pillars } from "@/components/sections/Pillars";
 import { Team } from "@/components/sections/Team";
 import { Workflow } from "@/components/sections/Workflow";
+import { JsonLd } from "@/components/ui/JsonLd";
 import { KeepQueryOnAnchors } from "@/components/ui/KeepQueryOnAnchors";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { getFeatures } from "@/config/features";
+import { pageMetadata } from "@/config/metadata";
+import { routes } from "@/config/site";
+import { organizationJsonLd } from "@/config/structured-data";
+import { seoCopy } from "@/content/site";
 
 // The landing page must be served entirely from the CDN. With Cache Components
 // on, this makes `next build` (and `next dev`) fail if anything here ever reads
 // request data (headers, cookies, searchParams) or does an uncached fetch.
 export const ensureStatic = "navigation";
+export const metadata = pageMetadata(seoCopy.home, routes.home);
 
 /** Landing page: section order and dividers follow design_final.html. */
 export default function HomePage() {
   const features = getFeatures();
   return (
     <>
+      <JsonLd data={organizationJsonLd()} />
       <ScrollReveal />
       <KeepQueryOnAnchors />
       <Hero />

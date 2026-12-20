@@ -57,18 +57,18 @@ export const publicEnvSchema = z
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: optional(z.string().min(1)),
     NEXT_PUBLIC_BOOKING_URL: optional(webUrl()),
     NEXT_PUBLIC_ANALYTICS_PROVIDER: optional(z.enum(ANALYTICS_PROVIDERS)),
-    NEXT_PUBLIC_ANALYTICS_DOMAIN: optional(
-      z.string().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/i, {
-        message: "must be a bare domain, e.g. trisys.solutions",
+    NEXT_PUBLIC_ANALYTICS_ID: optional(
+      z.string().regex(/^pa-[\w-]+$/, {
+        message: 'must be the script name from the Plausible snippet, "pa-…" without ".js"',
       }),
     ),
     NEXT_PUBLIC_CONSENT_BANNER: flag(),
   })
   .superRefine((env, ctx) => {
-    if (env.NEXT_PUBLIC_ANALYTICS_PROVIDER && !env.NEXT_PUBLIC_ANALYTICS_DOMAIN) {
+    if (env.NEXT_PUBLIC_ANALYTICS_PROVIDER && !env.NEXT_PUBLIC_ANALYTICS_ID) {
       ctx.addIssue({
         code: "custom",
-        path: ["NEXT_PUBLIC_ANALYTICS_DOMAIN"],
+        path: ["NEXT_PUBLIC_ANALYTICS_ID"],
         message: "is required when NEXT_PUBLIC_ANALYTICS_PROVIDER is set",
       });
     }

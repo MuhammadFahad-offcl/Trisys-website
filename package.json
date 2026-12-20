@@ -25,11 +25,12 @@
     "db:types": "node scripts/supabase.mjs gen types typescript --schema public > types/database.ts && prettier --write types/database.ts",
     "test:e2e": "playwright test",
     "test:e2e:docker": "node scripts/e2e-docker.mjs",
-    "test:e2e:case-studies": "node scripts/e2e-case-studies.mjs",
+    "test:e2e:flags": "node scripts/e2e-flags.mjs",
     "test:e2e:inquiry": "node scripts/e2e-inquiry.mjs",
     "lhci": "lhci autorun",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run test:integration && npm run test:e2e:case-studies && npm run build:test && npm run check:bundle && npm run test:e2e:docker && npm run test:e2e:inquiry && npm run lhci",
-    "fidelity": "node scripts/fidelity.mjs"
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run test:integration && npm run test:e2e:flags && npm run build:test && npm run check:bundle && npm run test:e2e:docker && npm run test:e2e:inquiry && npm run lhci",
+    "fidelity": "node scripts/fidelity.mjs",
+    "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.1",

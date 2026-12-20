@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { formatEnvErrors, shouldRequireAllEnv, validateEnv } from "./lib/env-schema";
+import { securityHeaders } from "./lib/security-headers";
 
 // Validate environment variables when the config loads (both `next dev` and
 // `next build`), so a missing or malformed value fails the build with a clear
@@ -14,6 +15,15 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   reactStrictMode: true,
+  headers: async () => [
+    {
+      source: "/:path*",
+      headers: securityHeaders({
+        analytics: envResult.public.NEXT_PUBLIC_ANALYTICS_PROVIDER !== undefined,
+        development: process.env.NODE_ENV === "development",
+      }),
+    },
+  ],
   turbopack: {
     rules: {
       "*.css": {
