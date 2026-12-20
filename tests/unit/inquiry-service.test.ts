@@ -83,7 +83,7 @@ describe("submitInquiry", () => {
     expect(await submitInquiry(inquiry, context, rejected.deps)).toBe("spam_rejected");
     const broken = setup({ spamGuard: { isHuman: down("internal-error") } });
     expect(await submitInquiry(inquiry, context, broken.deps)).toBe("spam_check_unavailable");
-    expect(broken.logger.error).toHaveBeenCalledWith("spam_check_unavailable", {
+    expect(broken.logger.warn).toHaveBeenCalledWith("spam_check_unavailable", {
       reason: "internal-error",
     });
     for (const { store, emails } of [rejected, broken]) {

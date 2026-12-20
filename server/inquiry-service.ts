@@ -113,7 +113,7 @@ async function checkSpam(
     logger.info("inquiry_spam_rejected");
     return "spam_rejected";
   } catch (error) {
-    logger.error("spam_check_unavailable", { reason: errorCode(error) });
+    logger.warn("spam_check_unavailable", { reason: errorCode(error) });
     return "spam_check_unavailable";
   }
 }

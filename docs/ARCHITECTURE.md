@@ -90,7 +90,7 @@ The route handles HTTP only; the pipeline is `submitInquiry()` in `server/inquir
 | Database down                | 200          | Limit is skipped with a warning; team email is flagged `[DB WRITE FAILED]`   |
 | Database and team email down | 500          | Message with the email address; no auto-reply, since nobody has the inquiry  |
 | Emails down, row stored      | 200          | Logged as `team_email_failed` / `auto_reply_failed`                          |
-| Turnstile down or not set up | 503          | Fails closed: message with the email address, nothing stored                 |
+| Turnstile down or not set up | 503          | Fails closed with a warning: email address shown, nothing stored             |
 | n8n down                     | 200          | Logged as `inquiry_webhook_failed`; not called at all when no row was stored |
 
 - **Services are interfaces** (`SpamGuard`, `RateLimiter`, `InquiryStore`, `EmailService`,
