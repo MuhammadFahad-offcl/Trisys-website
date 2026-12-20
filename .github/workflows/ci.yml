@@ -95,6 +95,12 @@ jobs:
       - run: npm run build:test
       # First-load JS ceiling: framework baseline + 25 KB (docs/ARCHITECTURE.md).
       - run: npm run check:bundle
+      # Once is enough for these two, and inside this job they are part of the required checks.
+      - if: matrix.browser == 'chromium'
+        run: npm run check:links
+      - if: matrix.browser == 'chromium'
+        name: Lighthouse budgets
+        run: npm run lhci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run test:e2e -- --project=${{ matrix.browser }}
       # What production ships switched off (case studies, consent banner, analytics) is
@@ -111,5 +117,8 @@ jobs:
         if: failure()
         with:
           name: playwright-report-${{ matrix.browser }}
-          path: playwright-report/
+          path: |
+            playwright-report/
+            .lighthouseci/
+          include-hidden-files: true
           retention-days: 7

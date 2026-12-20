@@ -12,8 +12,8 @@ const fullValidEnv: EnvSource = {
   SUPABASE_URL: "https://abc.supabase.co",
   SUPABASE_SERVICE_ROLE_KEY: "placeholder-service-role",
   SUPABASE_STUDIO_URL: "https://supabase.com/dashboard/project/abc/editor",
-  TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA",
-  NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
+  TURNSTILE_SECRET_KEY: "placeholder-turnstile",
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: "0x4AAAAAAAexample",
   RESEND_API_KEY: "placeholder-resend",
   INQUIRY_NOTIFY_TO: "hello@trisys.solutions",
   INQUIRY_FROM: "TRISYS <hello@trisys.solutions>",
@@ -42,6 +42,19 @@ describe("validateEnv", () => {
       { requireAll: false },
     );
     expect(result.ok).toBe(true);
+  });
+
+  it.each([
+    ["NEXT_PUBLIC_TURNSTILE_SITE_KEY", "1x00000000000000000000AA"],
+    ["NEXT_PUBLIC_TURNSTILE_SITE_KEY", "3x00000000000000000000FF"],
+    ["TURNSTILE_SECRET_KEY", "1x0000000000000000000000000000000AA"],
+  ])("refuses Cloudflare's test key for %s in production only", (name, key) => {
+    const env = { ...fullValidEnv, [name]: key };
+    expect(validateEnv(env, { requireAll: false }).ok).toBe(true);
+    const result = validateEnv(env, { requireAll: true });
+    expect(result.ok).toBe(false);
+    expect(JSON.stringify(result)).toContain(`${name}: is one of Cloudflare's test keys`);
+    expect(JSON.stringify(result)).not.toContain(key);
   });
 
   it("accepts a complete production environment", () => {
