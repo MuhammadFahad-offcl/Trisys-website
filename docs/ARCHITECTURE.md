@@ -1,7 +1,35 @@
 # Architecture
 
-> Living document. The full version (folder structure, how to add a page, section, API route or
-> service) is completed in Phase 8; sections are added as each phase lands.
+## Folders
+
+| Folder                           | What belongs there                                                                      |
+| -------------------------------- | --------------------------------------------------------------------------------------- |
+| `app/`                           | Routes only: pages, API routes, error pages, icons. As little code as possible          |
+| `components/`                    | `sections/` of the home page, `layout/`, `inquiry/`, `consent/`, `legal/`, shared `ui/` |
+| `hooks/`                         | Browser behaviour, one hook per file                                                    |
+| `content/`                       | All visible copy. Text that is not final is wrapped in `PLACEHOLDER()`                  |
+| `config/`                        | Routes, links, feature flags, page metadata                                             |
+| `lib/`                           | Code without React that the browser or both sides use                                   |
+| `server/`                        | Server only: database, email, spam check. Every file imports `server-only`              |
+| `supabase/migrations/`, `types/` | The database, and types shared between parts                                            |
+| `scripts/`                       | Checks and tools. Nothing here is part of the site                                      |
+| `tests/`                         | `unit/`, `integration/`, `e2e/`, `e2e-flags/` (optional features on), `e2e-inquiry/`    |
+
+## How to add something
+
+- **A page:** see [Page metadata](#page-metadata).
+- **A section of the home page:** copy in `content/site.ts`, a Server Component in
+  `components/sections/`, its id in `anchors` (`config/site.ts`), then place it in `app/page.tsx`. Register
+  new colour pairs in `lib/design/contrast-pairs.ts`, and add the id to the order test in
+  `tests/e2e/sections.spec.ts`. Interactive parts become a small client component that gets its copy as
+  props.
+- **An API route:** `app/api/<name>/route.ts` handles HTTP only. Limit the body with `readJson()`,
+  validate with Zod, log with `createLogger()`, send `Cache-Control: no-store`, and never return an
+  error's own message. The work itself goes into `server/`. Add tests in `tests/integration/`.
+- **An external service:** define an interface for what we need, implement it in `server/` with a
+  timeout, throw `ServiceError` with a short code, and choose the implementation in
+  `server/inquiry-deps.ts`. New variables go into `lib/env-schema.ts` and `.env.example`; a new processor
+  of personal data goes into the Privacy Policy.
 
 ## Rendering
 
@@ -60,7 +88,7 @@
   scripts each prerendered page loads and fails above the ceiling; Lighthouse CI also asserts
   `resource-summary:script:size` ≤ 159 KB on the real transfer.
 - **The inquiry form** (Phase 6) adds 4 KB to the first load. Consent and analytics (Phase 7) add
-  about 2 KB, for 145.5 KB in total; the legal pages and the 404 page load 138.4 KB. Zod would add
+  about 2 KB, and the error page (Phase 8) 2 KB, for 147.3 KB in total; the legal pages and the 404 page load 140.2 KB. Zod would add
   another 16 KB, so `lib/schema.ts` is imported dynamically, and Cloudflare's script is third-party:
   both are fetched when the form is within 600 px of the screen.
 - **When upgrading Next.js or React:** re-run `npx next analyze --output`, re-measure the
@@ -169,6 +197,15 @@ does with that is in `docs/DEPLOYMENT.md`.
 - **Social image:** `app/opengraph-image.tsx`, drawn at build time. Its font is read while the module
   loads, because an `await` there would make the route dynamic.
 - **Icons:** generated from `design/logo-mark.svg` by `npm run icons` and committed.
+
+## Error pages
+
+- `app/error.tsx` replaces a page that failed and keeps header and footer. `app/global-error.tsx` replaces
+  the whole document when the layout itself failed. Both show `components/layout/ErrorMessage.tsx`.
+- They never show the error. For an error from the server they show its `digest`, a number that is also in
+  the function log.
+- They are client code on every page, so their copy is in `content/errors.ts`, and they must not import
+  `content/site.ts` or `config/site.ts`.
 
 ## Consent and analytics
 

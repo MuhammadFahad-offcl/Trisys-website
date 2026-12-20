@@ -47,7 +47,11 @@ malformed variable by name (values are never printed).
 | `bash scripts/verify-deploy.sh <url>` | Checks the headers, caching, pages and API of a deployed site; see `docs/DEPLOYMENT.md`                                    |
 | `npm run icons`                       | Regenerates the favicon and app icons from `design/logo-mark.svg`                                                          |
 | `npm run lhci`                        | Lighthouse CI budgets against the production build                                                                         |
-| `npm run check`                       | Everything above, in order                                                                                                 |
+| `npm run check:links`                 | Finds dead links and anchors in the build, or on a site with `-- <url> --external`                                         |
+| `npm run launch-check`                | Lists what must not go public: placeholders, missing variables, test keys; fails until the real content exists             |
+| `npm run measure:weight`              | Requests and bytes per visit, for the Netlify credit budget                                                                |
+| `npm run load-test`                   | Load test on this machine with stand-in services; never against Netlify (`docs/LOAD_TEST.md`)                              |
+| `npm run check`                       | All checks and tests, in order                                                                                             |
 
 E2E and Lighthouse need a test build first (`npm run build:test`); `npm run check` does that for you.
 
