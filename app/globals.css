@@ -266,8 +266,7 @@
     animation: marqueeSlide 24s linear infinite;
   }
 
-  .trisys-ticker-track:hover,
-  .trisys-ticker-track[data-paused="true"] {
+  .trisys-ticker-track:hover {
     animation-play-state: paused;
   }
 
@@ -299,6 +298,22 @@
     transform: translate(145px, 232px);
     animation-name: packetPath3;
     animation-duration: 2.1s;
+  }
+
+  /*
+   * The ticker's pause button (useMotionPaused, WCAG 2.2.2). List every endless
+   * animation here; motion.spec.ts fails if one keeps running.
+   */
+  [data-motion="paused"]
+    :is(
+      .trisys-ticker-track,
+      .trisys-flow-line,
+      .trisys-packet,
+      .trisys-scan-beam,
+      .trisys-node-ring,
+      .trisys-live-indicator
+    ) {
+    animation-play-state: paused;
   }
 }
 

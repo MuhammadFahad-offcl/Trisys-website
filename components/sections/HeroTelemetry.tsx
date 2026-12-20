@@ -4,6 +4,7 @@ import { useRef } from "react";
 
 import { useAutoCycle } from "@/hooks/useAutoCycle";
 import { useInView } from "@/hooks/useInView";
+import { useMotionPaused } from "@/hooks/useMotionPaused";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/cn";
 
@@ -18,10 +19,11 @@ export function HeroTelemetry({ messages }: { messages: readonly string[] }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref);
   const reducedMotion = useReducedMotion();
+  const paused = useMotionPaused();
   const [active] = useAutoCycle({
     count: messages.length,
     intervalMs: TELEMETRY_INTERVAL_MS,
-    running: inView && !reducedMotion,
+    running: inView && !reducedMotion && !paused,
   });
   return (
     <span ref={ref} data-telemetry className="grid tabular-nums">

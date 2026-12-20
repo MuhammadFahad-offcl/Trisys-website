@@ -65,7 +65,7 @@ test.describe("without working JavaScript", () => {
     expect(hidden).toBe(0);
     await expect(page.locator("#impact [data-stat]")).toHaveText(["30–65%", "$150k+", "3–6 wks"]);
     await expect(cycleToggle(page)).toHaveText("Auto-Cycle: OFF");
-    await expect(page.getByRole("button", { name: /capabilities ticker/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /(Pause|Play) animations/ })).toHaveCount(0);
   };
 
   test("all content is visible with JavaScript disabled", async ({ browser, baseURL }) => {
@@ -141,10 +141,10 @@ test.describe("ticker", () => {
     await page.goto("/");
     await page.mouse.move(0, 0);
     expect(await playState(page)).toBe("running");
-    await page.getByRole("button", { name: "Pause capabilities ticker" }).click();
+    await page.getByRole("button", { name: "Pause animations" }).click();
     await page.mouse.move(0, 0);
     expect(await playState(page)).toBe("paused");
-    const play = page.getByRole("button", { name: "Play capabilities ticker" });
+    const play = page.getByRole("button", { name: "Play animations" });
     await expect(play).toBeFocused();
     await page.keyboard.press("Enter");
     await expect.poll(() => playState(page)).toBe("running");
@@ -158,7 +158,7 @@ test.describe("ticker", () => {
 
   test("the pause button is a full 44px target that nothing covers", async ({ page }) => {
     await page.goto("/");
-    const button = page.getByRole("button", { name: "Pause capabilities ticker" });
+    const button = page.getByRole("button", { name: "Pause animations" });
     await button.scrollIntoViewIfNeeded();
     const hits = await button.evaluate((el) => {
       const r = el.getBoundingClientRect();
@@ -171,6 +171,72 @@ test.describe("ticker", () => {
       };
     });
     expect(hits).toEqual({ width: 44, height: 44, top: true, bottom: true });
+  });
+});
+
+test.describe("pause button (WCAG 2.2.2)", () => {
+  /** Play states of every endless CSS animation on the page, by animation name. */
+  const endlessMotion = (page: Page) =>
+    page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getTiming().iterations === Infinity)
+        .map((animation) => ({
+          name: animation instanceof CSSAnimation ? animation.animationName : "unknown",
+          state: animation.playState,
+        })),
+    );
+  const inState = async (page: Page, state: string) =>
+    (await endlessMotion(page)).filter((animation) => animation.state === state).length;
+
+  test("stops every endless animation, the hero included, and restarts them", async ({ page }) => {
+    await page.goto("/");
+    await page.mouse.move(0, 0);
+    const names = new Set((await endlessMotion(page)).map(({ name }) => name));
+    expect([...names].sort()).toEqual([
+      "flowDash",
+      "marqueeSlide",
+      "nodePing",
+      "packetPath1",
+      "packetPath2",
+      "packetPath3",
+      "scanSweep",
+      "statusPulse",
+    ]);
+    expect(await inState(page, "paused")).toBe(0);
+
+    await page.getByRole("button", { name: "Pause animations" }).focus();
+    await page.keyboard.press("Enter");
+    await expect.poll(() => inState(page, "running")).toBe(0);
+
+    await page.keyboard.press("Enter");
+    await expect.poll(() => inState(page, "paused")).toBe(0);
+  });
+
+  test("holds the telemetry text until motion is resumed", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1400 });
+    await page.clock.install();
+    await page.goto("/");
+    // Cycling first, so the hold below cannot pass because nothing ever moved.
+    const first = await telemetry(page).innerText();
+    await expect
+      .poll(async () => {
+        await page.clock.runFor(TELEMETRY_INTERVAL_MS);
+        return telemetry(page).innerText();
+      })
+      .not.toBe(first);
+
+    await page.getByRole("button", { name: "Pause animations" }).click();
+    await expect(page.getByRole("button", { name: "Play animations" })).toBeVisible();
+    const held = await telemetry(page).innerText();
+    for (let i = 0; i < 4; i++) {
+      await page.clock.runFor(TELEMETRY_INTERVAL_MS);
+      expect(await telemetry(page).innerText()).toBe(held);
+    }
+
+    await page.getByRole("button", { name: "Play animations" }).click();
+    await page.clock.runFor(TELEMETRY_INTERVAL_MS);
+    await expect.poll(() => telemetry(page).innerText()).not.toBe(held);
   });
 });
 
@@ -247,7 +313,7 @@ test.describe("reduced motion", () => {
     await expect(cycleToggle(page)).toHaveText("Auto-Cycle: OFF");
     await page.clock.runFor(WORKFLOW_INTERVAL_MS * 4);
     await expect(step(page, 1)).toHaveAttribute("aria-current", "step");
-    await expect(page.getByRole("button", { name: /capabilities ticker/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /(Pause|Play) animations/ })).toHaveCount(0);
   });
 
   test("switching the preference on mid-visit shows everything at once", async ({ page }) => {
