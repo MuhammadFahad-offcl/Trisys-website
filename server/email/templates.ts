@@ -2,7 +2,7 @@ import "server-only";
 
 import { brand, budgetLabels, inquiryEmailCopy } from "@/content/site";
 import type { BudgetTimeline } from "@/lib/schema";
-import type { InquiryRow, NewInquiry } from "@/types/inquiry";
+import type { InquiryRow, NewInquiry, WaitingInquiry } from "@/types/inquiry";
 
 import type { EmailContent } from "./service";
 
@@ -72,6 +72,48 @@ export function teamNotification({
               `<tr><th align="left" valign="top">${escapeHtml(label)}</th><td style="white-space:pre-wrap">${escapeHtml(value)}</td></tr>`,
           )
           .join("")}</table>`,
+    ),
+  };
+}
+
+/**
+ * Daily reminder about inquiries still marked "new" (server/daily-maintenance.ts). It may
+ * be the first email the team gets about one of them, so it says who to contact.
+ */
+export function waitingInquiriesReminder({
+  total,
+  oldest,
+  studioUrl,
+}: {
+  total: number;
+  oldest: readonly WaitingInquiry[];
+  studioUrl: string | undefined;
+}): EmailContent {
+  const inquiries = total === 1 ? "1 inquiry is" : `${total} inquiries are`;
+  const intro = [
+    `${inquiries} still marked "new" more than 24 hours after arriving. The first email about it may never have reached you.`,
+    "Check that someone has replied, then change the status in the Supabase inquiries table. This reminder repeats every day until you do.",
+  ];
+  const rows = oldest.map((row) =>
+    singleLine(
+      [row.created_at.slice(0, 10), row.full_name, row.work_email, row.company]
+        .filter(Boolean)
+        .join(" · "),
+    ),
+  );
+  const hidden = total - rows.length;
+  const more = hidden > 0 ? [`…and ${hidden} more.`] : [];
+  const link = studioUrl ? [`Open in Supabase: ${studioUrl}`] : [];
+
+  return {
+    subject: `[ACTION NEEDED] ${inquiries} waiting for a reply`,
+    text: [...intro, rows.map((row) => `- ${row}`).join("\n"), ...more, ...link].join("\n\n"),
+    html: page(
+      [
+        ...intro.map((line) => `<p>${escapeHtml(line)}</p>`),
+        `<ul>${rows.map((row) => `<li>${escapeHtml(row)}</li>`).join("")}</ul>`,
+        ...[...more, ...link].map((line) => `<p>${escapeHtml(line)}</p>`),
+      ].join(""),
     ),
   };
 }

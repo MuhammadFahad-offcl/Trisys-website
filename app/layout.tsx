@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import { Montserrat, Source_Sans_3 } from "next/font/google";
 
+import { Analytics } from "@/components/consent/Analytics";
+import { ConsentBanner } from "@/components/consent/ConsentBanner";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
-import { anchors } from "@/config/site";
-import { headerCopy } from "@/content/site";
+import { SmartLink } from "@/components/ui/SmartLink";
+import { pageMetadata } from "@/config/metadata";
+import { anchors, routes } from "@/config/site";
+import { consentCopy, headerCopy, seoCopy } from "@/content/site";
 import { publicEnv } from "@/lib/public-env";
+import { textLinkClasses } from "@/lib/styles";
 
 import "./globals.css";
 
@@ -24,13 +29,10 @@ const sourceSans = Source_Sans_3({
   variable: "--font-source-sans",
 });
 
-// Phase 7 replaces this with per-page metadata from typed config.
-// Copy is taken verbatim from the design (title tag and footer blurb).
+// Fallback for a page without its own metadata. Every page should set its own.
 export const metadata: Metadata = {
   metadataBase: new URL(publicEnv.siteUrl),
-  title: "TRISYS — Systems & Innovation",
-  description:
-    "International B2B systems and AI engineering agency helping founders and COOs eliminate operational bottlenecks.",
+  ...pageMetadata(seoCopy.home),
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -44,6 +46,20 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a href={`#${anchors.main}`} className="skip-link">
           {headerCopy.skipLink}
         </a>
+        {/* Early in the page, so that keyboard and screen-reader users meet it first. */}
+        {publicEnv.consentBanner ? (
+          <ConsentBanner
+            copy={consentCopy}
+            privacyLink={
+              <SmartLink href={routes.privacy} className={textLinkClasses}>
+                {consentCopy.privacyLink}
+              </SmartLink>
+            }
+          />
+        ) : null}
+        {publicEnv.analytics ? (
+          <Analytics config={publicEnv.analytics} consentRequired={publicEnv.consentBanner} />
+        ) : null}
         <ScrollProgress />
         <div className="flex min-h-screen flex-col">
           <Header />

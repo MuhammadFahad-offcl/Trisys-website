@@ -21,9 +21,12 @@
     returns 401 without the secret, which would fail if it were ever prerendered.
   - With Cache Components, route handlers must not export `dynamic` or `runtime`; they use the
     default Node.js runtime, which `supabase-js`, `node:crypto` and Resend need.
-- **Content Security Policy (Phase 7):** nonce-based CSP requires per-request rendering, which would
-  make the marketing pages dynamic. The CSP will therefore be a static header set in `next.config.ts`
-  (no nonces), so pages stay static.
+- **Security headers** are set for every response in `next.config.ts`, from `lib/security-headers.ts`.
+  A CSP with nonces requires per-request rendering, which would make the marketing pages dynamic. The
+  policy is therefore static and allows inline scripts, which Next.js needs to hydrate a static page.
+  Scripts from other origins stay blocked, except Turnstile and, when it is configured, Plausible.
+  **A new third-party script, frame or API must be added there.** Cal.com is not listed because booking
+  is a plain link; embedding its widget would need an entry.
 
 ## Performance budget
 
@@ -51,7 +54,8 @@
 - **Enforcement:** `npm run check:bundle` (in `npm run check` and every CI e2e job) gzips the
   scripts each prerendered page loads and fails above the ceiling; Lighthouse CI also asserts
   `resource-summary:script:size` ≤ 159 KB on the real transfer.
-- **The inquiry form** (Phase 6) adds 4 KB to the first load, for 143.6 KB in total. Zod would add
+- **The inquiry form** (Phase 6) adds 4 KB to the first load. Consent and analytics (Phase 7) add
+  about 2 KB, for 145.5 KB in total; the legal pages and the 404 page load 138.4 KB. Zod would add
   another 16 KB, so `lib/schema.ts` is imported dynamically, and Cloudflare's script is third-party:
   both are fetched when the form is within 600 px of the screen.
 - **When upgrading Next.js or React:** re-run `npx next analyze --output`, re-measure the
@@ -63,7 +67,8 @@
 
 - **Sections are Server Components.** Only interactive islands are `"use client"`: `MobileNav`,
   `ScrollProgress`, `ScrollReveal`, `TiltCard`, `HeroTelemetry`, `TickerMarquee`,
-  `WorkflowStepper`, `CaseStudyFilter`, `StatCounter`, `InquiryForm` and `KeepQueryOnAnchors`.
+  `WorkflowStepper`, `CaseStudyFilter`, `StatCounter`, `InquiryForm`, `KeepQueryOnAnchors`,
+  `ConsentBanner`, `CookieSettingsButton` and `Analytics`.
 - **Client islands never import `content/` or `config/`.** They receive copy, links and nested
   server-rendered elements (e.g. the drawer's "Book a call" button) as props. `content/site.ts`
   calls `PLACEHOLDER()`, which the bundler treats as a side effect, so importing any of it from a
@@ -131,6 +136,45 @@ The route handles HTTP only; the pipeline is `submitInquiry()` in `server/inquir
   `npm run db:types`. Supabase no longer grants access to new tables automatically, and the local
   stack is configured the same way, so a missing grant fails the tests.
 
+## Daily job
+
+`GET /api/cron/keepalive` checks `CRON_SECRET` and runs `server/daily-maintenance.ts`: delete `spam`
+rows older than 30 days, then email the team the inquiries still `new` after 24 hours. What the team
+does with that is in `docs/DEPLOYMENT.md`.
+
+- The two steps are independent. If either fails the job answers 503, so the failure shows in Vercel.
+- Vercel can call a cron job twice. Deleting twice is harmless, and Resend drops the second email
+  because its idempotency key is the date plus a hash of the text.
+
+## Page metadata
+
+- **Titles, descriptions and social tags** come from `pageMetadata(seoCopy.<page>, path)`
+  (`config/metadata.ts`). Next.js replaces `openGraph` as a whole instead of merging it with the
+  layout's, so a page that sets only part of it loses the rest, including the image.
+- **A new page** needs: copy in `content/site.ts` with a `seoCopy` entry, a route in
+  `config/site.ts` (which also puts it in the sitemap), `ensureStatic = "navigation"`, and an entry in
+  the list at the top of `tests/e2e/pages.spec.ts`.
+- **JSON-LD** is in `config/structured-data.ts`; render it with `<JsonLd>`, which escapes it.
+- **Social image:** `app/opengraph-image.tsx`, drawn at build time. Its font is read while the module
+  loads, because an `await` there would make the route dynamic.
+- **Icons:** generated from `design/logo-mark.svg` by `npm run icons` and committed.
+
+## Consent and analytics
+
+- `lib/consent.ts` is the only place that reads or stores the visitor's choice, in `localStorage` under
+  `trisys-consent` (`granted` or `denied`). It is used only when `NEXT_PUBLIC_CONSENT_BANNER=true`.
+- `<Analytics>` (in the layout) starts the provider when consent is given, or at once when the banner
+  is off. Nothing is requested or stored before that. Withdrawing consent reloads the page, because a
+  script that has run cannot be unloaded.
+- **Events** go through `trackEvent()` in `lib/analytics.ts`, which does nothing while analytics is off.
+  Names are a closed type and take no properties, so no personal data can be added by accident.
+  Booking clicks are found through `data-cta="book-call"`.
+- **Another provider:** implement `AnalyticsService` like `lib/plausible.ts`, then add its name to the
+  environment schema, its origin to the CSP and its description to `privacyCopy()`. If it uses cookies,
+  turn the banner on.
+- **The Privacy Policy** is built from the same settings: `privacyCopy()` mentions analytics, the stored
+  choice and n8n only when they are in use.
+
 ## Motion and interactions
 
 Each behaviour is one small hook in `hooks/` plus a thin client component. There is no animation
@@ -167,8 +211,8 @@ library.
 - A hidden section also hides every link to it (`visibleLinks()` in `config/site.ts`), so no anchor
   is ever dead. Header and Footer accept a `features` prop for tests.
 - To preview a hidden section locally: `FEATURE_CASE_STUDIES=true npm run build && npm start`.
-- **Testing a flagged section:** `npm run test:e2e:case-studies` builds with the flag on and runs
-  `tests/e2e-case-studies/`. CI does the same as a second build in each e2e job. It leaves the
+- **Testing optional features:** `npm run test:e2e:flags` builds with case studies, the consent banner
+  and analytics on, and runs `tests/e2e-flags/`. CI does the same as a second build in each e2e job. It leaves the
   flagged build in `.next`, so run `npm run build` before `npm start`, `test:e2e` or `lhci`.
 
 ## Writing e2e tests for animated content

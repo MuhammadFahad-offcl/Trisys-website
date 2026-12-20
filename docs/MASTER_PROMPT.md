@@ -54,7 +54,12 @@ These answers override anything earlier in the master prompt if they conflict.
 - The API error messages and the auto-reply wording are approved. The "1 business day" promise and the budget ranges stay marked `PLACEHOLDER`.
 - Added to the Phase 7 scope:
   - The keep-alive job also deletes rows marked `spam` that are older than 30 days (ARD §7).
-  - A safeguard for "row saved but team email failed": either a daily check that flags rows still `new` after 24 hours, or the n8n webhook as a backup notification. The owner chooses after the recommendation in the Phase 6 report.
+  - A safeguard for "row saved but team email failed" (chosen in the Phase 6 decisions below).
+
+**Phase 6 decisions**
+
+- The new form wording (`inquiryFormCopy` in `content/site.ts`) is approved.
+- Safeguard for "row saved but team email failed": the **daily check**. The keep-alive job runs daily and flags rows still `new` after 24 hours. The team must change each lead's status in Supabase, as described in `docs/DEPLOYMENT.md`. The n8n webhook stays as an optional second layer.
 
 **Open items**
 
@@ -235,7 +240,7 @@ Follow ARD §5–§7 exactly.
 - `lib/schema.ts` (Zod, shared), `lib/supabase-admin.ts` (server-only, uses `import 'server-only'`), `lib/turnstile.ts`, `lib/email.ts` (Resend templates for the team notification and the prospect auto-reply, all user content escaped), `lib/rate-limit.ts` (3 per hashed IP per hour), `lib/ip-hash.ts` (SHA-256 with a salt).
 - `app/api/inquiry/route.ts`: validate → honeypot → Turnstile → rate limit → insert → send emails (independent of the insert) → optional n8n webhook (fire-and-forget, short timeout) → response. Implement the ARD failure rules exactly, including the `[DB WRITE FAILED]` email subject.
 - Capture UTM parameters, referrer, landing path, country (Vercel geo header), user agent.
-- `app/api/cron/keepalive/route.ts` protected by `CRON_SECRET`, and `vercel.json` cron every 3 days.
+- `app/api/cron/keepalive/route.ts` protected by `CRON_SECRET`, and `vercel.json` cron every 3 days (daily since Phase 7).
 - **Tests (integration, against local Supabase, with Resend and n8n mocked at the HTTP layer and Cloudflare's official Turnstile test keys):**
   - valid submission → exactly 1 row, both emails attempted, 200
   - each invalid field → 400 with field errors, no row, no email

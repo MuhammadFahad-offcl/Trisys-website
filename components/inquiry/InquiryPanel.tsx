@@ -3,14 +3,11 @@ import { Icon } from "@/components/ui/icons";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { bookingLink, routes, type ExternalAwareLink } from "@/config/site";
 import { brand, budgetLabels, inquiryApiCopy, inquiryFormCopy as copy } from "@/content/site";
-import { cn } from "@/lib/cn";
 import { publicEnv } from "@/lib/public-env";
 import { BUDGET_TIMELINES } from "@/lib/schema";
-import { focusRing } from "@/lib/styles";
+import { textLinkClasses } from "@/lib/styles";
 
 import { InquiryForm } from "./InquiryForm";
-
-const textLink = cn("text-deep-navy underline hover:text-forest-green", focusRing.navy);
 
 /** Card around the inquiry form (design l. 902). Hands the client form all of its copy. */
 export function InquiryPanel({
@@ -26,7 +23,7 @@ export function InquiryPanel({
       <noscript>
         <p className="mb-6 border border-outline-subtle bg-mist p-4 font-body text-body-sm text-deep-navy">
           {copy.noScript}{" "}
-          <a href={`mailto:${brand.email}`} className={textLink}>
+          <a href={`mailto:${brand.email}`} className={textLinkClasses}>
             {brand.email}
           </a>
         </p>
@@ -39,7 +36,7 @@ export function InquiryPanel({
         turnstileSiteKey={turnstileSiteKey}
         privacyLink={
           // A new tab, so that reading the policy does not cost visitors what they typed.
-          <SmartLink href={routes.privacy} external className={textLink}>
+          <SmartLink href={routes.privacy} external className={textLinkClasses}>
             {copy.privacyPolicy}
           </SmartLink>
         }

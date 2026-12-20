@@ -1,7 +1,20 @@
 // Production build for Playwright and Lighthouse. NEXT_PUBLIC_ values are baked in at
 // build time, so the tests need a build that has Cloudflare's always-passing test site
 // key and a booking URL. Both are public dummies. Never deploy this build.
+//
+// With E2E_FLAGS=on it makes the second test build: everything that production ships
+// switched off is switched on (case studies, consent banner, analytics).
 import { spawnSync } from "node:child_process";
+
+const FLAGS =
+  process.env.E2E_FLAGS === "on"
+    ? {
+        FEATURE_CASE_STUDIES: "true",
+        NEXT_PUBLIC_CONSENT_BANNER: "true",
+        NEXT_PUBLIC_ANALYTICS_PROVIDER: "plausible",
+        NEXT_PUBLIC_ANALYTICS_ID: "pa-e2e",
+      }
+    : {};
 
 const { status } = spawnSync("npm run build", {
   stdio: "inherit",
@@ -11,6 +24,7 @@ const { status } = spawnSync("npm run build", {
     // https://developers.cloudflare.com/turnstile/troubleshooting/testing/
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
     NEXT_PUBLIC_BOOKING_URL: "https://cal.example/trisys",
+    ...FLAGS,
   },
 });
 process.exit(status ?? 1);

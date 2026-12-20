@@ -2,8 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const isCI = Boolean(process.env.CI);
-/** Feature flags are baked in at build time, so the flagged build has its own suite. */
-const caseStudiesBuild = process.env.FEATURE_CASE_STUDIES === "true";
+/** Flags are baked in at build time, so the flagged build has its own suite. */
+const flagsBuild = process.env.E2E_FLAGS === "on";
 
 /**
  * Optional remote browsers (see scripts/e2e-docker.mjs). On Windows machines with
@@ -21,7 +21,7 @@ const connectOptions = remoteWsEndpoint
  * what visitors get: static prerendered pages served by `next start`.
  */
 export default defineConfig({
-  testDir: caseStudiesBuild ? "tests/e2e-case-studies" : "tests/e2e",
+  testDir: flagsBuild ? "tests/e2e-flags" : "tests/e2e",
   fullyParallel: true,
   forbidOnly: isCI,
   retries: 0,

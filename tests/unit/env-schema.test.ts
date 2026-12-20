@@ -22,7 +22,7 @@ const fullValidEnv: EnvSource = {
   NEXT_PUBLIC_SITE_URL: "https://trisys.solutions",
   NEXT_PUBLIC_BOOKING_URL: "https://cal.com/trisys/30min",
   NEXT_PUBLIC_ANALYTICS_PROVIDER: "plausible",
-  NEXT_PUBLIC_ANALYTICS_DOMAIN: "trisys.solutions",
+  NEXT_PUBLIC_ANALYTICS_ID: "pa-example_1",
 };
 
 describe("validateEnv", () => {
@@ -64,7 +64,7 @@ describe("validateEnv", () => {
       "SUPABASE_STUDIO_URL",
       "NEXT_PUBLIC_BOOKING_URL",
       "NEXT_PUBLIC_ANALYTICS_PROVIDER",
-      "NEXT_PUBLIC_ANALYTICS_DOMAIN",
+      "NEXT_PUBLIC_ANALYTICS_ID",
     ]);
     const requiredOnly = Object.fromEntries(
       Object.entries(fullValidEnv).filter(([key]) => !optionalKeys.has(key)),
@@ -81,7 +81,8 @@ describe("validateEnv", () => {
     ["CRON_SECRET", "short"],
     ["NEXT_PUBLIC_BOOKING_URL", "cal.com/no-scheme"],
     ["NEXT_PUBLIC_ANALYTICS_PROVIDER", "google"],
-    ["NEXT_PUBLIC_ANALYTICS_DOMAIN", "https://trisys.solutions/"],
+    ["NEXT_PUBLIC_ANALYTICS_ID", "https://plausible.io/js/pa-example.js"],
+    ["NEXT_PUBLIC_ANALYTICS_ID", "trisys.solutions"],
     ["FEATURE_CASE_STUDIES", "maybe"],
   ])("rejects a malformed %s", (name, value) => {
     const result = validateEnv({ ...fullValidEnv, [name]: value }, { requireAll: false });
@@ -106,16 +107,14 @@ describe("validateEnv", () => {
     expect(result.ok).toBe(true);
   });
 
-  it("requires an analytics domain when a provider is set", () => {
+  it("requires an analytics ID when a provider is set", () => {
     const result = validateEnv(
       { NEXT_PUBLIC_ANALYTICS_PROVIDER: "plausible" },
       { requireAll: false },
     );
     expect(result).toEqual({
       ok: false,
-      errors: [
-        "NEXT_PUBLIC_ANALYTICS_DOMAIN: is required when NEXT_PUBLIC_ANALYTICS_PROVIDER is set",
-      ],
+      errors: ["NEXT_PUBLIC_ANALYTICS_ID: is required when NEXT_PUBLIC_ANALYTICS_PROVIDER is set"],
     });
   });
 

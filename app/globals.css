@@ -161,6 +161,24 @@
       0 1px 2px -1px rgb(0 0 0 / 0.1);
   }
 
+  /* The consent banner covers the bottom of the window. Leave room for it, so that the end
+     of the page and whatever has keyboard focus stay visible (WCAG 2.4.11). */
+  html:has([data-consent-banner]) {
+    --consent-banner-space: 250px;
+
+    scroll-padding-bottom: var(--consent-banner-space);
+  }
+
+  @media (min-width: 768px) {
+    html:has([data-consent-banner]) {
+      --consent-banner-space: 110px;
+    }
+  }
+
+  html:has([data-consent-banner]) body {
+    padding-bottom: var(--consent-banner-space);
+  }
+
   /* Visually hidden until focused, then pinned above the header. */
   .skip-link {
     position: absolute;

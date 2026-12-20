@@ -20,6 +20,12 @@ export const focusRing = {
 
 export type FocusRing = keyof typeof focusRing;
 
+/** Link inside a paragraph on canvas or mist. */
+export const textLinkClasses = cn(
+  "text-deep-navy underline hover:text-forest-green",
+  focusRing.navy,
+);
+
 export type ButtonSize = "sm" | "md" | "lg" | "submit";
 
 const buttonSizes: Record<ButtonSize, string> = {

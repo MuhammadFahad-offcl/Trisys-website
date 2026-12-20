@@ -132,7 +132,9 @@ export async function storedRows() {
 
 const logLines: string[] = [];
 export const loggedEvents = () =>
-  logLines.map((line) => JSON.parse(line) as { level: string; event: string; reason?: string });
+  logLines.map(
+    (line) => JSON.parse(line) as { level: string; event: string; reason?: string; count?: number },
+  );
 
 export function installHarness(): void {
   beforeEach(async () => {

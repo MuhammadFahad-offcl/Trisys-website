@@ -4,7 +4,16 @@ import { describe, expect, it } from "vitest";
 import { GET } from "@/app/api/cron/keepalive/route";
 import type { Database } from "@/types/database";
 
-import { breakDatabase, db, installHarness, setEnv, storedRows, supabase } from "./harness";
+import {
+  breakDatabase,
+  db,
+  installHarness,
+  loggedEvents,
+  providers,
+  setEnv,
+  storedRows,
+  supabase,
+} from "./harness";
 
 installHarness();
 
@@ -57,10 +66,76 @@ describe("GET /api/cron/keepalive", () => {
       }),
     );
 
-  it("queries the database when called with the secret", async () => {
-    const response = await call("Bearer placeholder-cron-secret");
+  const run = () => call("Bearer placeholder-cron-secret");
+  const store = async (
+    rows: { name: string; hours: number; status?: "new" | "spam" | "contacted" }[],
+  ) => {
+    const { error } = await db.from("inquiries").insert(
+      rows.map(({ name, hours, status = "new" }) => ({
+        ...row,
+        full_name: name,
+        created_at: new Date(Date.now() - hours * 3_600_000).toISOString(),
+        status,
+      })),
+    );
+    expect(error).toBeNull();
+  };
+
+  it("succeeds without an email when nothing needs attention", async () => {
+    const response = await run();
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ok: true });
+    expect(providers.emails).toEqual([]);
+  });
+
+  it("deletes spam older than 30 days and nothing else", async () => {
+    const day = 24;
+    await store([
+      { name: "Old spam", hours: 31 * day, status: "spam" },
+      { name: "Recent spam", hours: 29 * day, status: "spam" },
+      { name: "Old lead", hours: 400 * day, status: "contacted" },
+    ]);
+    expect((await run()).status).toBe(200);
+    expect((await storedRows()).map((stored) => stored.full_name)).toEqual([
+      "Old lead",
+      "Recent spam",
+    ]);
+    expect(loggedEvents()).toContainEqual(
+      expect.objectContaining({ event: "spam_cleanup_done", count: 1 }),
+    );
+  });
+
+  it("emails the team the inquiries that are still new after 24 hours", async () => {
+    await store([
+      { name: "Waiting Second", hours: 25 },
+      { name: "Waiting First", hours: 72 },
+      { name: "Just Arrived", hours: 23 },
+      { name: "Already Handled", hours: 72, status: "contacted" },
+    ]);
+    expect((await run()).status).toBe(200);
+    expect(providers.emails).toHaveLength(1);
+    const [mail] = providers.emails;
+    expect(mail).toMatchObject({
+      to: "team@trisys.example",
+      subject: "[ACTION NEEDED] 2 inquiries are waiting for a reply",
+    });
+    expect(mail?.text).toMatch(/Waiting First · row@prospect\.example\n.*Waiting Second/);
+    expect(mail?.text).not.toMatch(/Just Arrived|Already Handled/);
+    expect(mail?.text).toContain("https://studio.example/editor");
+    // Reminding changes nothing: the team sets the status.
+    expect((await storedRows()).filter((stored) => stored.status === "new")).toHaveLength(3);
+  });
+
+  it("reports a reminder that could not be sent, so the failed run shows in Vercel", async () => {
+    await store([{ name: "Waiting First", hours: 25 }]);
+    providers.respondToEmail = async () => new Response(null, { status: 500 });
+    expect((await run()).status).toBe(503);
+    expect(loggedEvents()).toContainEqual(
+      expect.objectContaining({ level: "warn", event: "inquiries_waiting", count: 1 }),
+    );
+    expect(loggedEvents()).toContainEqual(
+      expect.objectContaining({ event: "waiting_check_failed", reason: "http_500" }),
+    );
   });
 
   it.each([undefined, "Bearer wrong", "placeholder-cron-secret", "Bearer "])(

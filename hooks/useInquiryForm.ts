@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent, type RefObject } from "react";
 import { flushSync } from "react-dom";
 
+import { trackEvent } from "@/lib/analytics";
 import { focusInView } from "@/lib/focus";
 import {
   loadSchema,
@@ -80,7 +81,10 @@ export function useInquiryForm({
     const turnstileToken = await getToken();
     if (!turnstileToken) return fail(form, "spam_check_failed");
     const result = await sendInquiry(draft, { turnstileToken, idempotencyKey: keyFor(draft) });
-    if (result.status === "accepted") return onAccepted();
+    if (result.status === "accepted") {
+      trackEvent("Inquiry submitted");
+      return onAccepted();
+    }
     if (result.status === "unknown") return fail(form, "server_error");
     unconfirmed.current = null;
     fail(form, result.code, result.errors);

@@ -15,6 +15,7 @@ export interface LogFields {
   stored?: boolean;
   teamEmail?: boolean;
   autoReply?: boolean;
+  count?: number;
 }
 
 export type LogLevel = "info" | "warn" | "error";

@@ -3,9 +3,14 @@ import type { Page } from "@playwright/test";
 import { audit, expect, RESPONSIVE_WIDTHS, revealAll, test } from "../e2e/fixtures";
 
 /**
- * Runs against a build made with FEATURE_CASE_STUDIES=true (production ships with
- * the flag off). Use `npm run test:e2e:case-studies`; see docs/ARCHITECTURE.md.
+ * Runs against the build with every optional feature on (production ships with them off).
+ * Use `npm run test:e2e:flags`; see docs/ARCHITECTURE.md.
  */
+
+// A visitor who has answered the consent banner, which consent.spec.ts tests.
+test.beforeEach(({ page }) =>
+  page.addInitScript(() => localStorage.setItem("trisys-consent", "denied")),
+);
 
 const group = (page: Page) => page.getByRole("group", { name: "Filter case studies by pillar" });
 const filterButton = (page: Page, name: string) => group(page).getByRole("button", { name });

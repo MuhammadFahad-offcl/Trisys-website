@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { TextWithEmailLink } from "@/components/ui/TextWithEmailLink";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useInquiryForm } from "@/hooks/useInquiryForm";
 import { cn } from "@/lib/cn";
@@ -101,7 +102,11 @@ function OpenForm({
           data-form-failure=""
           className="rounded-xs border border-error bg-error/10 px-4 py-3 font-body text-body-sm text-error"
         >
-          <TextWithEmailLink text={failureMessages[failure]} email={email} />
+          <TextWithEmailLink
+            text={failureMessages[failure]}
+            email={email}
+            className={cn("font-semibold underline", focusRing.navy)}
+          />
         </p>
       ) : null}
 
@@ -121,20 +126,5 @@ function OpenForm({
         </div>
       </div>
     </form>
-  );
-}
-
-/** Turns the email address inside a message into a mailto link. */
-function TextWithEmailLink({ text, email }: { text: string; email: string }) {
-  const [before, after] = text.split(email);
-  if (after === undefined) return text;
-  return (
-    <>
-      {before}
-      <a href={`mailto:${email}`} className={cn("font-semibold underline", focusRing.navy)}>
-        {email}
-      </a>
-      {after}
-    </>
   );
 }

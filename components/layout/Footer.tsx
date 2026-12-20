@@ -1,9 +1,11 @@
+import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton";
 import { Logo } from "@/components/ui/Logo";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { getFeatures, type Features } from "@/config/features";
 import { bookingLink, footerNav, routes, visibleLinks, type NavLink } from "@/config/site";
-import { footerCopy } from "@/content/site";
+import { consentCopy, footerCopy } from "@/content/site";
 import { cn } from "@/lib/cn";
+import { publicEnv } from "@/lib/public-env";
 import { focusRing } from "@/lib/styles";
 
 // Tap targets (owner decision, 19 Dec 2026): 44px tall on touch-sized screens,
@@ -40,7 +42,10 @@ function LinkList({ links, labelledBy }: { links: readonly NavLink[]; labelledBy
 }
 
 /** Site footer (design l. 986–1048, ARD FR-10). */
-export function Footer({ features = getFeatures() }: { features?: Features } = {}) {
+export function Footer({
+  features = getFeatures(),
+  consentBanner = publicEnv.consentBanner,
+}: { features?: Features; consentBanner?: boolean } = {}) {
   return (
     <footer className="bg-deep-navy pt-16 pb-10 text-on-deep-navy">
       <div className="mx-auto max-w-[1160px] px-page-margin">
@@ -111,7 +116,7 @@ export function Footer({ features = getFeatures() }: { features?: Features } = {
         <div className="flex flex-col items-start justify-between gap-4 pt-8 sm:flex-row sm:items-center">
           <p className="font-body text-body-sm text-outline">{footerCopy.copyright}</p>
           <nav aria-label={footerCopy.legalNavLabel}>
-            <ul className="flex items-center gap-6">
+            <ul className="flex flex-wrap items-center gap-x-6">
               {footerNav.legal.map((link) => (
                 <li key={link.href}>
                   <a href={link.href} className={linkClasses}>
@@ -119,6 +124,14 @@ export function Footer({ features = getFeatures() }: { features?: Features } = {
                   </a>
                 </li>
               ))}
+              {consentBanner ? (
+                <li>
+                  <CookieSettingsButton
+                    label={consentCopy.settings}
+                    className={cn(linkClasses, "cursor-pointer")}
+                  />
+                </li>
+              ) : null}
             </ul>
           </nav>
         </div>

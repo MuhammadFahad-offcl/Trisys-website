@@ -142,7 +142,6 @@ describe("Supabase store", () => {
     respond([{ id: "1" }]);
     expect(await supabaseInquiryStore.hasKey("key")).toBe(true);
     expect(await supabaseInquiryStore.countRecent("hash", new Date(0), 3)).toBe(1);
-    await expect(supabaseInquiryStore.ping()).resolves.toBeUndefined();
   });
 
   it("asks once and fails when the network is down", async () => {
@@ -150,7 +149,8 @@ describe("Supabase store", () => {
     const calls = [
       () => supabaseInquiryStore.hasKey("key"),
       () => supabaseInquiryStore.countRecent("hash", new Date(0), 3),
-      () => supabaseInquiryStore.ping(),
+      () => supabaseInquiryStore.listWaiting(new Date(0), 1),
+      () => supabaseInquiryStore.deleteSpam(new Date(0)),
     ];
     for (const call of calls) {
       http.mockClear();
@@ -181,7 +181,7 @@ describe("missing configuration", () => {
     await expect(
       deps.spamGuard.isHuman({ token: "t", ip: undefined, idempotencyKey: "k" }),
     ).rejects.toMatchObject(notConfigured);
-    await expect(deps.store.ping()).rejects.toMatchObject(notConfigured);
+    await expect(deps.store.hasKey("key")).rejects.toMatchObject(notConfigured);
     await expect(
       deps.email.send({ to: "a", subject: "", html: "", text: "", idempotencyKey: "k" }),
     ).rejects.toMatchObject(notConfigured);
