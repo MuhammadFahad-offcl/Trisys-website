@@ -188,18 +188,55 @@ describe("Workflow", () => {
   });
 });
 
-describe("Ticker pause button (owner Q10)", () => {
-  it("pauses and resumes, naming the action it will take", () => {
-    const { container } = render(<CapabilityTicker />);
-    const track = container.querySelector(".trisys-ticker-track");
-    expect(track).toHaveAttribute("data-paused", "false");
-    fireEvent.click(screen.getByRole("button", { name: tickerCopy.pause }));
-    expect(track).toHaveAttribute("data-paused", "true");
-    fireEvent.click(screen.getByRole("button", { name: tickerCopy.play }));
-    expect(track).toHaveAttribute("data-paused", "false");
+describe("Pause button (owner Q10, WCAG 2.2.2)", () => {
+  const messages = ["One", "Two"];
+  const pageMotion = () => document.documentElement.getAttribute("data-motion");
+  const pauseButton = () => screen.getByRole("button", { name: tickerCopy.pause });
+  const playButton = () => screen.getByRole("button", { name: tickerCopy.play });
+
+  it("pauses and resumes the CSS motion page-wide, naming the action it will take", () => {
+    render(<CapabilityTicker />);
+    expect(pageMotion()).toBeNull();
+    fireEvent.click(pauseButton());
+    expect(pageMotion()).toBe("paused");
+    fireEvent.click(playButton());
+    expect(pageMotion()).toBeNull();
+    expect(pauseButton()).toBeInTheDocument();
   });
 
-  it("has no button when nothing moves: reduced motion or no JavaScript", () => {
+  it("holds the hero telemetry on its current message, then carries on from it", () => {
+    vi.useFakeTimers();
+    render(
+      <>
+        <HeroTelemetry messages={messages} />
+        <CapabilityTicker />
+      </>,
+    );
+    const visible = () =>
+      messages.filter((m) => !screen.getByText(m).classList.contains("invisible"));
+    enterViewport(screen.getByText("One").parentElement as HTMLElement);
+    advance(TELEMETRY_INTERVAL_MS);
+    expect(visible()).toEqual(["Two"]);
+
+    fireEvent.click(pauseButton());
+    expect(vi.getTimerCount()).toBe(0);
+    advance(TELEMETRY_INTERVAL_MS * 3);
+    expect(visible()).toEqual(["Two"]);
+
+    fireEvent.click(playButton());
+    advance(TELEMETRY_INTERVAL_MS);
+    expect(visible()).toEqual(["One"]);
+  });
+
+  it("stays paused when the ticker is mounted again", () => {
+    const { unmount } = render(<CapabilityTicker />);
+    fireEvent.click(pauseButton());
+    unmount();
+    render(<CapabilityTicker />);
+    expect(playButton()).toBeInTheDocument();
+  });
+
+  it("is left out when nothing moves: reduced motion or no JavaScript", () => {
     setReducedMotion(true);
     render(<CapabilityTicker />);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();

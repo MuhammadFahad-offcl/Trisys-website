@@ -24,7 +24,7 @@ function TickerRow({ hidden = false }: { hidden?: boolean }) {
 
 /**
  * Capabilities marquee (design l. 416–438, ARD FR-3). The movement is CSS: it
- * pauses on hover and stops under reduced motion. The duplicate row exists only
+ * pauses on hover or with its button and stops under reduced motion. The duplicate row exists only
  * for the seamless loop and is hidden from assistive tech.
  */
 export function CapabilityTicker() {
