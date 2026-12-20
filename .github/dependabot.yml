@@ -1,9 +1,11 @@
 version: 2
+# Monthly and grouped: every merge into main can be a production deploy, which costs 15 of
+# the 300 monthly Netlify credits (docs/DEPLOYMENT.md).
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     groups:
       dev-dependencies:
@@ -11,18 +13,21 @@ updates:
         update-types: [minor, patch]
       production-dependencies:
         dependency-type: production
-        update-types: [patch]
+        update-types: [minor, patch]
     ignore:
       # eslint-config-next and typescript-eslint peer-depend on TypeScript < 6.1, so
       # 6.1+/7 breaks `npm run lint`; we stay on 5.x as create-next-app ships it
       # (owner decision). Lift when both packages support newer versions.
       - dependency-name: typescript
         versions: [">=6.0.0"]
-      # Type definitions must match the Node.js runtime: CI and Vercel run Node 24.
-      # Lift together with NODE_VERSION in ci.yml and the Vercel Node setting.
+      # Type definitions must match the Node.js runtime: CI and Netlify run Node 24.
+      # Lift together with .nvmrc, netlify.toml and "engines" in package.json.
       - dependency-name: "@types/node"
         versions: [">=25.0.0"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    groups:
+      github-actions:
+        patterns: ["*"]

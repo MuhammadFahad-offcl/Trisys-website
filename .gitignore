@@ -16,7 +16,7 @@ blob-report/
 .lighthouseci/
 
 # deployment
-.vercel/
+.netlify/
 
 # env files: never commit real values. Only .env.example is tracked.
 .env
