@@ -267,7 +267,7 @@
   }
 
   .trisys-ticker-track:hover,
-  .trisys-ticker-track:focus-within {
+  .trisys-ticker-track[data-paused="true"] {
     animation-play-state: paused;
   }
 
@@ -417,6 +417,33 @@
   }
 }
 
+/*
+ * Scroll reveal (l. 209–217). useReveal sets data-reveal-state after hydration
+ * and only on content below the viewport, so nothing is hidden without JS.
+ * Unlayered, so it wins over the cards' own transition utilities; the hover lift
+ * (`translate`) and border therefore have to be listed here too.
+ */
+[data-reveal-state="pending"] {
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+[data-reveal-state="shown"] {
+  transition:
+    opacity 550ms cubic-bezier(0.2, 0, 0, 1),
+    transform 550ms cubic-bezier(0.2, 0, 0, 1),
+    translate var(--transition-duration-surface-enter) cubic-bezier(0.4, 0, 0.2, 1),
+    border-color var(--transition-duration-surface-enter) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Printing a page that was never scrolled must not leave gaps. */
+@media print {
+  [data-reveal-state="pending"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* Every animation and hover motion stops under reduced motion (ARD §8.2). */
 @media (prefers-reduced-motion: reduce) {
   .trisys-flow-line,
@@ -433,5 +460,12 @@
 
   .trisys-cut-card::after {
     display: none !important;
+  }
+
+  /* useReveal clears this state itself; this covers the moment before it does. */
+  [data-reveal-state] {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }

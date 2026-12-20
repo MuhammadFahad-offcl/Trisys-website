@@ -1,4 +1,37 @@
-import { test as base, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { test as base, expect, type Page } from "@playwright/test";
+
+const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+
+/** Audit item 14: these widths must never scroll horizontally. */
+export const RESPONSIVE_WIDTHS = [320, 375, 390, 768, 1024, 1440] as const;
+
+/** Call `revealAll` first: axe skips the contrast check on content that is still transparent. */
+export const audit = (page: Page) => new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+
+/** Scrolls through the page like a reader until every scroll-reveal has finished. */
+export async function revealAll(page: Page): Promise<void> {
+  // Hydration decides what starts hidden, so wait for it before scrolling.
+  await expect(page.locator("[data-reveal-state]").first()).toBeAttached();
+  await page.evaluate(async () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const items = [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
+    for (const item of items.filter((el) => el.offsetParent !== null)) {
+      item.scrollIntoView({ block: "center", behavior: "instant" });
+      // Two frames: one to lay out the new position, one for the observer to report it.
+      await frame();
+      await frame();
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
+  await expect
+    .poll(() =>
+      page
+        .locator("[data-reveal]:visible")
+        .evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== "1").length),
+    )
+    .toBe(0);
+}
 
 /**
  * Known browser heuristics that are not application problems. Keep this list

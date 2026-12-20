@@ -58,8 +58,9 @@
 
 ## Client/server boundary
 
-- **Sections are Server Components.** Only interactive islands are `"use client"` (today:
-  `MobileNav`, `ScrollProgress`; Phase 4 adds workflow, filter, counters, telemetry and tilt).
+- **Sections are Server Components.** Only interactive islands are `"use client"`: `MobileNav`,
+  `ScrollProgress`, `ScrollReveal`, `TiltCard`, `HeroTelemetry`, `TickerMarquee`,
+  `WorkflowStepper`, `CaseStudyFilter` and `StatCounter`.
 - **Client islands never import `content/` or `config/`.** They receive copy, links and nested
   server-rendered elements (e.g. the drawer's "Book a call" button) as props. `content/site.ts`
   calls `PLACEHOLDER()`, which the bundler treats as a side effect, so importing any of it from a
@@ -69,6 +70,33 @@
   `<img>`, so the ~6 KB `next/image` client component is not shipped. Use `<Image>` only where a
   client-side feature (e.g. `placeholder="blur"`) is required.
 
+- **Constants shared by both sides** live in `lib/` (e.g. `lib/case-filter.ts`). A Server Component
+  that imports a constant from a `"use client"` file gets a reference to it, not its value.
+
+## Motion and interactions
+
+Each behaviour is one small hook in `hooks/` plus a thin client component. There is no animation
+library.
+
+| Hook               | Used by                            | Behaviour                                               |
+| ------------------ | ---------------------------------- | ------------------------------------------------------- |
+| `useReducedMotion` | all hooks below                    | Follows the OS setting live; `true` in the server HTML  |
+| `useInView`        | `WorkflowStepper`, `HeroTelemetry` | Lets timers rest while off screen                       |
+| `useAutoCycle`     | `WorkflowStepper`, `HeroTelemetry` | Steps an index on a timer; no timer exists while paused |
+| `useCountUp`       | `StatCounter`                      | 0 → 1 progress over 900 ms, once, at 25 % visibility    |
+| `useReveal`        | `ScrollReveal` (once per page)     | Reveals `[data-reveal]` elements, 70 ms apart           |
+| `usePointerTilt`   | `TiltCard`                         | Up to 3° towards a mouse pointer                        |
+
+- **The server HTML is the finished page.** It holds final figures and no hidden states, so the
+  page is complete if JavaScript is off or fails. Hooks add motion after hydration, and only to
+  content still below the viewport, so nothing a visitor can already see disappears or resets.
+- **To reveal a new element on scroll,** add `data-reveal` to it. The page must render
+  `<ScrollReveal />` once. The hook keeps its state in a separate `data-reveal-state` attribute that
+  React does not render. If the element has its own hover transition, add that property to the
+  `[data-reveal-state="shown"]` rule in `globals.css`.
+- **Reduced motion** turns all of it off. The one exception is deliberate: the workflow toggle
+  starts at OFF but a visitor can still switch it on.
+
 ## Feature flags
 
 - `FEATURE_CASE_STUDIES` and `FEATURE_TEAM` are server-only env vars read through
@@ -76,3 +104,12 @@
 - A hidden section also hides every link to it (`visibleLinks()` in `config/site.ts`), so no anchor
   is ever dead. Header and Footer accept a `features` prop for tests.
 - To preview a hidden section locally: `FEATURE_CASE_STUDIES=true npm run build && npm start`.
+- **Testing a flagged section:** `npm run test:e2e:case-studies` builds with the flag on and runs
+  `tests/e2e-case-studies/`. CI does the same as a second build in each e2e job. It leaves the
+  flagged build in `.next`, so run `npm run build` before `npm start`, `test:e2e` or `lhci`.
+
+## Writing e2e tests for animated content
+
+- Call `revealAll(page)` before `audit(page)` (both in `tests/e2e/fixtures.ts`). axe skips colour
+  contrast on transparent elements, so an audit without it passes without checking most of the page.
+- Drive timers with `page.clock` rather than waiting in real time.

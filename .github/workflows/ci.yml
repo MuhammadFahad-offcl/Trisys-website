@@ -87,6 +87,15 @@ jobs:
       - run: npm run check:bundle
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run test:e2e -- --project=${{ matrix.browser }}
+      # Production hides the case studies, so their filter is tested on a second build.
+      # Same job rather than a new one, so the required checks on `main` cover it.
+      - name: Case-studies build & e2e
+        env:
+          FEATURE_CASE_STUDIES: "true"
+        run: |
+          npm run build
+          npm run check:bundle
+          npm run test:e2e -- --project=${{ matrix.browser }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

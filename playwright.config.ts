@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const isCI = Boolean(process.env.CI);
+/** Feature flags are baked in at build time, so the flagged build has its own suite. */
+const caseStudiesBuild = process.env.FEATURE_CASE_STUDIES === "true";
 
 /**
  * Optional remote browsers (see scripts/e2e-docker.mjs). On Windows machines with
@@ -19,13 +21,15 @@ const connectOptions = remoteWsEndpoint
  * what visitors get: static prerendered pages served by `next start`.
  */
 export default defineConfig({
-  testDir: "tests/e2e",
+  testDir: caseStudiesBuild ? "tests/e2e-case-studies" : "tests/e2e",
   fullyParallel: true,
   forbidOnly: isCI,
   retries: 0,
   // Waits only; assertions are unchanged. Gives slow or busy machines room (local Docker runs 3 browsers at once).
   expect: { timeout: 10_000 },
-  workers: isCI ? 2 : undefined,
+  // Docker-hosted browsers share one container and render in software: more than 3 at
+  // once drops them below 10 fps, and animation tests then measure the machine.
+  workers: isCI ? 2 : remoteWsEndpoint ? 3 : undefined,
   reporter: isCI ? [["github"], ["html", { open: "never" }]] : [["list"]],
   use: {
     baseURL: `http://localhost:${PORT}`,

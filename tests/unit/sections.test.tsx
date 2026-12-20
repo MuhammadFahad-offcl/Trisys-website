@@ -1,21 +1,19 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { CapabilityTicker } from "@/components/sections/CapabilityTicker";
-import { CaseStudies, CaseStudiesView } from "@/components/sections/CaseStudies";
+import { CaseStudies } from "@/components/sections/CaseStudies";
 import { Contact } from "@/components/sections/Contact";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { Hero } from "@/components/sections/Hero";
 import { Impact } from "@/components/sections/Impact";
 import { Pillars } from "@/components/sections/Pillars";
 import { Team } from "@/components/sections/Team";
-import { WorkflowView } from "@/components/sections/Workflow";
 import { getFeatures } from "@/config/features";
 import { visibleLinks, primaryNav } from "@/config/site";
 import { listPlaceholders } from "@/content/placeholder";
 import { caseStudiesCopy, heroCopy, impactCopy, pillarsCopy, tickerCopy } from "@/content/site";
-import type * as SiteContent from "@/content/site";
 import { resetServerEnvCache } from "@/server/env";
 
 describe("Hero", () => {
@@ -83,58 +81,9 @@ describe("Pillars", () => {
   });
 });
 
-describe("WorkflowView", () => {
-  it("marks the active step with aria-current and the toggle with aria-pressed", () => {
-    render(<WorkflowView activeStep={1} autoCycle={false} />);
-    const steps = screen.getAllByRole("button", { name: /^0\d / });
-    expect(steps).toHaveLength(3);
-    expect(steps[1]).toHaveAttribute("aria-current", "step");
-    expect(steps[0]).not.toHaveAttribute("aria-current");
-    expect(screen.getByRole("button", { name: "Auto-Cycle: OFF" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
-  });
-
-  it("keeps step titles as h3 headings with the button inside (valid HTML)", () => {
-    render(<WorkflowView activeStep={0} autoCycle />);
-    for (const heading of screen.getAllByRole("heading", { level: 3 })) {
-      expect(within(heading).getByRole("button")).toBeInTheDocument();
-    }
-    expect(screen.getByRole("button", { name: "Auto-Cycle: ON" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-  });
-
-  it("calls the handlers when provided", () => {
-    const onSelectStep = vi.fn();
-    const onToggleAutoCycle = vi.fn();
-    render(
-      <WorkflowView
-        activeStep={0}
-        autoCycle
-        onSelectStep={onSelectStep}
-        onToggleAutoCycle={onToggleAutoCycle}
-      />,
-    );
-    fireEvent.click(screen.getByRole("button", { name: /^03 / }));
-    fireEvent.click(screen.getByRole("button", { name: "Auto-Cycle: ON" }));
-    expect(onSelectStep).toHaveBeenCalledWith(2);
-    expect(onToggleAutoCycle).toHaveBeenCalledOnce();
-  });
-
-  it("falls back to the first progress step for an out-of-range index", () => {
-    const { container } = render(<WorkflowView activeStep={9} autoCycle={false} />);
-    expect(container.querySelector("[data-workflow-progress]")?.className).toContain(
-      "scale-x-[0.3333]",
-    );
-  });
-});
-
-describe("CaseStudiesView", () => {
+describe("CaseStudies", () => {
   it("uses a labelled button group with aria-pressed, not a half-built tablist (ARD §8.2)", () => {
-    render(<CaseStudiesView filter="all" />);
+    render(<CaseStudies />);
     expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
     const group = screen.getByRole("group", { name: caseStudiesCopy.filterLabel });
     const buttons = within(group).getAllByRole("button");
@@ -147,51 +96,18 @@ describe("CaseStudiesView", () => {
   });
 
   it("hides 'Read case study' links and labels cards as example engagements (owner Q3/Q4)", () => {
-    render(<CaseStudiesView filter="all" />);
+    render(<CaseStudies />);
     expect(screen.queryByRole("link", { name: /Read case study/ })).not.toBeInTheDocument();
     expect(screen.getAllByText("Example engagement")).toHaveLength(3);
   });
 
-  it("shows only the selected pillar's cards", () => {
-    const { container } = render(<CaseStudiesView filter="Innovation" />);
-    const items = [...container.querySelectorAll("li[data-pillar]")];
-    expect(
-      items.filter((li) => !li.hasAttribute("hidden")).map((li) => li.getAttribute("data-pillar")),
-    ).toEqual(["Innovation"]);
-  });
-
-  it("renders the initial 'All' state in Phase 3", () => {
-    render(<CaseStudies />);
-    expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
-  });
-
-  it("reports filter clicks", () => {
-    const onFilterChange = vi.fn();
-    render(<CaseStudiesView filter="all" onFilterChange={onFilterChange} />);
-    fireEvent.click(screen.getByRole("button", { name: "Delivery" }));
-    expect(onFilterChange).toHaveBeenCalledWith("Delivery");
-  });
-
-  it("links to a case-study page once one exists", async () => {
-    vi.resetModules();
-    vi.doMock("@/content/site", async (importOriginal) => {
-      const actual = await importOriginal<typeof SiteContent>();
-      const [first, ...rest] = actual.caseStudiesCopy.cards;
-      return {
-        ...actual,
-        caseStudiesCopy: {
-          ...actual.caseStudiesCopy,
-          cards: [{ ...first, href: "/work/recon" }, ...rest],
-        },
-      };
-    });
-    const { CaseStudiesView: View } = await import("@/components/sections/CaseStudies");
-    render(<View filter="all" />);
+  it("links to a case-study page once one exists", () => {
+    const [first, ...rest] = caseStudiesCopy.cards;
+    render(<CaseStudies cards={[{ ...first, href: "/work/recon" }, ...rest]} />);
     expect(screen.getByRole("link", { name: /Read case study/ })).toHaveAttribute(
       "href",
       "/work/recon",
     );
-    vi.doUnmock("@/content/site");
   });
 });
 

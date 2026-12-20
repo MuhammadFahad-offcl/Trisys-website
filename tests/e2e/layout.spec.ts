@@ -1,14 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "./fixtures";
-
-const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
-
-const audit = (page: Page) => new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
-
-/** Audit item 14: these widths must never scroll horizontally. */
-const RESPONSIVE_WIDTHS = [320, 375, 390, 768, 1024, 1440] as const;
+import { audit, expect, RESPONSIVE_WIDTHS, revealAll, test } from "./fixtures";
 
 test.describe("responsive layout", () => {
   for (const width of RESPONSIVE_WIDTHS) {
@@ -66,6 +58,7 @@ test.describe("header at 1440px (desktop)", () => {
 
   test("has no axe violations", async ({ page }) => {
     await page.goto("/");
+    await revealAll(page);
     expect((await audit(page)).violations).toEqual([]);
   });
 });
@@ -82,6 +75,7 @@ test.describe("header at 768px (tablet)", () => {
 
   test("has no axe violations", async ({ page }) => {
     await page.goto("/");
+    await revealAll(page);
     expect((await audit(page)).violations).toEqual([]);
   });
 });
@@ -151,6 +145,7 @@ test.describe("header at 390px (mobile)", () => {
 
   test("has no axe violations with the drawer closed and open", async ({ page }) => {
     await page.goto("/");
+    await revealAll(page);
     expect((await audit(page)).violations).toEqual([]);
     await page.getByRole("button", { name: "Toggle navigation menu" }).click();
     expect((await audit(page)).violations).toEqual([]);

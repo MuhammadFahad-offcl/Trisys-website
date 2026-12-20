@@ -8,6 +8,7 @@ import { Impact } from "@/components/sections/Impact";
 import { Pillars } from "@/components/sections/Pillars";
 import { Team } from "@/components/sections/Team";
 import { Workflow } from "@/components/sections/Workflow";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { getFeatures } from "@/config/features";
 
 // The landing page must be served entirely from the CDN. With Cache Components
@@ -20,6 +21,7 @@ export default function HomePage() {
   const features = getFeatures();
   return (
     <>
+      <ScrollReveal />
       <Hero />
       <CapabilityTicker />
       <SectionDivider from="deep-navy" to="canvas" accent="warm-gold" />
