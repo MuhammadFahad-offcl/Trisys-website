@@ -1,0 +1,33 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Local development and CI only. The site uses Supabase as a server-side
+  // database, so every service except Postgres and its REST API is off.
+  "project_id": "trisys-website",
+
+  "api": {
+    "enabled": true,
+    "port": 54321,
+    "schemas": ["public"],
+    "max_rows": 1000,
+    // Supabase is making this the hosted default: a new table is unreachable until
+    // a migration grants access. Keeping it off here proves our grants are complete.
+    "auto_expose_new_tables": false,
+  },
+
+  "db": {
+    "port": 54322,
+    "shadow_port": 54320,
+    "major_version": 17,
+    "migrations": { "enabled": true },
+    "seed": { "enabled": false },
+  },
+
+  "realtime": { "enabled": false },
+  "studio": { "enabled": false },
+  "local_smtp": { "enabled": false },
+  "storage": { "enabled": false },
+  // The site has no sign-in; the CLI only issues API keys while this is on.
+  "auth": { "enabled": true },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false },
+}
