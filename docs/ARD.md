@@ -64,7 +64,7 @@ The quick Supabase pattern of putting the anon key in the page and calling `inse
 Supabase pauses Free plan projects after about a week of low database activity. A new agency may easily go a week without an inquiry, and a paused project means the form fails. Mitigations, in order of preference:
 
 1. **Email is sent independently of the DB write.** If the insert fails, the notification email still goes out with the full payload, so the lead isn't lost. (Required regardless.)
-2. **Keep-alive cron**: a scheduled job (Vercel Cron or GitHub Actions) runs a trivial query every 2–3 days.
+2. **Keep-alive cron**: a scheduled job (Vercel Cron or GitHub Actions) runs a trivial query every 2–3 days. (Daily since Phase 7; it also deletes old spam and reports waiting inquiries, see `docs/DEPLOYMENT.md`.)
 3. **Upgrade to Supabase Pro (~$25/month)** once leads are flowing. This also adds daily backups, which the free tier doesn't include.
 
 ### 3.3 Alternatives considered
@@ -117,7 +117,7 @@ Supabase pauses Free plan projects after about a week of low database activity. 
                 │   7. Fire-and-forget webhook ────────► n8n (optional)          │
                 │   8. Return 200 { ok: true }                                   │
                 │                                                                │
-                │  Vercel Cron (every 3 days) ─────────► Supabase keep-alive     │
+                │  Vercel Cron (daily) ────────────────► Supabase keep-alive     │
                 └────────────────────────────────────────────────────────────────┘
 ```
 

@@ -149,7 +149,7 @@ Follows ARD §5–§7 exactly. Route order: parse JSON → Zod → honeypot → 
 - Rate limit: count rows where `ip_hash = $1 and created_at > now() - interval '1 hour'`, using the existing `inquiries_ip_recent_idx` index. It works across serverless instances because the count lives in Postgres. Upgrade path to Upstash Redis documented behind a `RateLimiter` interface.
 - Service interfaces: `EmailService`, `SpamGuard` (Turnstile), `RateLimiter`, `InquiryStore`, `WebhookNotifier`, `Analytics`. Fakes for tests.
 - Logger: JSON lines `{ level, event, requestId, ... }`; never name, email, IP or keys. A test asserts this.
-- Keep-alive: `GET /api/cron/keepalive` with `Authorization: Bearer ${CRON_SECRET}`, runs `select id from inquiries limit 1`; `vercel.json` cron `0 6 */3 * *`.
+- Keep-alive: `GET /api/cron/keepalive` with `Authorization: Bearer ${CRON_SECRET}`, runs `select id from inquiries limit 1`; `vercel.json` cron `0 6 */3 * *`. (Phase 7: daily, `0 6 * * *`, with the spam clean-up and the check for waiting inquiries.)
 - Supabase client: created once per function instance through `supabase-js` (HTTP), no direct Postgres connections.
 
 ---
