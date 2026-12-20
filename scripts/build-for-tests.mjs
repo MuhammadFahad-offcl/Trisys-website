@@ -6,15 +6,17 @@
 // switched off is switched on (case studies, consent banner, analytics).
 import { spawnSync } from "node:child_process";
 
+// The impact section is off in production but on in both test builds, so its tests keep running.
 const FLAGS =
   process.env.E2E_FLAGS === "on"
     ? {
+        FEATURE_IMPACT: "true",
         FEATURE_CASE_STUDIES: "true",
         NEXT_PUBLIC_CONSENT_BANNER: "true",
         NEXT_PUBLIC_ANALYTICS_PROVIDER: "plausible",
         NEXT_PUBLIC_ANALYTICS_ID: "pa-e2e",
       }
-    : {};
+    : { FEATURE_IMPACT: "true" };
 
 const { status } = spawnSync("npm run build", {
   stdio: "inherit",

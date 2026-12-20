@@ -86,6 +86,11 @@ for each deploy context". Never put a value in the repository, an issue, a pull 
 - `.env.example` explains each variable and its format.
 - A changed variable takes effect with the next deploy. A new production deploy costs 15 credits, so
   enter them all first.
+- The optional section flags `FEATURE_CASE_STUDIES`, `FEATURE_TEAM` and `FEATURE_IMPACT` stay unset
+  (off) in production until the real content for each exists. `FEATURE_IMPACT` hides the impact
+  statistics and their navigation links.
+- **Visibility:** under Project configuration → Access & security, Production is **Public** and
+  Deploy Previews are **Private** (previews use Cloudflare's test key and the shared database).
 
 ### 3. Check a preview before going live
 
@@ -197,16 +202,18 @@ The cost is a slightly slower connection for some visitors.
 ### Email records for Resend
 
 Resend → **Domains → Add domain** → `trisys.solutions`, region Ireland (`eu-west-1`). Choose the manual
-setup and copy exactly what it shows. It asks for a DKIM record and, for the subdomain `send`, an `MX`
-and an SPF record. Those are new records and do not touch the mailbox.
+setup and copy exactly what it shows. On 20 December 2026 it asked for three new records: a DKIM `TXT`
+record named `resend._domainkey`, and two `CNAME` records, `send` and `rsend`, that point to Resend's
+sending servers. Those are new names and do not touch the mailbox. Resend's record formats change from
+time to time, so always copy the values it shows, not the ones in this document.
 
-| Record                 | What is there now (20 December 2026) | What to do                                                                          |
-| ---------------------- | ------------------------------------ | ----------------------------------------------------------------------------------- |
-| `MX` of `@`            | Google, for the `hello@` mailbox     | **Never change it.** Resend's `MX` belongs to the name `send`, not to `@`           |
-| SPF (`TXT` of `@`)     | One `v=spf1` record, for Google      | Leave it. If Resend ever asks for SPF on `@`, **add its `include:` to this record** |
-| SPF and `MX` of `send` | Nothing                              | Add both, as Resend shows them                                                      |
-| DKIM                   | Google's key                         | Add Resend's next to it, under the name Resend shows. Keep Google's                 |
-| DMARC (`_dmarc`)       | One record with `p=quarantine`       | Leave it. Do not add a second one                                                   |
+| Record                     | What is there now (20 December 2026) | What to do                                                                          |
+| -------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------- |
+| `MX` of `@`                | Google, for the `hello@` mailbox     | **Never change it.** Resend's `MX` belongs to the name `send`, not to `@`           |
+| SPF (`TXT` of `@`)         | One `v=spf1` record, for Google      | Leave it. If Resend ever asks for SPF on `@`, **add its `include:` to this record** |
+| `CNAME` of `send`, `rsend` | Nothing                              | Add both, as Resend shows them                                                      |
+| DKIM (`resend._domainkey`) | Google's key                         | Add Resend's `TXT` next to it, under the name Resend shows. Keep Google's           |
+| DMARC (`_dmarc`)           | One record with `p=quarantine`       | Leave it. Do not add a second one                                                   |
 
 A name may have only one SPF and one DMARC record. With two, both stop counting. Because of
 `p=quarantine`, mail sent before Resend shows the domain as **Verified** lands in spam.
