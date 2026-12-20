@@ -1,18 +1,17 @@
+import { TiltCard } from "@/components/ui/TiltCard";
 import { heroCopy } from "@/content/site";
+
+import { HeroTelemetry } from "./HeroTelemetry";
 
 const copy = heroCopy.diagram;
 
 /**
- * Animated three-piece system card (design l. 339–410). Server Component: all
- * motion is CSS (globals.css) and stops under prefers-reduced-motion. The
- * pointer tilt and telemetry cycling are added in Phase 4.
+ * Animated three-piece system card (design l. 339–410). The diagram is static
+ * markup moved by CSS (globals.css); only the tilt and telemetry are client code.
  */
 export function HeroSystemDiagram() {
   return (
-    <div
-      data-hero-card
-      className="relative w-full max-w-[440px] overflow-hidden border border-outline-subtle bg-canvas p-6 transition-transform duration-300 ease-out"
-    >
+    <TiltCard className="relative w-full max-w-[440px] overflow-hidden border border-outline-subtle bg-canvas p-6">
       {/* Scan beam (l. 343) */}
       <div
         className="trisys-scan-beam pointer-events-none absolute inset-x-0 top-0 z-20 h-12 bg-gradient-to-b from-warm-gold/0 via-warm-gold/25 to-warm-gold/0"
@@ -25,9 +24,7 @@ export function HeroSystemDiagram() {
         </span>
         <span className="inline-flex items-center gap-1.5 font-label text-label-sm text-forest-green">
           <span className="trisys-live-indicator size-2 bg-forest-green" aria-hidden="true" />
-          <span data-telemetry className="tabular-nums">
-            {copy.telemetry[0]}
-          </span>
+          <HeroTelemetry messages={copy.telemetry} />
         </span>
       </div>
 
@@ -150,6 +147,6 @@ export function HeroSystemDiagram() {
           {copy.footerRight}
         </span>
       </div>
-    </div>
+    </TiltCard>
   );
 }

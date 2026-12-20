@@ -3,6 +3,8 @@ import { anchors } from "@/config/site";
 import { impactCopy } from "@/content/site";
 import { cn } from "@/lib/cn";
 
+import { StatCounter } from "./StatCounter";
+
 const borderByIndex = [
   "border-t-deep-navy",
   "border-t-warm-gold",
@@ -11,8 +13,7 @@ const borderByIndex = [
 
 /**
  * Impact stats (design l. 768–816, ARD FR-7). Server-rendered with the final
- * values so no-JS and reduced-motion visitors see the real figure; the
- * count-up (with the range fix) is added in Phase 4.
+ * values, so no-JS and reduced-motion visitors see the real figure.
  */
 export function Impact() {
   return (
@@ -39,15 +40,14 @@ export function Impact() {
               )}
             >
               <div className="flex flex-col gap-2">
-                <span
-                  data-stat
+                <StatCounter
+                  value={stat.value}
+                  display={stat.display}
                   className={cn(
                     "font-display text-display-lg-mobile tabular-nums lg:text-display-lg",
                     stat.tone === "forest" ? "text-forest-green" : "text-deep-navy",
                   )}
-                >
-                  {stat.display}
-                </span>
+                />
                 <h3 className="font-headline text-title-md text-deep-navy">{stat.title}</h3>
                 <p className="font-body text-body-sm text-pretty text-on-surface-muted">
                   {stat.body}

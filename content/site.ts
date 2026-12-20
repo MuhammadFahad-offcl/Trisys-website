@@ -113,6 +113,9 @@ export const tickerCopy = {
   // The design's aria-label "Core capabilities stream" sat on a plain div;
   // it now names a region (ARD §8.2 ticker ARIA fix).
   label: "Core capabilities stream",
+  // Accessible names of the pause/play button (owner Q10).
+  pause: "Pause capabilities ticker",
+  play: "Play capabilities ticker",
   items: [
     { text: "AI AUTOMATIONS", accent: true },
     { text: "LLM APPLICATIONS", accent: false },
@@ -209,6 +212,8 @@ export const caseStudiesCopy = {
   heading: "Selected work & real problems solved", // l. 671
   filterLabel: "Filter case studies by pillar",
   filterAll: "All",
+  // Screen-reader announcement after filtering (implementation plan §4, item 21).
+  filterStatus: (count: number) => `Showing ${count} case ${count === 1 ? "study" : "studies"}`,
   stackLabel: "Stack used",
   // Owner Q3: labelled on every card while these are examples.
   exampleLabel: "Example engagement",

@@ -1,6 +1,8 @@
 import { tickerCopy } from "@/content/site";
 import { cn } from "@/lib/cn";
 
+import { TickerMarquee } from "./TickerMarquee";
+
 function TickerRow({ hidden = false }: { hidden?: boolean }) {
   return (
     <ul className="flex items-center gap-8 px-4" aria-hidden={hidden || undefined}>
@@ -21,22 +23,21 @@ function TickerRow({ hidden = false }: { hidden?: boolean }) {
 }
 
 /**
- * Capabilities marquee (design l. 416–438, ARD FR-3). CSS-only: pauses on hover
- * and focus, stops under reduced motion. The duplicate row exists only for the
- * seamless loop and is hidden from assistive tech. The pause/play button
- * (owner Q10) is added with the other interactions in Phase 4.
+ * Capabilities marquee (design l. 416–438, ARD FR-3). The movement is CSS: it
+ * pauses on hover and stops under reduced motion. The duplicate row exists only
+ * for the seamless loop and is hidden from assistive tech.
  */
 export function CapabilityTicker() {
   return (
     <section
       aria-label={tickerCopy.label}
       data-section="ticker"
-      className="overflow-hidden border-y border-deep-navy-hover bg-deep-navy py-2.5 text-on-deep-navy select-none"
+      className="border-y border-deep-navy-hover bg-deep-navy text-on-deep-navy select-none"
     >
-      <div className="trisys-ticker-track font-label text-label-sm tracking-wider">
+      <TickerMarquee pauseLabel={tickerCopy.pause} playLabel={tickerCopy.play}>
         <TickerRow />
         <TickerRow hidden />
-      </div>
+      </TickerMarquee>
     </section>
   );
 }
