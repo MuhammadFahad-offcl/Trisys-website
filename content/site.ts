@@ -116,9 +116,9 @@ export const tickerCopy = {
   // The design's aria-label "Core capabilities stream" sat on a plain div;
   // it now names a region (ARD §8.2 ticker ARIA fix).
   label: "Core capabilities stream",
-  // Accessible names of the pause/play button (owner Q10).
-  pause: "Pause capabilities ticker",
-  play: "Play capabilities ticker",
+  // Accessible names of the pause/play button (owner Q10). It also pauses the hero.
+  pause: "Pause animations",
+  play: "Play animations",
   items: [
     { text: "AI AUTOMATIONS", accent: true },
     { text: "LLM APPLICATIONS", accent: false },

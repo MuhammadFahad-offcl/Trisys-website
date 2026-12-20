@@ -43,10 +43,12 @@ These answers override anything earlier in the master prompt if they conflict.
 - Dependabot ignores TypeScript major versions above 5 and `@types/node` major versions above 24, because CI and Vercel run Node 24.
 - Seven `SectionDivider` variants, a scoped Firefox font-warning exception in the e2e console check, and Lighthouse judged on the median of 5 runs are accepted.
 
+**Phase 4 decisions**
+
+- The ticker's pause button also pauses every endless animation in the hero (diagram flow lines, data packets, scan beam, node pings, status dots) and the telemetry text, so WCAG 2.2.2 is met. Its accessible name is therefore "Pause animations" / "Play animations". The workflow keeps its own auto-cycle toggle. Reduced-motion behaviour is unchanged.
+
 **Open items**
 
-- Run `npm run lhci` on a machine on mains power. Results on battery are not reliable.
-- Phase 4 must include a test build with `FEATURE_CASE_STUDIES=true`, because CI builds with the flag off.
 - Vercel: set Node.js to 24.x.
 
 ---

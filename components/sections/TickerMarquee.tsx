@@ -1,16 +1,18 @@
 "use client";
 
 import { Pause, Play } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
+import { setMotionPaused, useMotionPaused } from "@/hooks/useMotionPaused";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/cn";
 import { focusRing } from "@/lib/styles";
 
 /**
- * Marquee with a pause/play button (owner Q10, WCAG 2.2.2). The button is left
- * out when nothing moves: under reduced motion and without JavaScript. It is
- * 44px, slightly taller than the strip, so only the strip itself clips.
+ * Marquee with a pause/play button (owner Q10, WCAG 2.2.2). The button also
+ * pauses the hero animations (see useMotionPaused). It is left out when nothing
+ * moves: under reduced motion and without JavaScript. It is 44px, slightly
+ * taller than the strip, so only the strip itself clips.
  */
 export function TickerMarquee({
   children,
@@ -21,16 +23,13 @@ export function TickerMarquee({
   pauseLabel: string;
   playLabel: string;
 }) {
-  const [paused, setPaused] = useState(false);
+  const paused = useMotionPaused();
   const reducedMotion = useReducedMotion();
   const ButtonIcon = paused ? Play : Pause;
   return (
     <div className="relative">
       <div className="overflow-hidden py-2.5">
-        <div
-          data-paused={paused}
-          className="trisys-ticker-track font-label text-label-sm tracking-wider"
-        >
+        <div className="trisys-ticker-track font-label text-label-sm tracking-wider">
           {children}
         </div>
       </div>
@@ -39,7 +38,7 @@ export function TickerMarquee({
           <button
             type="button"
             aria-label={paused ? playLabel : pauseLabel}
-            onClick={() => setPaused((value) => !value)}
+            onClick={() => setMotionPaused(!paused)}
             className={cn(
               "relative z-10 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center text-warm-gold",
               focusRing.gold,

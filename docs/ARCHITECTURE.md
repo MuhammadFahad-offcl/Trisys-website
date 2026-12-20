@@ -114,6 +114,7 @@ library.
 | Hook               | Used by                            | Behaviour                                               |
 | ------------------ | ---------------------------------- | ------------------------------------------------------- |
 | `useReducedMotion` | all hooks below                    | Follows the OS setting live; `true` in the server HTML  |
+| `useMotionPaused`  | `TickerMarquee`, `HeroTelemetry`   | Page-wide pause, switched by the ticker button          |
 | `useInView`        | `WorkflowStepper`, `HeroTelemetry` | Lets timers rest while off screen                       |
 | `useAutoCycle`     | `WorkflowStepper`, `HeroTelemetry` | Steps an index on a timer; no timer exists while paused |
 | `useCountUp`       | `StatCounter`                      | 0 → 1 progress over 900 ms, once, at 25 % visibility    |
@@ -127,6 +128,10 @@ library.
   `<ScrollReveal />` once. The hook keeps its state in a separate `data-reveal-state` attribute that
   React does not render. If the element has its own hover transition, add that property to the
   `[data-reveal-state="shown"]` rule in `globals.css`.
+- **Pausing (WCAG 2.2.2):** the ticker button sets `data-motion="paused"` on `<html>`. A new endless
+  CSS animation must be added to the `[data-motion="paused"]` rule in `globals.css`, and a new
+  decorative timer must check `useMotionPaused`. `motion.spec.ts` fails if an endless animation keeps
+  running after the button is pressed.
 - **Reduced motion** turns all of it off. The one exception is deliberate: the workflow toggle
   starts at OFF but a visitor can still switch it on.
 

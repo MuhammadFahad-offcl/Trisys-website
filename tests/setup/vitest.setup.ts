@@ -11,4 +11,6 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  // Page-wide pause state (useMotionPaused) lives on <html>, outside the rendered tree.
+  delete document.documentElement.dataset.motion;
 });
