@@ -91,7 +91,7 @@ Supabase pauses Free plan projects after about a week of low database activity. 
 | Spam protection | **Cloudflare Turnstile** + hidden honeypot field + per-IP rate limit | Invisible to real users, free |
 | Transactional email | **Resend** from `hello@trisys.solutions` (verified domain with SPF/DKIM/DMARC) | Team notification + auto-reply to the prospect |
 | Booking | **Cal.com** (or Calendly) embed / link | "Book a call" should actually book a call; the co-founder who runs meetings owns the calendar |
-| Hosting | **Vercel** (Hobby to start, Pro once commercial) | Native Next.js, preview deploys per PR, edge geo headers. Note: Vercel's Hobby plan is for non-commercial use, so plan to move to Pro for a business site |
+| Hosting | **Netlify Free** (Personal or Pro when an upgrade trigger is met) | Allows commercial use. _Changed 20 Dec 2026 from Vercel, whose free plan does not; wherever this document says Vercel, read Netlify. Details and limits: `docs/DEPLOYMENT.md`_ |
 | Analytics | **Plausible** or Vercel Web Analytics | Cookieless, so no consent banner needed for EU visitors |
 | Automation hook | Optional POST to an **n8n webhook** after each inquiry | Feeds the existing lead pipeline / reply agent |
 

@@ -28,6 +28,11 @@
   **A new third-party script, frame or API must be added there.** Cal.com is not listed because booking
   is a plain link; embedding its widget would need an entry.
 
+- **On Netlify,** the adapter puts prerendered pages in Netlify's cache and runs everything else as one
+  function. Internal links are plain `<a>` elements. If `next/link` is ever added, first check
+  [opennextjs-netlify#3573](https://github.com/opennextjs/opennextjs-netlify/issues/3573): prefetching
+  could repeat without end on Netlify and use up the monthly credits.
+
 ## Performance budget
 
 - **First-load JS ceiling: 159 KB gzipped per page** (ARD §8.1, revised 19 Dec 2026). The original
@@ -127,6 +132,11 @@ The route handles HTTP only; the pipeline is `submitInquiry()` in `server/inquir
   `InquiryNotifier`). `server/inquiry-deps.ts` picks the real ones; unit tests pass fakes.
 - **Upgrading the rate limiter:** it costs one indexed query per inquiry, which is far below what
   Postgres handles. If that changes, implement `RateLimiter` on Upstash Redis and swap it there.
+- **The visitor's IP address and country** come from `server/visitor.ts` only, which reads Netlify's
+  `context` object. Never read `x-forwarded-for`: a visitor can set it and so avoid the rate limit.
+  Without a trusted address (locally, or if Netlify changes something) the limit is skipped and
+  `rate_limit_unavailable` with `no_client_ip` is logged; Turnstile and the honeypot still apply.
+  **After changing the host, adapt that file.**
 - **Logs** are JSON lines with a request ID, also sent as the `X-Request-Id` header. `LogFields` is a
   closed list so that personal data cannot be added by accident, and provider error messages are
   dropped because they can quote the submitted data. The integration tests check every log line.
@@ -142,8 +152,9 @@ The route handles HTTP only; the pipeline is `submitInquiry()` in `server/inquir
 rows older than 30 days, then email the team the inquiries still `new` after 24 hours. What the team
 does with that is in `docs/DEPLOYMENT.md`.
 
-- The two steps are independent. If either fails the job answers 503, so the failure shows in Vercel.
-- Vercel can call a cron job twice. Deleting twice is harmless, and Resend drops the second email
+- The two steps are independent. If either fails the job answers 503, so the daily GitHub
+  workflow (`.github/workflows/daily-maintenance.yml`) fails and GitHub emails us.
+- The workflow retries after an error, and anyone with access can run it by hand. Deleting twice is harmless, and Resend drops the second email
   because its idempotency key is the date plus a hash of the text.
 
 ## Page metadata
