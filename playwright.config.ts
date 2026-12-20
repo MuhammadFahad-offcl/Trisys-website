@@ -46,5 +46,14 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !isCI,
     timeout: 120_000,
+    // Blank beats .env.local, so e2e runs never touch a real service.
+    env: {
+      SUPABASE_URL: "",
+      SUPABASE_SERVICE_ROLE_KEY: "",
+      TURNSTILE_SECRET_KEY: "",
+      RESEND_API_KEY: "",
+      N8N_INQUIRY_WEBHOOK_URL: "",
+      CRON_SECRET: "",
+    },
   },
 });
