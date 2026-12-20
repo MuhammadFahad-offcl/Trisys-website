@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { InquiryRow, NewInquiry } from "@/types/inquiry";
+import type { InquiryRow, NewInquiry, WaitingInquiry } from "@/types/inquiry";
 
 import { databaseError, getSupabaseAdmin } from "./supabase-admin";
 
@@ -17,8 +17,10 @@ export interface InquiryStore {
   hasKey(idempotencyKey: string): Promise<boolean>;
   /** Inquiries from one hashed IP since `since`, counted up to `limit`. */
   countRecent(ipHash: string, since: Date, limit: number): Promise<number>;
-  /** Cheapest possible query, to keep a free-tier project awake. */
-  ping(): Promise<void>;
+  /** Deletes inquiries marked as spam that arrived before `before`. Returns how many. */
+  deleteSpam(before: Date): Promise<number>;
+  /** Inquiries from before `before` that are still "new": how many, and the oldest `limit`. */
+  listWaiting(before: Date, limit: number): Promise<{ total: number; oldest: WaitingInquiry[] }>;
 }
 
 // The library retries failed reads by default. The timeouts are the budget for the
@@ -61,13 +63,28 @@ export const supabaseInquiryStore: InquiryStore = {
     return data.length;
   },
 
-  async ping() {
-    const { error } = await getSupabaseAdmin()
+  async deleteSpam(before) {
+    const { count, error } = await getSupabaseAdmin()
       .from("inquiries")
-      .select("id")
-      .limit(1)
+      .delete({ count: "exact" })
+      .eq("status", "spam")
+      .lt("created_at", before.toISOString())
+      .abortSignal(AbortSignal.timeout(WRITE_TIMEOUT_MS));
+    if (error) throw databaseError(error);
+    return count ?? 0;
+  },
+
+  async listWaiting(before, limit) {
+    const { data, count, error } = await getSupabaseAdmin()
+      .from("inquiries")
+      .select("created_at, full_name, work_email, company", { count: "exact" })
+      .eq("status", "new")
+      .lt("created_at", before.toISOString())
+      .order("created_at")
+      .limit(limit)
       .abortSignal(AbortSignal.timeout(WRITE_TIMEOUT_MS))
       .retry(false);
     if (error) throw databaseError(error);
+    return { total: count ?? data.length, oldest: data };
   },
 };

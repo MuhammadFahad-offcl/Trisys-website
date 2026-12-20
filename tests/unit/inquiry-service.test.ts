@@ -26,7 +26,8 @@ function setup(overrides: Partial<InquiryDeps> = {}) {
     })),
     hasKey: vi.fn(async () => false),
     countRecent: vi.fn(async () => 0),
-    ping: vi.fn(async () => undefined),
+    deleteSpam: vi.fn(async () => 0),
+    listWaiting: vi.fn(async () => ({ total: 0, oldest: [] })),
   };
   const deps: InquiryDeps = {
     spamGuard: { isHuman: vi.fn(async () => true) },
