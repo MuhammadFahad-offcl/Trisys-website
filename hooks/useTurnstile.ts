@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, type RefObject } from "react";
+import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
 import { createTurnstileWidget, type TurnstileWidget } from "@/lib/turnstile-widget";
 
@@ -18,7 +18,9 @@ export function useTurnstile(
 ): () => Promise<string | undefined> {
   const widget = useRef<TurnstileWidget | null>(null);
 
-  useEffect(() => {
+  // A layout effect, because its clean-up runs while the container is still in the page.
+  // Removing the widget later makes Cloudflare warn in the console.
+  useLayoutEffect(() => {
     const element = container.current;
     if (!element) return;
     const created = createTurnstileWidget(element, sitekey);

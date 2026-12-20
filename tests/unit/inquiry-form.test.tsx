@@ -282,6 +282,17 @@ describe("sending", () => {
 });
 
 describe("markup", () => {
+  it("removes the widget before its element leaves the page", async () => {
+    const { turnstile } = setup(accept);
+    const container = document.querySelector("[data-turnstile]");
+    let attached: boolean | undefined;
+    turnstile.api.remove.mockImplementation(() => (attached = container?.isConnected));
+    fill();
+    fireEvent.click(submitButton());
+    await screen.findByRole("link", { name: /^Book a call now/ });
+    await waitFor(() => expect(attached).toBe(true));
+  });
+
   it("starts the spam check only when the form comes near the screen", async () => {
     const { turnstile } = setup();
     const container = document.querySelector("[data-turnstile]") as HTMLElement;
