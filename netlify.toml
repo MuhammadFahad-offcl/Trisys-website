@@ -16,3 +16,12 @@
   # The functions run on the Node.js version of the build.
   NODE_VERSION = "24"
   NEXT_TELEMETRY_DISABLED = "1"
+
+# Previews use Cloudflare's public always-pass test secret for Turnstile, and the tests in this
+# repository contain it on purpose. Netlify's secret scan would fail every preview build over it.
+# Production is not listed: its real key is never in the repository, so the scan stays on there.
+[context.deploy-preview.environment]
+  SECRETS_SCAN_OMIT_KEYS = "TURNSTILE_SECRET_KEY"
+
+[context.branch-deploy.environment]
+  SECRETS_SCAN_OMIT_KEYS = "TURNSTILE_SECRET_KEY"
