@@ -1,6 +1,7 @@
 import "server-only";
 
-import { HONEYPOT_FIELD, type Inquiry } from "@/lib/schema";
+import { HONEYPOT_FIELD } from "@/lib/inquiry-fields";
+import type { Inquiry } from "@/lib/schema";
 import type { InquiryRow, NewInquiry } from "@/types/inquiry";
 
 import type { EmailService } from "./email/service";
@@ -113,7 +114,7 @@ async function checkSpam(
     logger.info("inquiry_spam_rejected");
     return "spam_rejected";
   } catch (error) {
-    logger.error("spam_check_unavailable", { reason: errorCode(error) });
+    logger.warn("spam_check_unavailable", { reason: errorCode(error) });
     return "spam_check_unavailable";
   }
 }

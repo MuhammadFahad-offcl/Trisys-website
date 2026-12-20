@@ -55,13 +55,41 @@ const IGNORED_CONSOLE: ReadonlyArray<{
   },
 ];
 
+/** Cloudflare's script, reduced to a check that passes at once. */
+const TURNSTILE_STUB = `window.turnstile = {
+  render: (_element, options) => {
+    window.turnstile.reset = () => setTimeout(() => options.callback("stub-token"));
+    window.turnstile.reset();
+    return "stub";
+  },
+  remove: () => {},
+};`;
+
+interface Fixtures {
+  /** "stub" keeps Cloudflare out of every test that is not about it. */
+  turnstile: "stub" | "real";
+  /** Messages a test provokes on purpose, e.g. the browser's own log of a failed request. */
+  expectedConsole: RegExp[];
+  consoleProblems: string[];
+}
+
 /**
  * Every e2e test fails if the page logs a console error/warning or throws an
  * uncaught exception (master prompt §2A: no console errors on any page).
  */
-export const test = base.extend<{ consoleProblems: string[] }>({
+export const test = base.extend<Fixtures>({
+  turnstile: ["stub", { option: true }],
+  page: async ({ page, turnstile }, provide) => {
+    if (turnstile === "stub") {
+      await page.route("https://challenges.cloudflare.com/**", (route) =>
+        route.fulfill({ contentType: "text/javascript", body: TURNSTILE_STUB }),
+      );
+    }
+    await provide(page);
+  },
+  expectedConsole: async ({}, provide) => provide([]),
   consoleProblems: [
-    async ({ page, browserName }, use) => {
+    async ({ page, browserName, expectedConsole }, use) => {
       const problems: string[] = [];
       page.on("console", (message) => {
         const type = message.type();
@@ -74,7 +102,10 @@ export const test = base.extend<{ consoleProblems: string[] }>({
       });
       page.on("pageerror", (error) => problems.push(`[pageerror] ${error.message}`));
       await use(problems);
-      expect(problems, "browser console must stay clean").toEqual([]);
+      const unexpected = problems.filter(
+        (problem) => !expectedConsole.some((pattern) => pattern.test(problem)),
+      );
+      expect(unexpected, "browser console must stay clean").toEqual([]);
     },
     { auto: true },
   ],

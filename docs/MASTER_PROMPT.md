@@ -47,6 +47,15 @@ These answers override anything earlier in the master prompt if they conflict.
 
 - The ticker's pause button also pauses every endless animation in the hero (diagram flow lines, data packets, scan beam, node pings, status dots) and the telemetry text, so WCAG 2.2.2 is met. Its accessible name is therefore "Pause animations" / "Play animations". The workflow keeps its own auto-cycle toggle. Reduced-motion behaviour is unchanged.
 
+**Phase 5 decisions**
+
+- When Turnstile is down, the inquiry is refused and the visitor is shown the email address. It is logged as a warning.
+- The auto-reply does not contain the prospect's name.
+- The API error messages and the auto-reply wording are approved. The "1 business day" promise and the budget ranges stay marked `PLACEHOLDER`.
+- Added to the Phase 7 scope:
+  - The keep-alive job also deletes rows marked `spam` that are older than 30 days (ARD §7).
+  - A safeguard for "row saved but team email failed": either a daily check that flags rows still `new` after 24 hours, or the n8n webhook as a backup notification. The owner chooses after the recommendation in the Phase 6 report.
+
 **Open items**
 
 - Vercel: set Node.js to 24.x.
@@ -255,6 +264,7 @@ Follow ARD §5–§7 exactly.
 - Branded `not-found.tsx`.
 - Security headers from ARD §8.4, including a CSP that allows only Turnstile, the booking tool and the analytics provider. Verify that the page and form still work with the CSP enabled.
 - Cookieless analytics (Plausible or Vercel Web Analytics; ask me which).
+- _Added after Phase 5:_ the keep-alive job deletes `spam` rows older than 30 days, and a safeguard catches inquiries whose team email failed (see "Phase 5 decisions" in the decisions log).
 - **Tests:** e2e checks for meta tags, JSON-LD validity, sitemap and robots responses, security headers present, 404 page; no CSP violations in the console.
 - **Exit gate:** checks pass.
 

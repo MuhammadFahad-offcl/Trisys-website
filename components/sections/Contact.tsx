@@ -27,10 +27,7 @@ function ContactRow({
   );
 }
 
-/**
- * Contact section (design l. 858–974). Phase 3 builds the information column;
- * the inquiry form (right column, `form` slot) arrives in Phase 6.
- */
+/** Contact section (design l. 858–974): information column, and the inquiry form as `form`. */
 export function Contact({ form }: { form?: ReactNode }) {
   return (
     <section

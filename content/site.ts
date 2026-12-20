@@ -1,4 +1,5 @@
-import type { BudgetTimeline } from "@/lib/schema";
+import type { VisibleField } from "@/lib/inquiry-fields";
+import type { BudgetTimeline, FieldError } from "@/lib/schema";
 import type { InquiryErrorCode } from "@/types/api";
 
 import { PLACEHOLDER } from "./placeholder";
@@ -335,6 +336,59 @@ export const budgetLabels: Record<BudgetTimeline, string> = {
   unsure: "Not sure yet — need architecture audit",
 };
 
+const replyPromise = PLACEHOLDER(
+  "A senior TRISYS architect will reply within 1 business day.", // l. 966
+  "ARD §9: promise, keep only if the team will deliver it",
+);
+
+/** Inquiry form (design l. 903–969; consent, errors and booking link from ARD §6.2). */
+export const inquiryFormCopy = {
+  noScript: "This form needs JavaScript. Please email us instead:", // owner Q18
+  optional: "(optional)",
+  fields: {
+    fullName: { label: "Full Name", placeholder: "Elena Rostova" },
+    workEmail: { label: "Work Email", placeholder: "elena@company.com" },
+    company: { label: "Company / Website", placeholder: "northstarlogistics.com" },
+    budgetTimeline: { label: "Estimated budget / timeline", placeholder: "Select an estimate" },
+    problem: {
+      label: "What bottleneck or problem do you want to solve?",
+      placeholder:
+        "Describe the manual process, disconnected data, or support load costing your team time...",
+    },
+  },
+  consent: "I agree to TRISYS contacting me about this inquiry.",
+  consentPolicyPrefix: "See",
+  privacyPolicy: "Privacy Policy",
+  honeypot: "Leave this field empty",
+  submit: "Send inquiry",
+  sending: "Sending…",
+  note: "NDA available prior to technical discovery.", // l. 958, kept by owner Q7
+  errors: {
+    fullName: {
+      required: "Please enter your full name.",
+      too_short: "Please enter at least 2 characters.",
+      too_long: "Please use 120 characters or fewer.",
+    },
+    workEmail: {
+      required: "Please enter your work email.",
+      invalid: "Please enter a valid email address, like name@company.com.",
+      too_long: "Please use 254 characters or fewer.",
+    },
+    company: { too_long: "Please use 200 characters or fewer." },
+    budgetTimeline: { invalid: "Please choose one of the options." },
+    problem: {
+      required: "Please describe the problem you want to solve.",
+      too_short: "Please add a little more detail (at least 20 characters).",
+      too_long: "Please use 4,000 characters or fewer.",
+    },
+    consent: { required: "Please tick this box so that we can contact you." },
+  } satisfies Record<VisibleField, Partial<Record<FieldError, string>>>,
+  errorFallback: "Please check this field.",
+  success: `Inquiry received. ${replyPromise}`, // l. 966
+  skipTheWait: "Want to skip the wait?",
+  bookNow: "Book a call now",
+} as const;
+
 /** Messages of the inquiry API, shown to the visitor by the form (not in the design). */
 export const inquiryApiCopy: Record<InquiryErrorCode, string> = {
   invalid_request: `Something went wrong. Please try again, or email us at ${brand.email}.`,
@@ -349,10 +403,7 @@ export const inquiryEmailCopy = {
   subject: "We received your inquiry",
   greeting: "Hello,",
   received: "Thank you for contacting TRISYS. We have received your inquiry.",
-  promise: PLACEHOLDER(
-    "A senior TRISYS architect will reply within 1 business day.",
-    "ARD §9: promise (design l. 966), keep only if the team will deliver it",
-  ),
+  promise: replyPromise,
   booking: "Want to skip the wait? Book a call now", // ARD §6.2
   notYou: "If you did not send this inquiry, you can ignore this email.",
 } as const;

@@ -1,3 +1,4 @@
+import { InquiryPanel } from "@/components/inquiry/InquiryPanel";
 import { SectionDivider } from "@/components/layout/SectionDivider";
 import { CapabilityTicker } from "@/components/sections/CapabilityTicker";
 import { CaseStudies } from "@/components/sections/CaseStudies";
@@ -8,6 +9,7 @@ import { Impact } from "@/components/sections/Impact";
 import { Pillars } from "@/components/sections/Pillars";
 import { Team } from "@/components/sections/Team";
 import { Workflow } from "@/components/sections/Workflow";
+import { KeepQueryOnAnchors } from "@/components/ui/KeepQueryOnAnchors";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { getFeatures } from "@/config/features";
 
@@ -22,6 +24,7 @@ export default function HomePage() {
   return (
     <>
       <ScrollReveal />
+      <KeepQueryOnAnchors />
       <Hero />
       <CapabilityTicker />
       <SectionDivider from="deep-navy" to="canvas" accent="warm-gold" />
@@ -42,7 +45,7 @@ export default function HomePage() {
       <SectionDivider from="canvas" to="forest-green" accent="warm-gold" />
       <CtaBand />
       <SectionDivider from="forest-green" to="mist" accent="warm-gold" />
-      <Contact />
+      <Contact form={<InquiryPanel />} />
       <SectionDivider from="mist" to="deep-navy" accent="warm-gold" />
     </>
   );

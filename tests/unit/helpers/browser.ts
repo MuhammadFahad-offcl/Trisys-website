@@ -82,6 +82,7 @@ export function installBrowserFakes(): void {
   reducedMotion = false;
   mediaListeners.clear();
   FakeIntersectionObserver.instances = [];
+  Element.prototype.scrollIntoView = vi.fn();
   vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
   vi.stubGlobal("matchMedia", (query: string): Partial<MediaQueryList> => ({
     media: query,

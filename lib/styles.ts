@@ -20,7 +20,7 @@ export const focusRing = {
 
 export type FocusRing = keyof typeof focusRing;
 
-export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonSize = "sm" | "md" | "lg" | "submit";
 
 const buttonSizes: Record<ButtonSize, string> = {
   // Header / drawer (design l. 272, 287)
@@ -29,6 +29,8 @@ const buttonSizes: Record<ButtonSize, string> = {
   md: "px-6 py-3 text-label-lg min-h-11",
   // CTA band (l. 841)
   lg: "px-7 py-4 text-label-lg min-h-11",
+  // Inquiry form (l. 955)
+  submit: "px-7 py-3.5 text-label-lg min-h-11",
 };
 
 /** Primary gold button (design "Book a call" / "Send inquiry"). */
