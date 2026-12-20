@@ -90,6 +90,14 @@ describe("validateEnv", () => {
     expect(result.errors.some((error) => error.startsWith(`${name}:`))).toBe(true);
   });
 
+  it("accepts the addresses of local services", () => {
+    const result = validateEnv(
+      { SUPABASE_URL: "http://127.0.0.1:54321", NEXT_PUBLIC_SITE_URL: "http://localhost:3000" },
+      { requireAll: false },
+    );
+    expect(result.ok).toBe(true);
+  });
+
   it("accepts a bare email address as INQUIRY_FROM", () => {
     const result = validateEnv(
       { ...fullValidEnv, INQUIRY_FROM: "hello@trisys.solutions" },

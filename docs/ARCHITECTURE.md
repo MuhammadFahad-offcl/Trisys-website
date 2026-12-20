@@ -13,12 +13,12 @@
   `ensureStatic = "navigation"`; reading `headers()`, `cookies()`, `searchParams` or doing an uncached
   fetch in them is a build error. The 404 page is a static `not-found` segment (shown as `○` in the
   build output).
-- **API routes** (`/api/inquiry`, `/api/cron/keepalive`, Phase 5) always run per request:
+- **API routes** (`/api/inquiry`, `/api/cron/keepalive`) always run per request:
   - `POST` handlers are never prerendered or cached.
   - A `GET` handler is prerendered _only_ if it touches no request or uncached data. The keep-alive
     `GET` reads `request.headers` (the `CRON_SECRET` check) before anything else and queries Supabase,
-    so it always runs at request time. An integration test asserts it returns 401 without the
-    secret, which would fail if it were ever prerendered.
+    so it always runs at request time. `tests/e2e/api.spec.ts` asserts that the production build
+    returns 401 without the secret, which would fail if it were ever prerendered.
   - With Cache Components, route handlers must not export `dynamic` or `runtime`; they use the
     default Node.js runtime, which `supabase-js`, `node:crypto` and Resend need.
 - **Content Security Policy (Phase 7):** nonce-based CSP requires per-request rendering, which would
@@ -72,6 +72,39 @@
 
 - **Constants shared by both sides** live in `lib/` (e.g. `lib/case-filter.ts`). A Server Component
   that imports a constant from a `"use client"` file gets a reference to it, not its value.
+
+## Inquiry API
+
+`POST /api/inquiry` takes JSON (`lib/schema.ts`) and answers with `InquiryResponse` (`types/api.ts`).
+The route handles HTTP only; the pipeline is `submitInquiry()` in `server/inquiry-service.ts`.
+
+1. Validate (400), honeypot (normal 200, nothing done).
+2. Turnstile (403) and, at the same time, a lookup of the idempotency key. A known key returns the
+   original 200: a retry's Turnstile token is already spent, so the lookup must not wait for it.
+3. Rate limit: 3 stored inquiries per hashed IP per hour (429).
+4. Insert. The unique idempotency key catches double clicks that pass step 2 together.
+5. Team email and auto-reply in parallel, then the n8n webhook after the response (`after()`).
+
+| Failure                      | Visitor gets | What happens                                                                 |
+| ---------------------------- | ------------ | ---------------------------------------------------------------------------- |
+| Database down                | 200          | Limit is skipped with a warning; team email is flagged `[DB WRITE FAILED]`   |
+| Database and team email down | 500          | Message with the email address; no auto-reply, since nobody has the inquiry  |
+| Emails down, row stored      | 200          | Logged as `team_email_failed` / `auto_reply_failed`                          |
+| Turnstile down or not set up | 503          | Fails closed: message with the email address, nothing stored                 |
+| n8n down                     | 200          | Logged as `inquiry_webhook_failed`; not called at all when no row was stored |
+
+- **Services are interfaces** (`SpamGuard`, `RateLimiter`, `InquiryStore`, `EmailService`,
+  `InquiryNotifier`). `server/inquiry-deps.ts` picks the real ones; unit tests pass fakes.
+- **Upgrading the rate limiter:** it costs one indexed query per inquiry, which is far below what
+  Postgres handles. If that changes, implement `RateLimiter` on Upstash Redis and swap it there.
+- **Logs** are JSON lines with a request ID, also sent as the `X-Request-Id` header. `LogFields` is a
+  closed list so that personal data cannot be added by accident, and provider error messages are
+  dropped because they can quote the submitted data. The integration tests check every log line.
+- **Field errors are codes** (`required`, `too_short`, …); the form maps them to copy. The schema uses
+  `zod/mini` because it also ships to the browser.
+- **Changing the table:** add a migration with its own `grant`s, then run `npm run db:reset` and
+  `npm run db:types`. Supabase no longer grants access to new tables automatically, and the local
+  stack is configured the same way, so a missing grant fails the tests.
 
 ## Motion and interactions
 

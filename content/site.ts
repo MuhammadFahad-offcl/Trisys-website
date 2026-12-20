@@ -1,3 +1,6 @@
+import type { BudgetTimeline } from "@/lib/schema";
+import type { InquiryErrorCode } from "@/types/api";
+
 import { PLACEHOLDER } from "./placeholder";
 
 /**
@@ -319,4 +322,37 @@ export const teamCopy = {
     bio: string;
     photo?: { src: string; alt: string };
   }>,
+} as const;
+
+/** Budget options of the inquiry form (design l. 935–939), also used in the team email. */
+export const budgetLabels: Record<BudgetTimeline, string> = {
+  "15k-30k-4w": PLACEHOLDER("$15k–$30k · 3–4 weeks", "ARD §9: co-founders to confirm budgets"),
+  "30k-60k-6w": PLACEHOLDER("$30k–$60k · 4–6 weeks", "ARD §9: co-founders to confirm budgets"),
+  "60k-plus-8w": PLACEHOLDER(
+    "$60k+ · Multi-system roadmap",
+    "ARD §9: co-founders to confirm budgets",
+  ),
+  unsure: "Not sure yet — need architecture audit",
+};
+
+/** Messages of the inquiry API, shown to the visitor by the form (not in the design). */
+export const inquiryApiCopy: Record<InquiryErrorCode, string> = {
+  invalid_request: `Something went wrong. Please try again, or email us at ${brand.email}.`,
+  validation_failed: "Please check the highlighted fields and try again.",
+  spam_check_failed: `We could not complete the spam check. Please try again, or email us at ${brand.email}.`,
+  rate_limited: `You have already sent several inquiries. Please try again in an hour, or email us at ${brand.email}.`,
+  server_error: `We could not send your inquiry. Please email us at ${brand.email}.`,
+};
+
+/** Auto-reply to the prospect (ARD §6.3; the design has no email). */
+export const inquiryEmailCopy = {
+  subject: "We received your inquiry",
+  greeting: "Hello,",
+  received: "Thank you for contacting TRISYS. We have received your inquiry.",
+  promise: PLACEHOLDER(
+    "A senior TRISYS architect will reply within 1 business day.",
+    "ARD §9: promise (design l. 966), keep only if the team will deliver it",
+  ),
+  booking: "Want to skip the wait? Book a call now", // ARD §6.2
+  notYou: "If you did not send this inquiry, you can ignore this email.",
 } as const;

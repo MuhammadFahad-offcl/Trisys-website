@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
-// Integration tests run against the local Supabase CLI stack (Phase 5).
+// Integration tests run against the local Supabase stack: `npm run db:start` first.
 export default defineConfig({
   resolve: {
     tsconfigPaths: true,
@@ -12,8 +12,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/integration/**/*.test.ts"],
-    // No integration tests exist until Phase 5; remove this flag then.
-    passWithNoTests: true,
+    globalSetup: ["tests/integration/global-setup.ts"],
+    // The tests share one database.
     fileParallelism: false,
     testTimeout: 30_000,
   },

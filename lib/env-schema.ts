@@ -16,6 +16,9 @@ const blankToUndefined = (value: unknown) =>
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess(blankToUndefined, schema.optional());
 
+/** Unlike `z.httpUrl()`, also accepts localhost and IP hosts, which local Supabase uses. */
+const webUrl = () => z.url({ protocol: /^https?$/ });
+
 const flag = () => z.preprocess(blankToUndefined, z.stringbool().default(false));
 
 const secret = (minLength: number) =>
@@ -29,15 +32,15 @@ const fromAddress = z
   });
 
 export const serverEnvSchema = z.object({
-  SUPABASE_URL: optional(z.httpUrl()),
+  SUPABASE_URL: optional(webUrl()),
   SUPABASE_SERVICE_ROLE_KEY: secret(20),
-  SUPABASE_STUDIO_URL: optional(z.httpUrl()),
+  SUPABASE_STUDIO_URL: optional(webUrl()),
   TURNSTILE_SECRET_KEY: secret(10),
   RESEND_API_KEY: secret(10),
   INQUIRY_NOTIFY_TO: optional(z.email()),
   INQUIRY_FROM: optional(fromAddress),
   IP_HASH_SALT: secret(16),
-  N8N_INQUIRY_WEBHOOK_URL: optional(z.httpUrl()),
+  N8N_INQUIRY_WEBHOOK_URL: optional(webUrl()),
   CRON_SECRET: secret(16),
   FEATURE_CASE_STUDIES: flag(),
   FEATURE_TEAM: flag(),
@@ -49,10 +52,10 @@ export const publicEnvSchema = z
   .object({
     NEXT_PUBLIC_SITE_URL: z.preprocess(
       blankToUndefined,
-      z.httpUrl().default("https://trisys.solutions"),
+      webUrl().default("https://trisys.solutions"),
     ),
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: optional(z.string().min(1)),
-    NEXT_PUBLIC_BOOKING_URL: optional(z.httpUrl()),
+    NEXT_PUBLIC_BOOKING_URL: optional(webUrl()),
     NEXT_PUBLIC_ANALYTICS_PROVIDER: optional(z.enum(ANALYTICS_PROVIDERS)),
     NEXT_PUBLIC_ANALYTICS_DOMAIN: optional(
       z.string().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/i, {

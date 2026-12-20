@@ -27,7 +27,8 @@ export default defineConfig([
   },
   {
     // Scripts and config files run in Node and print to the terminal.
-    files: ["scripts/**", "*.config.*"],
+    // The logger is the one place in the app that writes to the console.
+    files: ["scripts/**", "*.config.*", "server/logger.ts"],
     rules: { "no-console": "off" },
   },
   prettier,
