@@ -33,7 +33,10 @@ malformed variable by name (values are never printed).
 | `npm run format:check`          | Prettier check (`npm run format` to fix)                                                                            |
 | `npm run typecheck`             | `tsc --noEmit`                                                                                                      |
 | `npm run test`                  | Vitest unit/component tests with coverage thresholds                                                                |
-| `npm run test:integration`      | Integration tests against local Supabase (from Phase 5)                                                             |
+| `npm run db:start` / `db:stop`  | Start / stop the local Supabase stack (Docker)                                                                      |
+| `npm run db:reset`              | Recreate the local database from `supabase/migrations/`                                                             |
+| `npm run db:types`              | Regenerate `types/database.ts` from the local database; run after every migration                                   |
+| `npm run test:integration`      | Integration tests against local Supabase (`npm run db:start` first)                                                 |
 | `npm run test:e2e`              | Playwright (Chromium, Firefox, WebKit) against the production build                                                 |
 | `npm run test:e2e:docker`       | Same, with browsers hosted in the official Playwright Docker image (see below)                                      |
 | `npm run test:e2e:case-studies` | Builds with `FEATURE_CASE_STUDIES=true` and tests the case studies in Docker browsers; leaves that build in `.next` |
@@ -56,7 +59,8 @@ you.
 | `gh` CLI (optional)       | Opening PRs and checking CI from the terminal                           |
 
 Start Docker Desktop before `npm run check`; the e2e step and (from Phase 5) the integration step
-both talk to Docker and fail fast if it isn't running.
+both talk to Docker and fail fast if it isn't running. The integration step also needs
+`npm run db:start` to have been run.
 
 ### Docker for Playwright browsers (Windows with Smart App Control)
 
@@ -77,13 +81,27 @@ Instead:
 
 The first run pulls the Playwright image (about 2 GB). Later runs start in a few seconds.
 
-### Docker for the local Supabase database (Phase 5)
+### Docker for the local Supabase database
 
-From Phase 5 the inquiry API is tested against a real Postgres. The Supabase CLI runs the local
-stack (Postgres, PostgREST, Studio) as Docker containers and applies `supabase/migrations/` on
-start. Integration tests (`npm run test:integration`) and the full-flow e2e test need it running;
-exact commands are added to this section when Phase 5 lands. Nothing in local development ever
-touches the production Supabase project.
+The inquiry API is tested against a real Postgres. The Supabase CLI (pinned in `package.json`) runs
+it in Docker and applies `supabase/migrations/`:
+
+```bash
+npm run db:start           # the first run downloads the images (several minutes)
+npm run test:integration   # deletes all rows in the local table before each test
+npm run db:reset           # after adding a migration to a database that is already running
+npm run db:stop
+```
+
+- Smart App Control also blocks the CLI's `supabase.exe`. `scripts/supabase.mjs` notices and runs
+  the same version in a Linux container, which it gives access to Docker. Nothing to configure.
+- The integration tests call Cloudflare's live test keys, so they need internet. Resend and n8n are
+  faked, and the tests refuse to run against any database that is not on `127.0.0.1`.
+- To try the API by hand, fill `.env.local` with `SUPABASE_URL=http://127.0.0.1:54321`, the
+  `SERVICE_ROLE_KEY` from `node scripts/supabase.mjs status -o env`, and Cloudflare's
+  [test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/). Without a Resend
+  key the emails fail and are logged; the row is still stored.
+- The stack listens on all network interfaces with publicly known keys. Keep real data out of it.
 
 ## CI
 
