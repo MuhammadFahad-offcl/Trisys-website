@@ -1,8 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
-
-import { expect, test } from "./fixtures";
-
-const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+import { audit, expect, revealAll, test } from "./fixtures";
 
 test.describe("landing page sections", () => {
   test("renders every section in design order (case studies off by default)", async ({ page }) => {
@@ -61,8 +57,8 @@ test.describe("landing page sections", () => {
     test(`has no axe violations at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");
-      const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
-      expect(results.violations).toEqual([]);
+      await revealAll(page);
+      expect((await audit(page)).violations).toEqual([]);
     });
   }
 });

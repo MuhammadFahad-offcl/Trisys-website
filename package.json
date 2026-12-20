@@ -20,8 +20,9 @@
     "test:integration": "vitest run --config vitest.integration.config.mts",
     "test:e2e": "playwright test",
     "test:e2e:docker": "node scripts/e2e-docker.mjs",
+    "test:e2e:case-studies": "node scripts/e2e-case-studies.mjs",
     "lhci": "lhci autorun",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run test:integration && npm run build && npm run check:bundle && npm run test:e2e:docker && npm run lhci",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run test:integration && npm run test:e2e:case-studies && npm run build && npm run check:bundle && npm run test:e2e:docker && npm run lhci",
     "fidelity": "node scripts/fidelity.mjs"
   },
   "dependencies": {
