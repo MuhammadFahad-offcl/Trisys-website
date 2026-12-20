@@ -99,9 +99,13 @@ export type EnvSource = Readonly<Record<string, string | undefined>>;
 export type EnvResult =
   { ok: true; server: ServerEnv; public: PublicEnv } | { ok: false; errors: string[] };
 
-/** Production deploys (and the launch check) must have every required variable. */
+/**
+ * Production deploys (and the launch check) must have every required variable. Netlify sets
+ * NETLIFY and CONTEXT during the build only, so this guards builds, not running functions.
+ */
 export function shouldRequireAllEnv(source: EnvSource): boolean {
-  return source.VERCEL_ENV === "production" || source.REQUIRE_ALL_ENV === "true";
+  const netlifyProduction = source.NETLIFY === "true" && source.CONTEXT === "production";
+  return netlifyProduction || source.REQUIRE_ALL_ENV === "true";
 }
 
 /**

@@ -2,7 +2,7 @@
 
 Marketing website and inbound inquiry pipeline for **TRISYS — Systems & Innovation** (`trisys.solutions`).
 
-- **Stack:** Next.js 16 (App Router, TypeScript strict) · Tailwind CSS v4 · Zod · Supabase · Resend · Cloudflare Turnstile · Vercel
+- **Stack:** Next.js 16 (App Router, TypeScript strict) · Tailwind CSS v4 · Zod · Supabase · Resend · Cloudflare Turnstile · Netlify
 - **Design source:** [`design/design_final.html`](design/design_final.html)
 - **Architecture & requirements:** [`docs/ARD.md`](docs/ARD.md)
 - **Implementation plan & owner decisions:** [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md)
@@ -21,32 +21,33 @@ npm run dev                  # http://localhost:3000
 ```
 
 Environment variables are validated by [`lib/env-schema.ts`](lib/env-schema.ts) when `next dev` or
-`next build` starts. A production build (`VERCEL_ENV=production`) fails, listing every missing or
+`next build` starts. A production build (Netlify's Production context) fails, listing every missing or
 malformed variable by name (values are never printed).
 
 ## Scripts
 
-| Script                         | What it does                                                                                                               |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                  | Development server                                                                                                         |
-| `npm run build` / `start`      | Production build / serve it                                                                                                |
-| `npm run lint`                 | ESLint (Next.js + TypeScript rules), zero warnings allowed                                                                 |
-| `npm run format:check`         | Prettier check (`npm run format` to fix)                                                                                   |
-| `npm run typecheck`            | `tsc --noEmit`                                                                                                             |
-| `npm run test`                 | Vitest unit/component tests with coverage thresholds                                                                       |
-| `npm run db:start` / `db:stop` | Start / stop the local Supabase stack (Docker)                                                                             |
-| `npm run db:reset`             | Recreate the local database from `supabase/migrations/`                                                                    |
-| `npm run db:types`             | Regenerate `types/database.ts` from the local database; run after every migration                                          |
-| `npm run test:integration`     | Integration tests against local Supabase (`npm run db:start` first)                                                        |
-| `npm run build:test`           | Production build with Cloudflare's test key, for e2e and Lighthouse; never deploy it                                       |
-| `npm run test:e2e:inquiry`     | Inquiry form end to end against local Supabase (`npm run db:start` and `npm run build:test` first)                         |
-| `npm run test:e2e`             | Playwright (Chromium, Firefox, WebKit) against the production build                                                        |
-| `npm run test:e2e:docker`      | Same, with browsers hosted in the official Playwright Docker image (see below)                                             |
-| `npm run test:e2e:flags`       | Builds with case studies, consent banner and analytics on, and tests them in Docker browsers; leaves that build in `.next` |
-| `npm run fidelity`             | Design vs build screenshots per section at 1440/390px → `test-results/fidelity/` (needs a build and internet)              |
-| `npm run icons`                | Regenerates the favicon and app icons from `design/logo-mark.svg`                                                          |
-| `npm run lhci`                 | Lighthouse CI budgets against the production build                                                                         |
-| `npm run check`                | Everything above, in order                                                                                                 |
+| Script                                | What it does                                                                                                               |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                         | Development server                                                                                                         |
+| `npm run build` / `start`             | Production build / serve it                                                                                                |
+| `npm run lint`                        | ESLint (Next.js + TypeScript rules), zero warnings allowed                                                                 |
+| `npm run format:check`                | Prettier check (`npm run format` to fix)                                                                                   |
+| `npm run typecheck`                   | `tsc --noEmit`                                                                                                             |
+| `npm run test`                        | Vitest unit/component tests with coverage thresholds                                                                       |
+| `npm run db:start` / `db:stop`        | Start / stop the local Supabase stack (Docker)                                                                             |
+| `npm run db:reset`                    | Recreate the local database from `supabase/migrations/`                                                                    |
+| `npm run db:types`                    | Regenerate `types/database.ts` from the local database; run after every migration                                          |
+| `npm run test:integration`            | Integration tests against local Supabase (`npm run db:start` first)                                                        |
+| `npm run build:test`                  | Production build with Cloudflare's test key, for e2e and Lighthouse; never deploy it                                       |
+| `npm run test:e2e:inquiry`            | Inquiry form end to end against local Supabase (`npm run db:start` and `npm run build:test` first)                         |
+| `npm run test:e2e`                    | Playwright (Chromium, Firefox, WebKit) against the production build                                                        |
+| `npm run test:e2e:docker`             | Same, with browsers hosted in the official Playwright Docker image (see below)                                             |
+| `npm run test:e2e:flags`              | Builds with case studies, consent banner and analytics on, and tests them in Docker browsers; leaves that build in `.next` |
+| `npm run fidelity`                    | Design vs build screenshots per section at 1440/390px → `test-results/fidelity/` (needs a build and internet)              |
+| `bash scripts/verify-deploy.sh <url>` | Checks the headers, caching, pages and API of a deployed site; see `docs/DEPLOYMENT.md`                                    |
+| `npm run icons`                       | Regenerates the favicon and app icons from `design/logo-mark.svg`                                                          |
+| `npm run lhci`                        | Lighthouse CI budgets against the production build                                                                         |
+| `npm run check`                       | Everything above, in order                                                                                                 |
 
 E2E and Lighthouse need a test build first (`npm run build:test`); `npm run check` does that for you.
 

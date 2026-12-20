@@ -1,0 +1,39 @@
+# Calls /api/cron/keepalive once a day: deletes old spam, reports waiting inquiries and keeps
+# the free Supabase project awake. Setup and troubleshooting: docs/DEPLOYMENT.md.
+# GitHub switches this schedule off after 60 days without activity in the repository.
+name: Daily maintenance
+
+on:
+  schedule:
+    # UTC. An odd minute, because GitHub delays or drops jobs at busy times such as the full hour.
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  run:
+    name: Call the maintenance route
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the route
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_URL: ${{ secrets.SITE_URL }}
+        run: |
+          if [ -z "$CRON_SECRET" ] || [ -z "$SITE_URL" ]; then
+            echo "::error::Set the repository secrets CRON_SECRET and SITE_URL (docs/DEPLOYMENT.md)."
+            exit 1
+          fi
+          # HTTPS only, so the secret never travels in clear text. The header goes in through
+          # stdin, so it is not in the process list. A retry is harmless: the job is idempotent.
+          status=$(printf 'Authorization: Bearer %s' "$CRON_SECRET" |
+            curl -fsS --proto '=https' --max-time 60 --retry 2 --retry-delay 30 \
+              --header @- --output /dev/null --write-out '%{http_code}' \
+              "${SITE_URL%/}/api/cron/keepalive")
+          # `-f` accepts redirects, and a redirect means that the job did not run.
+          if [ "$status" != "200" ]; then
+            echo "::error::Expected status 200, got $status. Is SITE_URL the primary domain?"
+            exit 1
+          fi

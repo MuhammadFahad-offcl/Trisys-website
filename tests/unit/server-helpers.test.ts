@@ -1,7 +1,7 @@
 import { isAuthorizedCron } from "@/server/cron-auth";
 import { autoReply, escapeHtml, teamNotification } from "@/server/email/templates";
 import { errorCode, ServiceError } from "@/server/errors";
-import { clientIp, hashIp } from "@/server/ip-hash";
+import { hashIp } from "@/server/ip-hash";
 import { createLogger } from "@/server/logger";
 import { readJson } from "@/server/read-json";
 import type { InquiryRow, NewInquiry } from "@/types/inquiry";
@@ -63,14 +63,6 @@ describe("visitor IP", () => {
   it("hashes SHA-256(IP + salt) as hex", () => {
     expect(hashIp("203.0.113.7", "salt")).toMatch(/^[0-9a-f]{64}$/);
     expect(hashIp("203.0.113.7", "salt")).not.toBe(hashIp("203.0.113.7", "other"));
-  });
-
-  it.each([
-    [{ "x-forwarded-for": "203.0.113.7, 10.0.0.1" }, "203.0.113.7"],
-    [{ "x-real-ip": "203.0.113.8" }, "203.0.113.8"],
-    [{}, undefined],
-  ])("reads %j", (headers, ip) => {
-    expect(clientIp(new Headers(headers as Record<string, string>))).toBe(ip);
   });
 });
 

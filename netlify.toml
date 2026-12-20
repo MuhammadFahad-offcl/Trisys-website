@@ -1,0 +1,18 @@
+# Netlify build settings (docs/DEPLOYMENT.md → Hosting). Environment variables with values
+# belong in the Netlify UI, never here: this repository is public.
+#
+# The Next.js adapter is detected and kept up to date by Netlify. Do not pin
+# @netlify/plugin-nextjs (docs.netlify.com → Next.js on Netlify).
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+  # Exit 0 skips the build. A production deploy costs 15 of the 300 monthly credits, so
+  # changes that cannot alter the site do not start one.
+  ignore = "node ./scripts/netlify-ignore.mjs"
+
+[build.environment]
+  # Keep in step with .nvmrc (read by CI) and "engines" in package.json; a unit test checks.
+  # The functions run on the Node.js version of the build.
+  NODE_VERSION = "24"
+  NEXT_TELEMETRY_DISABLED = "1"

@@ -19,7 +19,7 @@ describe("legal pages", () => {
   const text = (document: LegalDocument) => JSON.stringify(document.sections);
 
   it("names every processor of inquiry data (ARD §8.5)", () => {
-    for (const processor of ["Vercel", "Supabase", "Resend", "Cloudflare Turnstile", "Cal.com"]) {
+    for (const processor of ["Netlify", "Supabase", "Resend", "Cloudflare Turnstile", "Cal.com"]) {
       expect(text(privacyCopy(none))).toContain(processor);
     }
   });

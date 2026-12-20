@@ -62,6 +62,7 @@ test("a submitted inquiry is stored once and both emails go out", async ({ page 
     utm_source: "outreach",
     utm_campaign: "gcc-q1",
     landing_path: "/",
+    country: "AE",
     status: "new",
   });
   expect(rows[0]?.ip_hash).toMatch(/^[0-9a-f]{64}$/);

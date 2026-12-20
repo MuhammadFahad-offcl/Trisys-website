@@ -560,7 +560,10 @@ export function privacyCopy(options: PrivacyOptions): LegalDocument {
           "We share your data only with the services that run this website and our communication:",
           {
             items: [
-              { term: "Vercel", text: "hosts the website and handles the form." },
+              {
+                term: "Netlify",
+                text: "hosts the website and handles the form. The form is processed on servers in the United States.",
+              },
               {
                 term: "Supabase",
                 text: "stores inquiries in a database in Frankfurt, Germany.",

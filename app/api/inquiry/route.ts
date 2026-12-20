@@ -6,10 +6,10 @@ import { parseInquiry, type FieldErrors } from "@/lib/schema";
 import { errorCode } from "@/server/errors";
 import { createInquiryDeps } from "@/server/inquiry-deps";
 import { submitInquiry, type InquiryContext, type InquiryOutcome } from "@/server/inquiry-service";
-import { clientIp } from "@/server/ip-hash";
 import { createLogger } from "@/server/logger";
 import { RATE_LIMIT_WINDOW_SECONDS } from "@/server/rate-limit";
 import { readJson } from "@/server/read-json";
+import { getClientIp, getCountry } from "@/server/visitor";
 import type { InquiryErrorCode, InquiryResponse } from "@/types/api";
 
 /** Fits the longest valid inquiry, even with every character escaped. */
@@ -66,10 +66,9 @@ export async function POST(request: Request): Promise<Response> {
 }
 
 function readContext(headers: Headers): InquiryContext {
-  const country = headers.get("x-vercel-ip-country");
   return {
-    ip: clientIp(headers),
-    country: country && /^[A-Z]{2}$/.test(country) ? country : undefined,
+    ip: getClientIp(),
+    country: getCountry(),
     userAgent: headers.get("user-agent")?.slice(0, 500),
   };
 }

@@ -12,6 +12,7 @@ import {
   inquiry,
   installHarness,
   loggedEvents,
+  netlify,
   post,
   providers,
   runDeferred,
@@ -24,6 +25,13 @@ import {
 
 vi.mock("next/server", () => ({
   after: (task: () => Promise<void>) => deferred.push(task),
+}));
+
+vi.mock("@netlify/functions", () => ({
+  getContext: () => {
+    if (!netlify.context) throw new Error("outside Netlify");
+    return netlify.context;
+  },
 }));
 
 installHarness();
@@ -39,21 +47,19 @@ async function expectNothingHappened() {
 
 describe("a valid submission", () => {
   it("stores exactly one row, sends both emails and returns 200", async () => {
-    const response = await submit(
-      {
-        company: "Example Logistics",
-        budgetTimeline: "30k-60k-6w",
-        attribution: {
-          utmSource: "outreach",
-          utmMedium: "email",
-          utmCampaign: "gcc-q1",
-          utmContent: "variant-b",
-          referrer: "https://mail.example/",
-          landingPath: "/?utm_source=outreach",
-        },
+    netlify.context = { ip: VISITOR.ip, geo: { country: { code: "AE" } } };
+    const response = await submit({
+      company: "Example Logistics",
+      budgetTimeline: "30k-60k-6w",
+      attribution: {
+        utmSource: "outreach",
+        utmMedium: "email",
+        utmCampaign: "gcc-q1",
+        utmContent: "variant-b",
+        referrer: "https://mail.example/",
+        landingPath: "/?utm_source=outreach",
       },
-      { "X-Vercel-IP-Country": "AE" },
-    );
+    });
     expect(response.status).toBe(200);
     expect(await bodyOf(response)).toEqual({ ok: true });
     expect(response.headers.get("cache-control")).toBe("no-store");
@@ -176,7 +182,20 @@ describe("rate limit", () => {
     expect(await storedRows()).toHaveLength(3);
     expect(teamEmails()).toHaveLength(3);
 
-    expect((await submit({}, { "X-Forwarded-For": "198.51.100.9" })).status).toBe(200);
+    // A header that the visitor controls must not open a new allowance.
+    expect((await submit({}, { "X-Forwarded-For": "198.51.100.9" })).status).toBe(429);
+
+    netlify.context = { ip: "198.51.100.9", geo: {} };
+    expect((await submit()).status).toBe(200);
+  });
+
+  it("does not limit visitors whose address is unknown, and logs it", async () => {
+    netlify.context = undefined;
+    for (let i = 0; i < 4; i++) expect((await submit()).status).toBe(200);
+    expect((await storedRows()).map((row) => row.ip_hash)).toEqual([null, null, null, null]);
+    expect(loggedEvents()).toContainEqual(
+      expect.objectContaining({ event: "rate_limit_unavailable", reason: "no_client_ip" }),
+    );
   });
 
   it("forgets submissions older than an hour", async () => {

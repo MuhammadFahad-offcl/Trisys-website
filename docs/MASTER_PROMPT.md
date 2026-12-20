@@ -40,7 +40,7 @@ These answers override anything earlier in the master prompt if they conflict.
 
 - JS budget: the original 90 KB target is not achievable with Next.js and React. The enforced ceiling is the measured framework baseline plus 25 KB for our own code (about 159 KB gzipped), checked by `npm run check:bundle` and a Lighthouse assertion. Reasoning is in `docs/ARCHITECTURE.md`.
 - Tap targets: 44 px minimum for the header button and drawer links. Footer links are 44 px below `md` and 24 px minimum from `md` up.
-- Dependabot ignores TypeScript major versions above 5 and `@types/node` major versions above 24, because CI and Vercel run Node 24.
+- Dependabot ignores TypeScript major versions above 5 and `@types/node` major versions above 24, because CI and the host run Node 24.
 - Seven `SectionDivider` variants, a scoped Firefox font-warning exception in the e2e console check, and Lighthouse judged on the median of 5 runs are accepted.
 
 **Phase 4 decisions**
@@ -61,9 +61,23 @@ These answers override anything earlier in the master prompt if they conflict.
 - The new form wording (`inquiryFormCopy` in `content/site.ts`) is approved.
 - Safeguard for "row saved but team email failed": the **daily check**. The keep-alive job runs daily and flags rows still `new` after 24 hours. The team must change each lead's status in Supabase, as described in `docs/DEPLOYMENT.md`. The n8n webhook stays as an optional second layer.
 
+**Phase 8 decisions (20 December 2026)**
+
+- **Hosting is Netlify Free, not Vercel.** This replaces every mention of Vercel below and in the ARD.
+  Reason: we are students without clients yet. Vercel Hobby is for non-commercial use only and Pro
+  costs money, while Netlify Free allows commercial projects. The domain and its DNS stay at GoDaddy.
+- Netlify Free has 300 credits per billing cycle and then takes the site offline. The design goals are
+  therefore few production deploys, light pages and cheap functions.
+- **Upgrade triggers:** over 70 % of the credits used before day 20 of the cycle; a client signs; a
+  traffic spike; the first suspension.
+- The daily job is started by a GitHub Actions schedule, not by Netlify scheduled functions.
+- Without a trusted client IP address, the per-IP limit is skipped for that request and logged.
+- Phase 8 is delivered in two pull requests: the host switch, then QA and launch readiness.
+- No load test ever runs against Netlify.
+
 **Open items**
 
-- Vercel: set Node.js to 24.x.
+- None in the code. The steps left for the owner are in `docs/DEPLOYMENT.md`.
 
 ---
 
