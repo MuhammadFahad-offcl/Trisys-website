@@ -30,12 +30,15 @@ export interface NavLink {
 /** Links whose target section can be switched off by a feature flag. */
 export interface SectionVisibility {
   caseStudies: boolean;
+  impact: boolean;
 }
 
 /** Drop links to sections that are hidden, so no anchor is ever dead. */
 export function visibleLinks(links: readonly NavLink[], visibility: SectionVisibility): NavLink[] {
   return links.filter(
-    (link) => visibility.caseStudies || link.href !== homeAnchor(anchors.outcomes),
+    (link) =>
+      (visibility.caseStudies || link.href !== homeAnchor(anchors.outcomes)) &&
+      (visibility.impact || link.href !== homeAnchor(anchors.impact)),
   );
 }
 

@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 
+import HomePage from "@/app/page";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { CapabilityTicker } from "@/components/sections/CapabilityTicker";
@@ -173,25 +174,46 @@ describe("feature flags hide sections and their links", () => {
   });
 
   it("reads flags from the server environment (default off)", () => {
-    expect(getFeatures()).toEqual({ caseStudies: false, team: false });
+    expect(getFeatures()).toEqual({ caseStudies: false, team: false, impact: false });
     resetServerEnvCache();
     vi.stubEnv("FEATURE_CASE_STUDIES", "true");
     vi.stubEnv("FEATURE_TEAM", "true");
-    expect(getFeatures()).toEqual({ caseStudies: true, team: true });
+    vi.stubEnv("FEATURE_IMPACT", "true");
+    expect(getFeatures()).toEqual({ caseStudies: true, team: true, impact: true });
   });
 
   it("drops #outcomes links when case studies are hidden", () => {
-    expect(visibleLinks(primaryNav, { caseStudies: false }).map((l) => l.href)).not.toContain(
-      "/#outcomes",
-    );
-    expect(visibleLinks(primaryNav, { caseStudies: true })).toHaveLength(4);
+    expect(
+      visibleLinks(primaryNav, { caseStudies: false, impact: true }).map((l) => l.href),
+    ).not.toContain("/#outcomes");
+    expect(visibleLinks(primaryNav, { caseStudies: true, impact: true })).toHaveLength(4);
     render(
       <>
-        <Header features={{ caseStudies: false, team: false }} />
-        <Footer features={{ caseStudies: false, team: false }} />
+        <Header features={{ caseStudies: false, team: false, impact: true }} />
+        <Footer features={{ caseStudies: false, team: false, impact: true }} />
       </>,
     );
     expect(screen.queryAllByRole("link", { name: "Case Studies" })).toHaveLength(0);
+  });
+
+  it("drops #impact links when the impact statistics are hidden", () => {
+    expect(
+      visibleLinks(primaryNav, { caseStudies: true, impact: false }).map((l) => l.href),
+    ).not.toContain("/#impact");
+    expect(visibleLinks(primaryNav, { caseStudies: false, impact: false })).toHaveLength(2);
+    render(
+      <>
+        <Header features={{ caseStudies: true, team: false, impact: false }} />
+        <Footer features={{ caseStudies: true, team: false, impact: false }} />
+      </>,
+    );
+    expect(screen.queryAllByRole("link", { name: /^Impact$|^Business Impact$/ })).toHaveLength(0);
+  });
+
+  it("does not render the impact section, or its placeholder note, by default", () => {
+    render(<HomePage />);
+    expect(document.getElementById("impact")).toBeNull();
+    expect(screen.queryByText(impactCopy.placeholderNote)).toBeNull();
   });
 });
 

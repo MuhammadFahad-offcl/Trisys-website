@@ -27,6 +27,8 @@ export const metadata = pageMetadata(seoCopy.home, routes.home);
 /** Landing page: section order and dividers follow design_final.html. */
 export default function HomePage() {
   const features = getFeatures();
+  // Impact and Team sit on the canvas colour; with neither, the dividers skip that band.
+  const canvasRun = features.impact || features.team;
   return (
     <>
       <JsonLd data={organizationJsonLd()} />
@@ -42,14 +44,22 @@ export default function HomePage() {
         <>
           <SectionDivider from="deep-navy" to="mist" accent="forest-green" />
           <CaseStudies />
-          <SectionDivider from="mist" to="canvas" accent="warm-gold" />
+          <SectionDivider
+            from="mist"
+            to={canvasRun ? "canvas" : "forest-green"}
+            accent="warm-gold"
+          />
         </>
       ) : (
-        <SectionDivider from="deep-navy" to="canvas" accent="warm-gold" />
+        <SectionDivider
+          from="deep-navy"
+          to={canvasRun ? "canvas" : "forest-green"}
+          accent="warm-gold"
+        />
       )}
-      <Impact />
+      {features.impact ? <Impact /> : null}
       {features.team ? <Team /> : null}
-      <SectionDivider from="canvas" to="forest-green" accent="warm-gold" />
+      {canvasRun ? <SectionDivider from="canvas" to="forest-green" accent="warm-gold" /> : null}
       <CtaBand />
       <SectionDivider from="forest-green" to="mist" accent="warm-gold" />
       <Contact form={<InquiryPanel />} />

@@ -11,9 +11,15 @@ export interface Features {
   caseStudies: boolean;
   /** "Who we are" team section (owner Q8): false until names and photos are supplied. */
   team: boolean;
+  /** Impact statistics: false until every figure is verified with real client data (ARD §9). */
+  impact: boolean;
 }
 
 export function getFeatures(): Features {
   const env = getServerEnv();
-  return { caseStudies: env.FEATURE_CASE_STUDIES, team: env.FEATURE_TEAM };
+  return {
+    caseStudies: env.FEATURE_CASE_STUDIES,
+    team: env.FEATURE_TEAM,
+    impact: env.FEATURE_IMPACT,
+  };
 }
