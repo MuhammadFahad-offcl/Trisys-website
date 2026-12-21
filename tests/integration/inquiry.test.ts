@@ -92,7 +92,7 @@ describe("a valid submission", () => {
     expect(teamEmails()[0]).toMatchObject({
       from: "TRISYS <hello@trisys.example>",
       reply_to: VISITOR.workEmail,
-      subject: "New inquiry: Ada Example · Example Logistics · $30k–$60k · 4–6 weeks",
+      subject: "New inquiry: Ada Example · Example Logistics · $15k–$50k",
     });
     expect(teamEmails()[0]?.text).toContain("https://studio.example/editor");
     expect(autoReplies().map((mail) => mail.to)).toEqual([VISITOR.workEmail]);
