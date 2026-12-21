@@ -10,13 +10,15 @@ import { focusInView } from "@/lib/focus";
 import { focusRing, primaryButtonClasses } from "@/lib/styles";
 import type { InquiryErrorCode } from "@/types/api";
 
-import { InquiryFields, type BudgetOption, type InquiryFormCopy } from "./InquiryFields";
+import { InquiryFields, type InquiryFormCopy, type SelectOption } from "./InquiryFields";
 
 export interface InquiryFormProps {
   copy: InquiryFormCopy;
   failureMessages: Record<InquiryErrorCode, string>;
   email: string;
-  budgetOptions: readonly BudgetOption[];
+  inquiryTypeOptions: readonly SelectOption[];
+  serviceOptions: readonly SelectOption[];
+  budgetOptions: readonly SelectOption[];
   turnstileSiteKey: string | undefined;
   privacyLink: ReactNode;
   /** Replaces the form once the inquiry has been accepted. */
@@ -60,6 +62,8 @@ function OpenForm({
   copy,
   failureMessages,
   email,
+  inquiryTypeOptions,
+  serviceOptions,
   budgetOptions,
   turnstileSiteKey,
   privacyLink,
@@ -92,6 +96,8 @@ function OpenForm({
     >
       <InquiryFields
         copy={copy}
+        inquiryTypeOptions={inquiryTypeOptions}
+        serviceOptions={serviceOptions}
         budgetOptions={budgetOptions}
         errors={errors}
         privacyLink={privacyLink}

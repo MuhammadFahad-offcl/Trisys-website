@@ -42,12 +42,28 @@ describe("email templates", () => {
     const plain = { ...inquiry, full_name: "Ada", company: null, budget_timeline: "unsure" };
     const studioUrl = "https://studio.example/editor";
     const saved = teamNotification({ inquiry: plain, stored, studioUrl });
-    expect(saved.subject).toBe("New inquiry: Ada · Not sure yet — need architecture audit");
+    expect(saved.subject).toBe("New inquiry: Ada · Not sure yet");
     expect(saved.text).toContain(studioUrl);
     const unsaved = teamNotification({ inquiry: plain, stored: undefined, studioUrl });
     expect(unsaved.subject).toMatch(/^\[DB WRITE FAILED\] New inquiry: Ada/);
     expect(unsaved.text).not.toContain(studioUrl);
     expect(unsaved.html).toContain("did not confirm saving");
+  });
+
+  it("shows what the visitor wants help with, the service and the budget, old values included", () => {
+    const rich = {
+      ...inquiry,
+      inquiry_type: "quotation",
+      service: "ai-agents",
+      budget_timeline: "15k-50k",
+    };
+    expect(teamNotification({ inquiry: rich, stored, studioUrl: undefined }).text).toContain(
+      "Help with: Project quotation\nService: Autonomous ops & triage AI agents\nBudget: $15k–$50k",
+    );
+    const old = { ...inquiry, budget_timeline: "30k-60k-6w" };
+    expect(teamNotification({ inquiry: old, stored, studioUrl: undefined }).text).toContain(
+      "Budget: $30k–$60k · 4–6 weeks",
+    );
   });
 
   it("adds the booking link to the auto-reply only when there is one", () => {

@@ -8,6 +8,8 @@ export const VISIBLE_FIELDS = [
   "fullName",
   "workEmail",
   "company",
+  "inquiryType",
+  "service",
   "budgetTimeline",
   "problem",
   "consent",

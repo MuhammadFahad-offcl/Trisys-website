@@ -4,7 +4,6 @@ import type { inquiryFormCopy } from "@/content/site";
 import { cn } from "@/lib/cn";
 import type { VisibleErrors } from "@/lib/inquiry-client";
 import { HONEYPOT_FIELD, type VisibleField } from "@/lib/inquiry-fields";
-import type { BudgetTimeline } from "@/lib/schema";
 import { focusRing } from "@/lib/styles";
 
 import {
@@ -18,20 +17,24 @@ import {
 
 export type InquiryFormCopy = typeof inquiryFormCopy;
 
-export interface BudgetOption {
-  value: BudgetTimeline;
+export interface SelectOption {
+  value: string;
   label: string;
 }
 
 /** The form's inputs (design l. 904–949), plus consent and honeypot (ARD §6.2). */
 export function InquiryFields({
   copy,
+  inquiryTypeOptions,
+  serviceOptions,
   budgetOptions,
   errors,
   privacyLink,
 }: {
   copy: InquiryFormCopy;
-  budgetOptions: readonly BudgetOption[];
+  inquiryTypeOptions: readonly SelectOption[];
+  serviceOptions: readonly SelectOption[];
+  budgetOptions: readonly SelectOption[];
   errors: VisibleErrors;
   privacyLink: ReactNode;
 }) {
@@ -82,6 +85,29 @@ export function InquiryFields({
             placeholder={copy.fields.company.placeholder}
             className={controlClasses}
           />
+        </FormField>
+        <FormField {...wrapper("inquiryType")}>
+          {/* No empty choice, like intelliov.com: "General question" is the default. */}
+          <select {...control("inquiryType")} defaultValue="general" className={controlClasses}>
+            {inquiryTypeOptions.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </FormField>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <FormField {...wrapper("service")} optionalLabel={copy.optional}>
+          <select {...control("service")} className={controlClasses}>
+            <option value="">{copy.fields.service.placeholder}</option>
+            {serviceOptions.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
         </FormField>
         <FormField {...wrapper("budgetTimeline")} optionalLabel={copy.optional}>
           <select {...control("budgetTimeline")} className={controlClasses}>

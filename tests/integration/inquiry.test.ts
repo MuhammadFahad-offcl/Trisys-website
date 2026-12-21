@@ -50,7 +50,9 @@ describe("a valid submission", () => {
     netlify.context = { ip: VISITOR.ip, geo: { country: { code: "AE" } } };
     const response = await submit({
       company: "Example Logistics",
-      budgetTimeline: "30k-60k-6w",
+      inquiryType: "quotation",
+      service: "rag-chatbots",
+      budgetTimeline: "15k-50k",
       attribution: {
         utmSource: "outreach",
         utmMedium: "email",
@@ -70,7 +72,9 @@ describe("a valid submission", () => {
       full_name: VISITOR.fullName,
       work_email: VISITOR.workEmail,
       company: "Example Logistics",
-      budget_timeline: "30k-60k-6w",
+      inquiry_type: "quotation",
+      service: "rag-chatbots",
+      budget_timeline: "15k-50k",
       problem: VISITOR.problem,
       consent: true,
       utm_source: "outreach",
@@ -88,7 +92,7 @@ describe("a valid submission", () => {
     expect(teamEmails()[0]).toMatchObject({
       from: "TRISYS <hello@trisys.example>",
       reply_to: VISITOR.workEmail,
-      subject: "New inquiry: Ada Example · Example Logistics · $30k–$60k · 4–6 weeks",
+      subject: "New inquiry: Ada Example · Example Logistics · $15k–$50k",
     });
     expect(teamEmails()[0]?.text).toContain("https://studio.example/editor");
     expect(autoReplies().map((mail) => mail.to)).toEqual([VISITOR.workEmail]);
@@ -120,6 +124,8 @@ describe("invalid input", () => {
     ["workEmail", "not-an-email", "invalid"],
     ["company", "a".repeat(201), "too_long"],
     ["budgetTimeline", "1m", "invalid"],
+    ["inquiryType", "sales", "invalid"],
+    ["service", "seo", "invalid"],
     ["problem", "Too short", "too_short"],
     ["consent", false, "required"],
     ["idempotencyKey", "123", "invalid"],

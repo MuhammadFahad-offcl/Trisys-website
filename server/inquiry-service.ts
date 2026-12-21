@@ -213,6 +213,8 @@ function toRecord(
     full_name: inquiry.fullName,
     work_email: inquiry.workEmail,
     company: inquiry.company ?? null,
+    inquiry_type: inquiry.inquiryType ?? null,
+    service: inquiry.service ?? null,
     budget_timeline: inquiry.budgetTimeline ?? null,
     problem: inquiry.problem,
     consent: inquiry.consent,
