@@ -44,6 +44,7 @@ export const serverEnvSchema = z.object({
   CRON_SECRET: secret(16),
   FEATURE_CASE_STUDIES: flag(),
   FEATURE_TEAM: flag(),
+  FEATURE_IMPACT: flag(),
 });
 
 export const ANALYTICS_PROVIDERS = ["plausible"] as const;

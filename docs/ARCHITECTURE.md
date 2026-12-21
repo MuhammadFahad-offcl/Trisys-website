@@ -254,11 +254,14 @@ library.
 
 ## Feature flags
 
-- `FEATURE_CASE_STUDIES` and `FEATURE_TEAM` are server-only env vars read through
+- `FEATURE_CASE_STUDIES`, `FEATURE_TEAM` and `FEATURE_IMPACT` are server-only env vars read through
   `config/features.ts` at build time (pages are static, so flags are baked into the HTML).
 - A hidden section also hides every link to it (`visibleLinks()` in `config/site.ts`), so no anchor
   is ever dead. Header and Footer accept a `features` prop for tests.
 - To preview a hidden section locally: `FEATURE_CASE_STUDIES=true npm run build && npm start`.
+- `FEATURE_IMPACT` hides the impact statistics, whose figures are still placeholders. It stays off in
+  production until every figure is verified with real client data. Both test builds switch it on, so its
+  tests keep running.
 - **Testing optional features:** `npm run test:e2e:flags` builds with case studies, the consent banner
   and analytics on, and runs `tests/e2e-flags/`. CI does the same as a second build in each e2e job. It leaves the
   flagged build in `.next`, so run `npm run build` before `npm start`, `test:e2e` or `lhci`.

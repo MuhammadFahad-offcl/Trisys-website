@@ -12,7 +12,7 @@ import { primaryButtonClasses, secondaryButtonClasses } from "@/lib/styles";
 
 describe("Header", () => {
   it("renders the logo home link, primary nav, Book a call and the menu toggle", () => {
-    render(<Header features={{ caseStudies: true, team: false }} />);
+    render(<Header features={{ caseStudies: true, team: false, impact: true }} />);
     const banner = screen.getByRole("banner");
     expect(within(banner).getByRole("link", { name: /TRISYS/ })).toHaveAttribute("href", "/");
     const nav = within(banner).getByRole("navigation", { name: "Primary" });
@@ -31,14 +31,14 @@ describe("Header", () => {
   });
 
   it("is 72px tall and sticky", () => {
-    render(<Header features={{ caseStudies: true, team: false }} />);
+    render(<Header features={{ caseStudies: true, team: false, impact: true }} />);
     expect(screen.getByRole("banner").className).toMatch(/sticky.*h-\[72px\]/);
   });
 });
 
 describe("Footer", () => {
   it("uses h2 column headings (valid outline, ARD §8.3)", () => {
-    render(<Footer features={{ caseStudies: true, team: false }} />);
+    render(<Footer features={{ caseStudies: true, team: false, impact: true }} />);
     const headings = screen.getAllByRole("heading");
     expect(headings.map((h) => [h.tagName, h.textContent])).toEqual([
       ["H2", "Capabilities"],
@@ -48,7 +48,9 @@ describe("Footer", () => {
   });
 
   it("uses the trisys.solutions email, never the old domain", () => {
-    const { container } = render(<Footer features={{ caseStudies: true, team: false }} />);
+    const { container } = render(
+      <Footer features={{ caseStudies: true, team: false, impact: true }} />,
+    );
     expect(screen.getByRole("link", { name: brand.email })).toHaveAttribute(
       "href",
       "mailto:hello@trisys.solutions",
@@ -57,7 +59,7 @@ describe("Footer", () => {
   });
 
   it("links Privacy Policy and Terms to their pages (owner Q7)", () => {
-    render(<Footer features={{ caseStudies: true, team: false }} />);
+    render(<Footer features={{ caseStudies: true, team: false, impact: true }} />);
     const legal = screen.getByRole("navigation", { name: "Legal" });
     expect(
       within(legal)
@@ -71,7 +73,7 @@ describe("Footer", () => {
   });
 
   it("offers the cookie settings only while the consent banner is in use", () => {
-    const features = { caseStudies: true, team: false };
+    const features = { caseStudies: true, team: false, impact: true };
     const { rerender } = render(<Footer features={features} consentBanner={false} />);
     expect(screen.queryByRole("button", { name: "Cookie settings" })).not.toBeInTheDocument();
     rerender(<Footer features={features} consentBanner />);
@@ -79,7 +81,7 @@ describe("Footer", () => {
   });
 
   it("labels each link list with its column heading", () => {
-    render(<Footer features={{ caseStudies: true, team: false }} />);
+    render(<Footer features={{ caseStudies: true, team: false, impact: true }} />);
     expect(screen.getByRole("list", { name: "Capabilities" })).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Company" })).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Connect" })).toBeInTheDocument();

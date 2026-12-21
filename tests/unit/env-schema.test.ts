@@ -33,6 +33,7 @@ describe("validateEnv", () => {
     expect(result.public.NEXT_PUBLIC_SITE_URL).toBe("https://trisys.solutions");
     expect(result.server.FEATURE_CASE_STUDIES).toBe(false);
     expect(result.server.FEATURE_TEAM).toBe(false);
+    expect(result.server.FEATURE_IMPACT).toBe(false);
     expect(result.public.NEXT_PUBLIC_CONSENT_BANNER).toBe(false);
   });
 
@@ -138,11 +139,12 @@ describe("validateEnv", () => {
     ["0", false],
   ])("parses feature flag value %s", (value, expected) => {
     const result = validateEnv(
-      { FEATURE_CASE_STUDIES: value, FEATURE_TEAM: value },
+      { FEATURE_CASE_STUDIES: value, FEATURE_TEAM: value, FEATURE_IMPACT: value },
       { requireAll: false },
     );
     expect(result.ok && result.server.FEATURE_CASE_STUDIES).toBe(expected);
     expect(result.ok && result.server.FEATURE_TEAM).toBe(expected);
+    expect(result.ok && result.server.FEATURE_IMPACT).toBe(expected);
   });
 
   it("never echoes a variable's value in error messages", () => {
