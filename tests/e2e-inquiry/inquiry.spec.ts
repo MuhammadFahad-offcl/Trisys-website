@@ -42,7 +42,7 @@ test("a submitted inquiry is stored once and both emails go out", async ({ page 
   const form = inquiryForm(page);
   await fillInquiry(form);
   await form.getByLabel("Company / Website").fill("prospect.example");
-  await form.getByLabel("Estimated budget / timeline").selectOption("30k-60k-6w");
+  await form.getByLabel("Estimated budget").selectOption("15k-50k");
   // Two clicks in one go: still one inquiry.
   await form.getByRole("button", { name: "Send inquiry" }).dblclick();
 
@@ -56,7 +56,7 @@ test("a submitted inquiry is stored once and both emails go out", async ({ page 
     full_name: VISITOR.fullName,
     work_email: VISITOR.workEmail,
     company: "prospect.example",
-    budget_timeline: "30k-60k-6w",
+    budget_timeline: "15k-50k",
     problem: VISITOR.problem,
     consent: true,
     utm_source: "outreach",

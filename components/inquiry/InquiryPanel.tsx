@@ -2,9 +2,16 @@ import { BookCallLink } from "@/components/ui/BookCallLink";
 import { Icon } from "@/components/ui/icons";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { bookingLink, routes, type ExternalAwareLink } from "@/config/site";
-import { brand, budgetLabels, inquiryApiCopy, inquiryFormCopy as copy } from "@/content/site";
+import {
+  brand,
+  budgetLabels,
+  inquiryApiCopy,
+  inquiryFormCopy as copy,
+  inquiryTypeLabels,
+  serviceLabels,
+} from "@/content/site";
 import { publicEnv } from "@/lib/public-env";
-import { BUDGET_TIMELINES } from "@/lib/schema";
+import { BUDGET_RANGES, INQUIRY_TYPES, SERVICES } from "@/lib/schema";
 import { textLinkClasses } from "@/lib/styles";
 
 import { InquiryForm } from "./InquiryForm";
@@ -32,7 +39,12 @@ export function InquiryPanel({
         copy={copy}
         failureMessages={inquiryApiCopy}
         email={brand.email}
-        budgetOptions={BUDGET_TIMELINES.map((value) => ({ value, label: budgetLabels[value] }))}
+        inquiryTypeOptions={INQUIRY_TYPES.map((value) => ({
+          value,
+          label: inquiryTypeLabels[value],
+        }))}
+        serviceOptions={SERVICES.map((value) => ({ value, label: serviceLabels[value] }))}
+        budgetOptions={BUDGET_RANGES.map((value) => ({ value, label: budgetLabels[value] }))}
         turnstileSiteKey={turnstileSiteKey}
         privacyLink={
           // A new tab, so that reading the policy does not cost visitors what they typed.

@@ -1,5 +1,5 @@
 import type { VisibleField } from "@/lib/inquiry-fields";
-import type { BudgetTimeline, FieldError } from "@/lib/schema";
+import type { BudgetRange, FieldError, InquiryType, Service } from "@/lib/schema";
 import type { InquiryErrorCode } from "@/types/api";
 
 import { PLACEHOLDER } from "./placeholder";
@@ -328,15 +328,34 @@ export const teamCopy = {
   }>,
 } as const;
 
-/** Budget options of the inquiry form (design l. 935–939), also used in the team email. */
-export const budgetLabels: Record<BudgetTimeline, string> = {
-  "15k-30k-4w": PLACEHOLDER("$15k–$30k · 3–4 weeks", "ARD §9: co-founders to confirm budgets"),
-  "30k-60k-6w": PLACEHOLDER("$30k–$60k · 4–6 weeks", "ARD §9: co-founders to confirm budgets"),
-  "60k-plus-8w": PLACEHOLDER(
-    "$60k+ · Multi-system roadmap",
-    "ARD §9: co-founders to confirm budgets",
-  ),
-  unsure: "Not sure yet — need architecture audit",
+/** Budget ranges of the inquiry form, also used in the team email. Same ranges as intelliov.com. */
+export const budgetLabels: Record<BudgetRange, string> = {
+  "under-5k": "Under $5k",
+  "5k-15k": "$5k–$15k",
+  "15k-50k": "$15k–$50k",
+  "50k-plus": "$50k+",
+  unsure: "Not sure yet",
+};
+
+/** Rows saved before the form changed (migration 0003) keep these values; the email shows them. */
+export const legacyBudgetLabels: Record<string, string> = {
+  "15k-30k-4w": "$15k–$30k · 3–4 weeks",
+  "30k-60k-6w": "$30k–$60k · 4–6 weeks",
+  "60k-plus-8w": "$60k+ · Multi-system roadmap",
+};
+
+export const inquiryTypeLabels: Record<InquiryType, string> = {
+  general: "General question",
+  quotation: "Project quotation",
+  consultation: "Book a consultation",
+};
+
+/** What TRISYS builds, as the hero lists it, plus an escape hatch. */
+export const serviceLabels: Record<Service, string> = {
+  "rag-chatbots": "Enterprise RAG knowledge chatbots",
+  "llm-applications": "Domain-specific LLM applications",
+  "ai-agents": "Autonomous ops & triage AI agents",
+  other: "Something else",
 };
 
 const replyPromise = PLACEHOLDER(
@@ -352,7 +371,9 @@ export const inquiryFormCopy = {
     fullName: { label: "Full Name", placeholder: "Elena Rostova" },
     workEmail: { label: "Work Email", placeholder: "elena@company.com" },
     company: { label: "Company / Website", placeholder: "northstarlogistics.com" },
-    budgetTimeline: { label: "Estimated budget / timeline", placeholder: "Select an estimate" },
+    inquiryType: { label: "What can we help with?" },
+    service: { label: "Service", placeholder: "Select a service" },
+    budgetTimeline: { label: "Estimated budget", placeholder: "Prefer not to say" },
     problem: {
       label: "What bottleneck or problem do you want to solve?",
       placeholder:
@@ -378,6 +399,8 @@ export const inquiryFormCopy = {
       too_long: "Please use 254 characters or fewer.",
     },
     company: { too_long: "Please use 200 characters or fewer." },
+    inquiryType: { invalid: "Please choose one of the options." },
+    service: { invalid: "Please choose one of the options." },
     budgetTimeline: { invalid: "Please choose one of the options." },
     problem: {
       required: "Please describe the problem you want to solve.",
@@ -536,7 +559,7 @@ export function privacyCopy(options: PrivacyOptions): LegalDocument {
           "When you send the inquiry form, we store:",
           {
             items: [
-              "your name, work email and description of the problem, and, if you give them, your company and estimated budget",
+              "your name, work email, what you want help with and description of the problem, and, if you give them, your company, the service you are interested in and your estimated budget",
               "the fact that you agreed to be contacted, and when",
               "how you reached us: campaign tags in the link you followed, the referring website and the page you arrived on",
               "your country, derived from your IP address, and your browser's identification string",

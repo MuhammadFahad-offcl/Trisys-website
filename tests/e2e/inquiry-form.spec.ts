@@ -144,7 +144,11 @@ test("can be completed with the keyboard alone", async ({ page }) => {
   await page.keyboard.press("Tab");
   await page.keyboard.type("prospect.example");
   await page.keyboard.press("Tab");
-  await expect(form.getByLabel("Estimated budget / timeline")).toBeFocused();
+  await expect(form.getByLabel("What can we help with?")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(form.getByLabel(/^Service/)).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(form.getByLabel("Estimated budget")).toBeFocused();
   await page.keyboard.type("Not sure");
   await page.keyboard.press("Tab");
   await page.keyboard.type(VISITOR.problem);
@@ -162,6 +166,7 @@ test("can be completed with the keyboard alone", async ({ page }) => {
   expect(requests[0]).toMatchObject({
     ...VISITOR,
     company: "prospect.example",
+    inquiryType: "general",
     budgetTimeline: "unsure",
     consent: true,
   });

@@ -9,8 +9,16 @@ import { HONEYPOT_FIELD } from "./inquiry-fields";
  *   text to translate.
  */
 
-export const BUDGET_TIMELINES = ["15k-30k-4w", "30k-60k-6w", "60k-plus-8w", "unsure"] as const;
-export type BudgetTimeline = (typeof BUDGET_TIMELINES)[number];
+/** Same lists as the CHECK constraints in supabase/migrations/0003. */
+export const INQUIRY_TYPES = ["general", "quotation", "consultation"] as const;
+export type InquiryType = (typeof INQUIRY_TYPES)[number];
+
+export const SERVICES = ["rag-chatbots", "llm-applications", "ai-agents", "other"] as const;
+export type Service = (typeof SERVICES)[number];
+
+/** Shown as budget ranges. Rows from before 0003 may hold older values; see content/site.ts. */
+export const BUDGET_RANGES = ["under-5k", "5k-15k", "15k-50k", "50k-plus", "unsure"] as const;
+export type BudgetRange = (typeof BUDGET_RANGES)[number];
 
 export const FIELD_ERRORS = ["required", "invalid", "too_short", "too_long"] as const;
 export type FieldError = (typeof FIELD_ERRORS)[number];
@@ -74,7 +82,9 @@ export const inquirySchema = z.object({
       z.refine((value) => charLength(value) <= 200, fail("too_long")),
     ),
   ),
-  budgetTimeline: optionalField(z.enum(BUDGET_TIMELINES, fail("invalid"))),
+  inquiryType: optionalField(z.enum(INQUIRY_TYPES, fail("invalid"))),
+  service: optionalField(z.enum(SERVICES, fail("invalid"))),
+  budgetTimeline: optionalField(z.enum(BUDGET_RANGES, fail("invalid"))),
   problem: requiredText(20, 4000),
   consent: z.literal(true, fail("required")),
   [HONEYPOT_FIELD]: z.optional(z.string(fail("invalid"))),

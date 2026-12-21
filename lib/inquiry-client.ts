@@ -18,6 +18,8 @@ export function readDraft(form: HTMLFormElement) {
     fullName: text("fullName"),
     workEmail: text("workEmail"),
     company: text("company"),
+    inquiryType: text("inquiryType"),
+    service: text("service"),
     budgetTimeline: text("budgetTimeline"),
     problem: text("problem"),
     consent: data.has("consent"),

@@ -1,4 +1,11 @@
-import { BUDGET_TIMELINES, parseInquiry, type FieldErrors, type Inquiry } from "@/lib/schema";
+import {
+  BUDGET_RANGES,
+  INQUIRY_TYPES,
+  SERVICES,
+  parseInquiry,
+  type FieldErrors,
+  type Inquiry,
+} from "@/lib/schema";
 
 const valid = {
   fullName: "Ada Example",
@@ -30,15 +37,30 @@ describe("inquiry schema (ARD §6.2)", () => {
       workEmail: " Ada@Example.COM ",
       company: "   ",
       budgetTimeline: "",
+      service: "",
     });
     expect(data.fullName).toBe("Ada Example");
     expect(data.workEmail).toBe("ada@example.com");
     expect(data.company).toBeUndefined();
     expect(data.budgetTimeline).toBeUndefined();
+    expect(data.service).toBeUndefined();
+    expect(data.inquiryType).toBeUndefined();
   });
 
-  it.each(BUDGET_TIMELINES)("accepts budget %s", (budgetTimeline) => {
+  it.each(BUDGET_RANGES)("accepts budget %s", (budgetTimeline) => {
     expect(parsed({ budgetTimeline }).budgetTimeline).toBe(budgetTimeline);
+  });
+
+  it.each(INQUIRY_TYPES)("accepts inquiry type %s", (inquiryType) => {
+    expect(parsed({ inquiryType }).inquiryType).toBe(inquiryType);
+  });
+
+  it.each(SERVICES)("accepts service %s", (service) => {
+    expect(parsed({ service }).service).toBe(service);
+  });
+
+  it("refuses the budget values the form no longer offers", () => {
+    expect(errors({ budgetTimeline: "30k-60k-6w" })).toEqual({ budgetTimeline: "invalid" });
   });
 
   it.each([
@@ -55,6 +77,10 @@ describe("inquiry schema (ARD §6.2)", () => {
     ["company", "a".repeat(201), "too_long"],
     ["company", 42, "invalid"],
     ["budgetTimeline", "1m", "invalid"],
+    ["inquiryType", "sales", "invalid"],
+    ["inquiryType", 42, "invalid"],
+    ["service", "seo", "invalid"],
+    ["service", 42, "invalid"],
     ["problem", undefined, "required"],
     ["problem", "Too short", "too_short"],
     ["problem", `   ${"a".repeat(19)}   `, "too_short"],

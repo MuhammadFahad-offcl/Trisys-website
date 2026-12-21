@@ -1,7 +1,13 @@
 import "server-only";
 
-import { brand, budgetLabels, inquiryEmailCopy } from "@/content/site";
-import type { BudgetTimeline } from "@/lib/schema";
+import {
+  brand,
+  budgetLabels,
+  inquiryEmailCopy,
+  inquiryTypeLabels,
+  legacyBudgetLabels,
+  serviceLabels,
+} from "@/content/site";
 import type { InquiryRow, NewInquiry, WaitingInquiry } from "@/types/inquiry";
 
 import type { EmailContent } from "./service";
@@ -23,6 +29,10 @@ const singleLine = (value: string) => value.replace(/[\p{Cc}\s]+/gu, " ").trim()
 const page = (body: string) =>
   `<!doctype html><html lang="en"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1a1c1e">${body}</body></html>`;
 
+/** The label of a stored value. An unknown one, such as a pre-0003 budget, is shown as stored. */
+const labelFor = (labels: Readonly<Record<string, string>>, value: string | null | undefined) =>
+  value ? (labels[value] ?? value) : undefined;
+
 /** Team notification (ARD §6.3). `stored` is undefined when the database write failed. */
 export function teamNotification({
   inquiry,
@@ -33,15 +43,17 @@ export function teamNotification({
   stored: InquiryRow | undefined;
   studioUrl: string | undefined;
 }): EmailContent {
-  const budget = inquiry.budget_timeline
-    ? budgetLabels[inquiry.budget_timeline as BudgetTimeline]
-    : undefined;
+  const budget = labelFor({ ...legacyBudgetLabels, ...budgetLabels }, inquiry.budget_timeline);
+  const inquiryType = labelFor(inquiryTypeLabels, inquiry.inquiry_type);
+  const service = labelFor(serviceLabels, inquiry.service);
   const summary = [inquiry.full_name, inquiry.company, budget].filter(Boolean).join(" · ");
   const rows = Object.entries({
     Name: inquiry.full_name,
     Email: inquiry.work_email,
     Company: inquiry.company,
-    "Budget / timeline": budget,
+    "Help with": inquiryType,
+    Service: service,
+    Budget: budget,
     Problem: inquiry.problem,
     Consent: inquiry.consent ? "Yes" : "No",
     Country: inquiry.country,

@@ -183,6 +183,8 @@ describe("sending", () => {
       {
         ...VALID,
         company: "",
+        inquiryType: "general",
+        service: "",
         budgetTimeline: "unsure",
         consent: true,
         website_url: "",
@@ -342,10 +344,35 @@ describe("markup", () => {
     expect(screen.queryByRole("link", { name: /Book a call/ })).not.toBeInTheDocument();
   });
 
-  it("flags the reply promise and the budgets as placeholders (ARD §9)", () => {
+  it("flags the reply promise as a placeholder (ARD §9)", () => {
     const values = listPlaceholders().map((entry) => entry.value);
     expect(values).toContain("A senior TRISYS architect will reply within 1 business day.");
-    expect(values).toContain("$15k–$30k · 3–4 weeks");
+  });
+
+  it("offers the same choices as intelliov.com, with General question preselected", () => {
+    setup(accept);
+    const options = (name: string) =>
+      [...(document.querySelector(`select[name="${name}"]`) as HTMLSelectElement).options].map(
+        (option) => option.textContent,
+      );
+    expect(options("inquiryType")).toEqual([
+      "General question",
+      "Project quotation",
+      "Book a consultation",
+    ]);
+    expect(document.querySelector<HTMLSelectElement>('select[name="inquiryType"]')?.value).toBe(
+      "general",
+    );
+    expect(options("budgetTimeline")).toEqual([
+      "Prefer not to say",
+      "Under $5k",
+      "$5k–$15k",
+      "$15k–$50k",
+      "$50k+",
+      "Not sure yet",
+    ]);
+    expect(options("service")[0]).toBe("Select a service");
+    expect(options("service")).toHaveLength(5);
   });
 });
 
