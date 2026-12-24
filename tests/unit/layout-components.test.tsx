@@ -2,13 +2,16 @@ import { render, screen, within } from "@testing-library/react";
 
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { MobileContactBar } from "@/components/layout/MobileContactBar";
 import { DESIGN_DIVIDERS, SectionDivider } from "@/components/layout/SectionDivider";
 import { BookCallLink } from "@/components/ui/BookCallLink";
 import { LogoMark } from "@/components/ui/Logo";
 import { SmartLink } from "@/components/ui/SmartLink";
+import { getContactPhone } from "@/config/phone";
 import { primaryNav, resolveBookingLink } from "@/config/site";
 import { brand } from "@/content/site";
 import { primaryButtonClasses, secondaryButtonClasses } from "@/lib/styles";
+import { resetServerEnvCache } from "@/server/env";
 
 describe("Header", () => {
   it("renders the logo home link, primary nav, Book a call and the menu toggle", () => {
@@ -41,7 +44,7 @@ describe("Footer", () => {
     render(<Footer features={{ caseStudies: true, team: false, impact: true }} />);
     const headings = screen.getAllByRole("heading");
     expect(headings.map((h) => [h.tagName, h.textContent])).toEqual([
-      ["H2", "Capabilities"],
+      ["H2", "What We Do"],
       ["H2", "Company"],
       ["H2", "Connect"],
     ]);
@@ -82,9 +85,48 @@ describe("Footer", () => {
 
   it("labels each link list with its column heading", () => {
     render(<Footer features={{ caseStudies: true, team: false, impact: true }} />);
-    expect(screen.getByRole("list", { name: "Capabilities" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "What We Do" })).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Company" })).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Connect" })).toBeInTheDocument();
+  });
+});
+
+describe("MobileContactBar and TRISYS_PHONE", () => {
+  afterEach(() => {
+    resetServerEnvCache();
+    vi.unstubAllEnvs();
+  });
+  const setPhone = (value: string) => {
+    resetServerEnvCache();
+    vi.stubEnv("TRISYS_PHONE", value);
+  };
+  const links = () => within(screen.getByRole("navigation", { name: "Quick contact" }));
+
+  it("sends both buttons to the form while there is no number", () => {
+    setPhone("");
+    expect(getContactPhone()).toBeUndefined();
+    render(<MobileContactBar />);
+    const call = links().getByRole("link", { name: "Call / WhatsApp" });
+    expect(call).toHaveAttribute("href", "/#contact");
+    expect(call).not.toHaveAttribute("target");
+    const book = links().getByRole("link", { name: "Book a Call" });
+    expect(book).toHaveAttribute("href", "/#contact");
+    expect(book).toHaveAttribute("data-cta", "book-call");
+  });
+
+  it("opens WhatsApp once there is a number", () => {
+    setPhone("+44 20 7946-0000");
+    expect(getContactPhone()).toEqual({
+      display: "+44 20 7946-0000",
+      tel: "tel:+442079460000",
+      whatsapp: "https://wa.me/442079460000",
+    });
+    render(<MobileContactBar />);
+    expect(links().getByRole("link", { name: /^Call \/ WhatsApp/ })).toHaveAttribute(
+      "href",
+      "https://wa.me/442079460000",
+    );
+    expect(links().getByRole("link", { name: "Book a Call" })).toHaveAttribute("href", "/#contact");
   });
 });
 
@@ -107,7 +149,14 @@ describe("SectionDivider", () => {
 });
 
 describe("links and buttons", () => {
-  it("resolves Book a call to the booking URL, or #contact when it is not set", () => {
+  it("leads Book a call to the inquiry form unless told otherwise", () => {
+    render(<BookCallLink label="Book a call" size="sm" />);
+    const link = screen.getByRole("link", { name: "Book a call" });
+    expect(link).toHaveAttribute("href", "/#contact");
+    expect(link).not.toHaveAttribute("target");
+  });
+
+  it("resolves the calendar link to the booking URL, or #contact when it is not set", () => {
     expect(resolveBookingLink("https://cal.com/trisys/30min")).toEqual({
       href: "https://cal.com/trisys/30min",
       external: true,

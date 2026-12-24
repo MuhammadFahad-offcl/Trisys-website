@@ -17,6 +17,12 @@ import { listPlaceholders } from "@/content/placeholder";
 import { caseStudiesCopy, heroCopy, impactCopy, pillarsCopy, tickerCopy } from "@/content/site";
 import { resetServerEnvCache } from "@/server/env";
 
+const PHONE = {
+  display: "+44 20 7946 0000",
+  tel: "tel:+442079460000",
+  whatsapp: "https://wa.me/442079460000",
+};
+
 describe("Hero", () => {
   it("renders the H1, both CTAs and a static (non-live) badge", () => {
     render(<Hero />);
@@ -31,18 +37,24 @@ describe("Hero", () => {
     );
   });
 
-  it("reads 'Typical target: 30–65%' (owner Q5)", () => {
-    render(<Hero />);
-    const value = screen.getByText("30–65%", { exact: false });
-    expect(value).toHaveTextContent("Typical target:30–65%");
-    expect(screen.getByText("Manual ops hours reclaimed")).toBeInTheDocument();
+  it("shows three figures, the reply time worded as a target", () => {
+    const { container } = render(<Hero />);
+    const figures = [...container.querySelectorAll("dl > div")].map((el) => [
+      el.querySelector("dd")?.textContent,
+      el.querySelector("dt")?.textContent,
+    ]);
+    expect(figures).toEqual([
+      ["60 sec", "Target missed-call reply"],
+      ["24/7", "Booking and messages"],
+      ["3–6 wks", "Typical time to go live"],
+    ]);
   });
 
-  it("labels the telemetry card 'Illustrative' and names the diagram", () => {
+  it("titles the made-up messages 'Example day' and names the diagram", () => {
     render(<Hero />);
-    expect(screen.getByText(/Illustrative/)).toBeInTheDocument();
+    expect(screen.getByText("Example day")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: heroCopy.diagram.svgLabel })).toBeInTheDocument();
-    expect(screen.getByText("Pipeline Active · 99.98%")).toBeInTheDocument();
+    expect(screen.getByText("Missed call · Texted back")).toBeInTheDocument();
   });
 
   it("drives data packets with CSS classes, not SMIL (reduced motion can stop them)", () => {
@@ -96,28 +108,28 @@ describe("CaseStudies", () => {
     ]);
   });
 
-  it("hides 'Read case study' links and labels cards as example engagements (owner Q3/Q4)", () => {
+  it("labels every card as an example and links it to the form (owner Q3)", () => {
     render(<CaseStudies />);
-    expect(screen.queryByRole("link", { name: /Read case study/ })).not.toBeInTheDocument();
-    expect(screen.getAllByText("Example engagement")).toHaveLength(3);
+    expect(screen.getAllByText("Example")).toHaveLength(3);
+    const links = screen.getAllByRole("link", { name: "Get this for my business" });
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(Array(3).fill("/#contact"));
   });
 
-  it("links to a case-study page once one exists", () => {
-    const [first, ...rest] = caseStudiesCopy.cards;
-    render(<CaseStudies cards={[{ ...first, href: "/work/recon" }, ...rest]} />);
-    expect(screen.getByRole("link", { name: /Read case study/ })).toHaveAttribute(
-      "href",
-      "/work/recon",
-    );
+  it("claims no savings figures on the example cards", () => {
+    const { container } = render(<CaseStudies />);
+    expect(container.querySelector("ul")?.textContent).not.toMatch(/[$%]|\d+ ?(hrs|hours)/);
   });
 });
 
 describe("Impact", () => {
-  it("shows the final values server-side, with the hero's 30–65% range (owner Q5)", () => {
+  it("shows the final values server-side, each with a note that it is a target or typical", () => {
     const { container } = render(<Impact />);
     const values = [...container.querySelectorAll("[data-stat]")].map((el) => el.textContent);
-    expect(values).toEqual(["30–65%", "$150k+", "3–6 wks"]);
-    expect(screen.getAllByText(impactCopy.placeholderNote)).toHaveLength(3);
+    expect(values).toEqual(["40–65%", "60 sec", "3–6 wks"]);
+    for (const { note } of impactCopy.stats) {
+      expect(note).toMatch(/target|typical/i);
+      expect(screen.getByText(note)).toBeInTheDocument();
+    }
   });
 });
 
@@ -127,6 +139,13 @@ describe("CtaBand and Contact", () => {
     const cta = screen.getByRole("link", { name: "Book a 30-minute call" });
     expect(cta).toHaveAttribute("data-cta", "book-call");
     expect(cta.className).toContain("focus-visible:outline-canvas");
+  });
+
+  it("shows a tap-to-call number only when TRISYS_PHONE is set", () => {
+    const { rerender } = render(<Contact />);
+    expect(screen.queryByText("Phone")).not.toBeInTheDocument();
+    rerender(<Contact phone={PHONE} />);
+    expect(screen.getByRole("link", { name: PHONE.display })).toHaveAttribute("href", PHONE.tel);
   });
 
   it("contact column uses hello@trisys.solutions and renders an optional form slot", () => {
@@ -193,7 +212,7 @@ describe("feature flags hide sections and their links", () => {
         <Footer features={{ caseStudies: false, team: false, impact: true }} />
       </>,
     );
-    expect(screen.queryAllByRole("link", { name: "Case Studies" })).toHaveLength(0);
+    expect(screen.queryAllByRole("link", { name: "Examples" })).toHaveLength(0);
   });
 
   it("drops #impact links when the impact statistics are hidden", () => {
@@ -207,13 +226,13 @@ describe("feature flags hide sections and their links", () => {
         <Footer features={{ caseStudies: true, team: false, impact: false }} />
       </>,
     );
-    expect(screen.queryAllByRole("link", { name: /^Impact$|^Business Impact$/ })).toHaveLength(0);
+    expect(screen.queryAllByRole("link", { name: "Results" })).toHaveLength(0);
   });
 
   it("does not render the impact section, or its placeholder note, by default", () => {
     render(<HomePage />);
     expect(document.getElementById("impact")).toBeNull();
-    expect(screen.queryByText(impactCopy.placeholderNote)).toBeNull();
+    expect(screen.queryByText(impactCopy.stats[0].note)).toBeNull();
   });
 });
 
@@ -221,17 +240,19 @@ describe("ARD §9 placeholders", () => {
   it("marks every listed placeholder item", () => {
     const values = listPlaceholders().map((p) => p.value);
     for (const expected of [
-      "30–65%",
-      "$150k+",
+      "60 sec",
+      "24/7",
+      "40–65%",
       "3–6 wks",
-      "42 hrs/wk saved",
-      "68% faster triage",
-      "$180k/yr saved",
-      "Verified Benchmarks",
+      "Fewer lost jobs",
+      "Faster quotes",
+      "Less admin",
+      "Free audit",
+      "Free 30-Minute Call",
     ]) {
       expect(values, expected).toContain(expected);
     }
-    expect(values.some((v) => v.includes("senior systems architect"))).toBe(true);
+    expect(values.some((v) => v.includes("not a sales rep"))).toBe(true);
     expect(values.some((v) => v.startsWith("© 2026"))).toBe(true);
   });
 });

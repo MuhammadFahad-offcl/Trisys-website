@@ -161,6 +161,18 @@
       0 1px 2px -1px rgb(0 0 0 / 0.1);
   }
 
+  /* MobileContactBar covers the bottom of the window on phones. Keep whatever has keyboard
+     focus above it (WCAG 2.4.11). The consent banner below needs more room and hides it. */
+  @media (width < 768px) {
+    html {
+      scroll-padding-bottom: 76px;
+    }
+  }
+
+  html:has([data-consent-banner]) [data-mobile-contact-bar] {
+    display: none;
+  }
+
   /* The consent banner covers the bottom of the window. Leave room for it, so that the end
      of the page and whatever has keyboard focus stay visible (WCAG 2.4.11). */
   html:has([data-consent-banner]) {
@@ -209,11 +221,17 @@
  * (stroke-dashoffset; tiny SVG paint, documented deviation from ARD §8.1).
  * ==================================================================== */
 @layer components {
-  /* Signature 60-degree top-left cut on architectural cards (l. 102). */
+  /* Architectural cards. The signature 60-degree top-left cut starts at 768px: on phones it
+     made the coloured top border look broken. */
   .trisys-cut-card {
-    clip-path: polygon(24px 0, 100% 0, 100% 100%, 0 100%, 0 42px);
     position: relative;
     overflow: hidden;
+  }
+
+  @media (width >= 768px) {
+    .trisys-cut-card {
+      clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 24px);
+    }
   }
 
   /* Gold sheen sweeping across the card on hover (l. 109). */

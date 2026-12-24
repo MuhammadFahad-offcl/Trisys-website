@@ -19,7 +19,7 @@ const pillarStyle: Record<
   Innovation: {
     border: "border-t-warm-gold",
     bullet: "bg-warm-gold",
-    icon: "psychology",
+    icon: "forum",
     iconColor: "text-deep-navy",
     footer: "text-on-surface-muted",
   },

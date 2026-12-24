@@ -10,7 +10,7 @@ export interface CaseFilterOption {
   /** `ALL_CASES` or the category of the cards to keep. */
   value: string;
   label: string;
-  /** Announced after choosing this filter, e.g. "Showing 1 case study". */
+  /** Announced after choosing this filter, e.g. "Showing 1 example". */
   status: string;
 }
 
@@ -79,7 +79,7 @@ export function CaseStudyFilter({
         {status}
       </p>
 
-      <ul className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+      <ul className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
         {cards.map((card) => (
           <li
             key={card.id}

@@ -114,6 +114,16 @@
 - **Constants shared by both sides** live in `lib/` (e.g. `lib/case-filter.ts`). A Server Component
   that imports a constant from a `"use client"` file gets a reference to it, not its value.
 
+## Contact links
+
+- **"Book a call"** always leads to the inquiry form (`formLink` in `config/site.ts`). The Cal.com link
+  (`bookingLink`) appears only in the confirmation and the auto-reply.
+- **`TRISYS_PHONE`** is read on the server at build time by `config/phone.ts`. It decides where
+  "Call / WhatsApp" goes and whether the contact section shows a number.
+- **`MobileContactBar`** is on every page below 768px. The footer's bottom padding and
+  `scroll-padding-bottom` in `globals.css` keep content clear of it, and it is hidden while the consent
+  banner is open. Change all three together.
+
 ## Inquiry form
 
 `components/inquiry/`: `InquiryPanel` (server) passes all copy to `InquiryForm` (client). The behaviour

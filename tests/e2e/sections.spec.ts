@@ -46,11 +46,11 @@ test.describe("landing page sections", () => {
     await expect(primary).toHaveCSS("background-color", "rgb(195, 153, 60)");
     await expect(secondary).toHaveCSS("background-color", "rgb(255, 255, 255)");
     await expect(secondary).toHaveAttribute("href", "/#workflow");
-    // Every Book a call CTA on the page shares one destination.
+    // Every Book a call CTA on the page leads to the form.
     const hrefs = await page
       .locator('[data-cta="book-call"]')
       .evaluateAll((els) => [...new Set(els.map((el) => el.getAttribute("href")))]);
-    expect(hrefs).toHaveLength(1);
+    expect(hrefs).toEqual(["/#contact"]);
   });
 
   for (const width of [390, 1440]) {
@@ -85,6 +85,7 @@ test.describe("motion", () => {
       ),
     );
     expect(running).toEqual([]);
+    await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
     expect(await page.locator("animateMotion, animate, animateTransform").count()).toBe(0);
 
     const packetTransforms = await page

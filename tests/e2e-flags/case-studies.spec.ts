@@ -12,7 +12,7 @@ test.beforeEach(({ page }) =>
   page.addInitScript(() => localStorage.setItem("trisys-consent", "denied")),
 );
 
-const group = (page: Page) => page.getByRole("group", { name: "Filter case studies by pillar" });
+const group = (page: Page) => page.getByRole("group", { name: "Filter example projects" });
 const filterButton = (page: Page, name: string) => group(page).getByRole("button", { name });
 const visiblePillars = (page: Page) =>
   page
@@ -36,7 +36,7 @@ test("the section and every link to it are present", async ({ page }) => {
   ]);
   // Primary nav and footer (the mobile drawer is closed, but still in the HTML).
   await expect(page.locator('a[href="/#outcomes"]')).toHaveCount(3);
-  await page.getByRole("banner").getByRole("link", { name: "Case Studies" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Examples" }).click();
   await expect(page).toHaveURL(/#outcomes$/);
   await expect(page.locator("#outcomes-heading")).toBeInViewport();
 });
@@ -53,12 +53,12 @@ test("filters the cards by pillar and announces the result", async ({ page }) =>
     await expect(filterButton(page, pillar)).toHaveAttribute("aria-pressed", "true");
     await expect(group(page).locator('[aria-pressed="true"]')).toHaveCount(1);
     expect(await visiblePillars(page)).toEqual([pillar]);
-    await expect(status).toHaveText("Showing 1 case study");
+    await expect(status).toHaveText("Showing 1 example");
   }
 
   await filterButton(page, "All").click();
   expect(await visiblePillars(page)).toEqual(["Systems", "Innovation", "Delivery"]);
-  await expect(status).toHaveText("Showing 3 case studies");
+  await expect(status).toHaveText("Showing 3 examples");
 });
 
 test("the filter works with the keyboard and keeps focus", async ({ page, browserName }) => {
@@ -87,10 +87,45 @@ test("cards filtered before scrolling to them still become visible", async ({ pa
   expect(await visiblePillars(page)).toHaveLength(3);
 });
 
-test("cards are labelled as examples and link nowhere (owner Q3/Q4)", async ({ page }) => {
+test("cards are labelled as examples and lead to the form", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#outcomes").getByText("Example engagement")).toHaveCount(3);
-  await expect(page.locator("#outcomes").getByRole("link")).toHaveCount(0);
+  const section = page.locator("#outcomes");
+  await expect(section.getByText("Example", { exact: true })).toHaveCount(3);
+  const links = section.getByRole("link", { name: "Get this for my business" });
+  await expect(links).toHaveCount(3);
+  await links.first().click();
+  await expect(page).toHaveURL(/#contact$/);
+  await expect(page.locator("#contact-heading")).toBeInViewport();
+});
+
+for (const [width, columns] of [
+  [390, 1],
+  [768, 1],
+  [1024, 3],
+] as const) {
+  test(`cards are in ${columns} column(s) at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const lefts = await page
+      .locator("#outcomes li[data-pillar]")
+      .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
+    expect(new Set(lefts).size).toBe(columns);
+  });
+}
+
+test("with TRISYS_PHONE: WhatsApp from the contact bar, tap-to-call in the contact section", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(
+    page
+      .getByRole("navigation", { name: "Quick contact" })
+      .getByRole("link", { name: /^Call \/ WhatsApp/ }),
+  ).toHaveAttribute("href", "https://wa.me/442079460000");
+  const call = page.locator("#contact").getByRole("link", { name: "+44 20 7946 0000" });
+  await expect(call).toHaveAttribute("href", "tel:+442079460000");
+  expect((await call.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 });
 
 for (const width of RESPONSIVE_WIDTHS) {

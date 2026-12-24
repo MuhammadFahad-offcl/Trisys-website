@@ -5,8 +5,8 @@ import type { InquiryErrorCode } from "@/types/api";
 import { PLACEHOLDER } from "./placeholder";
 
 /**
- * All visible copy for the site, taken verbatim from design/design_final.html
- * unless an owner decision (docs/IMPLEMENTATION_PLAN.md §9) says otherwise.
+ * All visible copy for the site. Rewritten for trades, contractors and B2B service
+ * businesses on 24 December 2026 (docs/IMPLEMENTATION_PLAN.md §10).
  * Kept in one typed module so it can be translated later (Arabic, v2).
  */
 
@@ -22,34 +22,37 @@ export const headerCopy = {
   // Disclosure pattern: the name stays constant; aria-expanded carries the state.
   menuToggle: "Toggle navigation menu",
   mobileNavLabel: "Mobile",
+  quickContactLabel: "Quick contact",
+  callOrWhatsApp: "Call / WhatsApp",
+  bookCallShort: "Book a Call",
   skipLink: "Skip to content",
 } as const;
 
 export const footerCopy = {
   blurb:
-    "International B2B systems and AI engineering agency helping founders and COOs eliminate operational bottlenecks.",
+    "Practical systems that help trades, contractors and B2B service businesses book more jobs and spend less time on admin.",
   columns: {
-    capabilities: "Capabilities",
+    capabilities: "What We Do",
     company: "Company",
     connect: "Connect",
   },
   capabilities: [
-    "AI Automations",
-    "RAG & LLM Applications",
-    "AI Agents & Triage",
-    "Data & Web/App Systems",
+    "Missed-Call Text-Back",
+    "Booking & WhatsApp Assistants",
+    "Quote & Invoice Follow-Ups",
+    "Mobile-Friendly Websites",
   ],
   company: {
     howWeHelp: "How We Help",
-    workflow: "Delivery Workflow",
-    caseStudies: "Case Studies",
-    impact: "Business Impact",
+    workflow: "Our Process",
+    caseStudies: "Examples",
+    impact: "Results",
   },
   connect: {
     bookCall: "Book a 30-minute call",
-    inquiryForm: "Client Inquiry Form",
+    inquiryForm: "Send a Message",
     // Backed by ARD §6.3 (auto-reply confirms "the 1-business-day promise").
-    responseTime: "1-Business-Day Response",
+    responseTime: "Reply within 1 business day",
   },
   copyright: PLACEHOLDER(
     "© 2026 TRISYS Systems & Innovation. All rights reserved.",
@@ -65,9 +68,9 @@ export const footerCopy = {
 
 export const navCopy = {
   howWeHelp: "How We Help",
-  caseStudies: "Case Studies",
+  caseStudies: "Examples",
   process: "Process",
-  impact: "Impact",
+  impact: "Results",
 } as const;
 
 export const commonCopy = {
@@ -75,245 +78,231 @@ export const commonCopy = {
 } as const;
 
 // ============================================================== Page sections
-// Copy below is verbatim from design/design_final.html (line refs in comments).
 // PLACEHOLDER marks every ARD §9 item that must be confirmed before launch.
+
+/** A number we aim for, not one we have measured. The copy around it must say so. */
+const target = (value: string) =>
+  PLACEHOLDER(value, "Target, not a measured result: confirm the team can stand behind it");
+const example = (value: string) =>
+  PLACEHOLDER(value, "Example project, not a real client: replace with a real one");
+const freeOffer = (value: string) =>
+  PLACEHOLDER(value, "Offer: confirm that the first call and audit are free");
 
 export type Pillar = "Systems" | "Innovation" | "Delivery";
 
 export const heroCopy = {
-  // l. 301. role="status" removed (ARD §8.2): it is a static label.
-  badge: "International B2B Systems & AI Engineering · Live Architecture",
-  heading: "Save time and money on the work that slows you down.", // l. 306
-  body: "We solve real operational bottlenecks and build reliable systems—combining AI automations, LLM applications, RAG chatbots, AI agents, data pipelines, and web/app engineering to drive measurable business impact.", // l. 310
-  primaryCta: "Book a 30-minute call", // l. 315
-  secondaryCta: "See how it works", // l. 319 (now → #workflow, owner Q13)
+  // role="status" removed (ARD §8.2): it is a static label.
+  badge: "For trades, contractors & B2B service businesses",
+  heading: "Stop losing jobs to missed calls and slow quotes.",
+  body: "We set up simple systems that text back missed callers, chase your quotes, book jobs and take care of repetitive admin. You get more work booked and fewer evenings lost to paperwork.",
+  primaryCta: "Book a 30-minute call",
+  secondaryCta: "See how it works", // → #workflow, owner Q13
   stats: [
-    { value: "3–6 wks", label: "First system in production" }, // l. 325
-    {
-      // Owner Q5: reads "Typical target: 30–65%"; same range as the Impact card.
-      prefix: "Typical target:",
-      value: PLACEHOLDER(
-        "30–65%",
-        "ARD §9: hero stat is a target, back it with data before launch",
-      ),
-      label: "Manual ops hours reclaimed",
-    },
-    { value: "24/7", label: "Monitored data & AI pipelines" }, // l. 333
+    { value: target("60 sec"), label: "Target missed-call reply" },
+    { value: target("24/7"), label: "Booking and messages" },
+    { value: target("3–6 wks"), label: "Typical time to go live" },
   ],
   diagram: {
-    cardTitle: "Active System Architecture", // l. 346
-    // Owner Q6: telemetry is decoration, labelled "Illustrative".
-    illustrativeLabel: "Illustrative",
-    telemetry: ["Pipeline Active · 99.98%", "RAG Index Synced · 18ms", "Agents Running · 0 Errors"], // l. 1084–1088
+    // Says that the messages below are made up, as "Illustrative" did before (owner Q6).
+    cardTitle: "Example day",
+    telemetry: [
+      "Missed call · Texted back",
+      "Quote sent · Follow-up set",
+      "New enquiry · Job booked",
+    ],
     svgLabel:
-      "TRISYS three-piece geometric system diagram connecting Systems, Innovation, and Delivery", // l. 353
-    labels: ["01. SYSTEMS", "02. INNOVATION", "03. DELIVERY"], // l. 401–403
-    footerLeft: "Three pieces, one system", // l. 407
-    footerRight: "60° Architecture", // l. 408
+      "TRISYS three-piece geometric system diagram connecting Systems, Innovation, and Delivery",
+    labels: ["01. SYSTEMS", "02. INNOVATION", "03. DELIVERY"],
+    footerLeft: "Three pieces, one system",
+    footerRight: "Built around you",
   },
 } as const;
 
 export const tickerCopy = {
-  // The design's aria-label "Core capabilities stream" sat on a plain div;
-  // it now names a region (ARD §8.2 ticker ARIA fix).
-  label: "Core capabilities stream",
+  // Names a region (ARD §8.2 ticker ARIA fix).
+  label: "What we set up",
   // Accessible names of the pause/play button (owner Q10). It also pauses the hero.
   pause: "Pause animations",
   play: "Play animations",
   items: [
-    { text: "AI AUTOMATIONS", accent: true },
-    { text: "LLM APPLICATIONS", accent: false },
-    { text: "RAG CHATBOTS", accent: true },
-    { text: "AI AGENTS", accent: false },
-    { text: "DATA ENGINEERING", accent: true },
-    { text: "WEB & APP SYSTEMS", accent: false },
-    { text: "TIME & COST ROI", accent: true },
-  ], // l. 420–426
+    { text: "MISSED-CALL TEXT-BACK", accent: true },
+    { text: "ONLINE BOOKING", accent: false },
+    { text: "WHATSAPP & SMS ASSISTANTS", accent: true },
+    { text: "QUOTE FOLLOW-UPS", accent: false },
+    { text: "AUTOMATIC INVOICING", accent: true },
+    { text: "MOBILE-FRIENDLY WEBSITES", accent: false },
+    { text: "LESS ADMIN", accent: true },
+  ],
 } as const;
 
 export const pillarsCopy = {
-  eyebrow: "Three pieces, one system", // l. 455
-  heading: "Built to remove operational friction at scale", // l. 458
-  body: "Every engagement combines core engineering, applied AI, and disciplined production delivery so your team sees measurable ROI—not isolated prototypes.", // l. 461
+  eyebrow: "Three pieces, one system",
+  heading: "More jobs booked, less time on admin",
+  body: "We connect the way customers reach you, the way you quote and the way you get paid, so nothing slips through while you are on a job.",
   cards: [
     {
       pillar: "Systems",
-      body: "Eliminate slow manual workflows and fragmented data. Built with workflow automation, data engineering, and web/app platforms.",
+      body: "Catch every enquiry and keep each job moving, from first call to paid invoice, without retyping the same details.",
       bullets: [
-        "End-to-end workflow automation",
-        "Unified data engineering & ETL",
-        "Custom internal web & app platforms",
+        "Missed-call text-back",
+        "Automatic quote follow-ups",
+        "Invoices and payment reminders",
       ],
-      footerLabel: "Core Infrastructure",
+      footerLabel: "Runs in the background",
       number: "01",
     },
     {
       pillar: "Innovation",
-      body: "Turn scattered knowledge and repetitive support/ops tasks into fast, accurate execution. Built with RAG chatbots, LLM applications, and AI agents.",
+      body: "Give customers a quick answer at any hour. Smart assistants handle common questions and booking, and pass anything tricky to you.",
       bullets: [
-        "Enterprise RAG knowledge chatbots",
-        "Domain-specific LLM applications",
-        "Autonomous ops & triage AI agents",
+        "24/7 online booking",
+        "WhatsApp and SMS assistants",
+        "Instant replies to common questions",
       ],
-      footerLabel: "Applied Intelligence",
+      footerLabel: "Answers day and night",
       number: "02",
     },
     {
       pillar: "Delivery",
-      body: "Ship production-ready systems tied to real hours saved, lower cost, and dependable scaling.",
+      body: "We build it, connect it to the tools you already use, and show your team how it works. No technical knowledge needed.",
       bullets: [
-        // Owner Q7: "Audited security" wording removed (design l. 538).
-        "Security & role permissions",
-        "Measurable cost & SLA benchmarks",
-        "Full team handoff & documentation",
+        "Fast, mobile-friendly websites",
+        "Setup and testing done for you",
+        "Simple training and written guides",
       ],
-      footerLabel: "Production Ready",
+      footerLabel: "Ready to use",
       number: "03",
     },
   ],
 } as const;
 
 export const workflowCopy = {
-  eyebrow: "Active Delivery Workflow", // l. 575
-  heading: "How we solve problems in action", // l. 578
-  body: "Click any stage or let live simulation cycle through how we apply AI automations, LLM apps, RAG chatbots, AI agents, data pipelines, and web/app builds for real ROI.", // l. 581
-  toggleOn: "Auto-Cycle: ON",
-  toggleOff: "Auto-Cycle: OFF",
+  eyebrow: "Our Process",
+  heading: "From first call to up and running",
+  body: "Three clear steps. You always know what is being built, what it costs and what it should save you.",
+  toggleOn: "Auto-play: On",
+  toggleOff: "Auto-play: Off",
   steps: [
     {
       number: "01",
-      title: "01 Audit bottleneck & cost",
-      body: "We map manual handoffs, data silos, and support queues to quantify hours lost and pinpoint where automation or an AI agent pays back fastest.",
-      // The design labels step 1 "Active Stage" whatever is selected (l. 601, 1197–1203).
-      badge: "Active Stage",
-      meta: "Week 1 · Discovery",
+      title: "Find what is costing you jobs",
+      body: "We look at how calls, quotes, bookings and invoices work today, then show you where work is being lost and what to fix first.",
+      badge: freeOffer("Free audit"),
+      meta: "Week 1 · Audit",
       icon: "arrow",
     },
     {
       number: "02",
-      title: "02 Architect & ship the system",
-      body: "We engineer production RAG chatbots, LLM workflows, data pipelines, and internal web/app tools integrated directly into your existing stack.",
-      badge: "Build Phase",
-      meta: "Weeks 2–5 · Engineering",
+      title: "Build it around your tools",
+      body: "We set up your text-backs, booking, follow-ups or website, connect them to your phone, calendar and invoicing, and test everything with you.",
+      badge: "Build",
+      meta: "Weeks 2–5 · Build and test",
       icon: "arrow",
     },
     {
       number: "03",
-      title: "03 Track time saved & ROI",
-      body: "Every deployment ships with live telemetry, error monitoring, and SLA benchmarks so leadership can verify hours saved and cost reduction.",
-      badge: "ROI Tracking",
-      meta: "Ongoing · Production",
+      title: "Track the jobs and hours",
+      body: "You get a simple view of calls caught, quotes chased and jobs booked. We keep an eye on the system and fix problems.",
+      badge: "Results",
+      meta: "Ongoing · Support",
       icon: "verified",
     },
   ],
 } as const;
 
-const exampleCase = (value: string) =>
-  PLACEHOLDER(value, "ARD §9: example case-study figure, replace with a real project");
-
 export const caseStudiesCopy = {
-  eyebrow: "Case Studies", // l. 668
-  heading: "Selected work & real problems solved", // l. 671
-  filterLabel: "Filter case studies by pillar",
+  eyebrow: "Example Projects",
+  heading: "What this looks like for a business like yours",
+  filterLabel: "Filter example projects",
   filterAll: "All",
   // Screen-reader announcement after filtering (implementation plan §4, item 21).
-  filterStatus: (count: number) => `Showing ${count} case ${count === 1 ? "study" : "studies"}`,
-  stackLabel: "Stack used",
-  // Owner Q3: labelled on every card while these are examples.
-  exampleLabel: "Example engagement",
-  readMore: "Read case study", // hidden until case-study pages exist (owner Q4)
+  filterStatus: (count: number) => `Showing ${count} ${count === 1 ? "example" : "examples"}`,
+  stackLabel: "What we set up",
+  // Owner Q3: on every card while these are not real clients.
+  exampleLabel: "Example",
+  cta: "Get this for my business", // → the inquiry form
   cards: [
     {
       pillar: "Systems",
-      outcome: exampleCase("42 hrs/wk saved"),
-      title: exampleCase("Automated Multi-Region Order Reconciliation"),
-      body: exampleCase(
-        "Replaced manual spreadsheet cross-checking across 14 warehouses with an event-driven data pipeline and exception queue.",
+      outcome: example("Fewer lost jobs"),
+      title: example("Plumbing & electrical: missed calls recovered"),
+      body: example(
+        "Calls ring out while the team is on site. Each missed caller now gets a text straight away, with a link to describe the job and pick a time.",
       ),
-      stack: "Python ETL · PostgreSQL · Workflow Automation",
-      build: "4-wk build",
-      href: undefined,
+      stack: "Missed-call text-back · Online booking · Job alerts",
     },
     {
       pillar: "Innovation",
-      outcome: exampleCase("68% faster triage"),
-      title: exampleCase("Grounded RAG Assistant & Triage Agent"),
-      body: exampleCase(
-        "Connected technical documentation, Jira history, and account tier rules into a verified response agent for support leads.",
+      outcome: example("Faster quotes"),
+      title: example("Carpentry & contracting: quotes that chase themselves"),
+      body: example(
+        "Quotes were written at night and rarely chased. An assistant now collects job details and photos, follows up on every quote and books the site visit.",
       ),
-      stack: "RAG Chatbot · LLM Agent · Vector DB · Jira API",
-      build: "5-wk build",
-      href: undefined,
+      stack: "WhatsApp assistant · Quote follow-ups · Shared calendar",
     },
     {
       pillar: "Delivery",
-      outcome: exampleCase("$180k/yr saved"),
-      title: exampleCase("Client Onboarding & Document Extraction"),
-      body: exampleCase(
-        "Built a custom web portal with LLM document parsing and human-in-the-loop approval, cutting onboarding lag by 4x.",
+      outcome: example("Less admin"),
+      title: example("B2B services: new clients set up without the paperwork"),
+      body: example(
+        "Staff copied client details between emails, forms and invoices. One online form now collects everything once, and the team simply checks and approves it.",
       ),
-      stack: "Web Platform · Document LLM · RBAC · Audit Log",
-      build: "6-wk build",
-      href: undefined,
+      stack: "Client sign-up form · Automatic invoices · Reminders",
     },
   ],
 } as const;
 
-const impactFigure = (value: string) =>
-  PLACEHOLDER(value, "ARD §9: impact statistic, verify with client data before launch");
-
 export const impactCopy = {
-  // "Verified" is a claim while the figures are unverified (ARD §9).
-  eyebrow: PLACEHOLDER("Verified Benchmarks", "ARD §9: 'Verified' only once the figures are real"),
-  heading: "Measurable business impact", // l. 777
-  placeholderNote: PLACEHOLDER(
-    "[Placeholder — verify with client stats]", // l. 790
-    "Remove from the impact section once its figures are verified",
-  ),
+  // Targets, never "results we achieved", until there is client data (ARD §9).
+  eyebrow: "What We Aim For",
+  heading: "Results you can see in your week",
   stats: [
     {
-      // Owner Q5: same range as the hero stat (design had 40–65%).
-      value: { from: 30, to: 65, prefix: "", suffix: "%" },
-      display: impactFigure("30–65%"),
-      title: "Reduction in manual ops hours",
-      body: "Across recurring data entry, reconciliation, and internal triage workflows.",
+      value: { from: 40, to: 65, prefix: "", suffix: "%" },
+      display: target("40–65%"),
+      title: "Less time on repetitive admin",
+      body: "On tasks like typing up details, chasing quotes and sending invoices.",
+      note: "Target range, depends on your workload",
       tone: "navy",
     },
     {
-      value: { to: 150, prefix: "$", suffix: "k+" },
-      display: impactFigure("$150k+"),
-      title: "Annualized operational savings",
-      body: "Average yearly cost avoided per core system deployed into production.",
+      value: { to: 60, prefix: "", suffix: " sec" },
+      display: target("60 sec"),
+      title: "To reply to a missed call",
+      body: "An automatic text goes out while the customer still has their phone in hand.",
+      note: "Target response time",
       tone: "navy",
     },
     {
       value: { from: 3, to: 6, prefix: "", suffix: " wks" },
-      display: impactFigure("3–6 wks"),
-      title: "Time to production delivery",
-      body: "From bottleneck audit to live, monitored system with full team handoff.",
+      display: target("3–6 wks"),
+      title: "From audit to up and running",
+      body: "Including setup, testing and showing your team how to use it.",
+      note: "Typical project length",
       tone: "forest",
     },
   ],
 } as const;
 
 export const ctaBandCopy = {
-  eyebrow: "Direct Architecture Review", // l. 834
-  heading: "Cut operational waste and give your team back hundreds of hours every quarter.", // l. 837
-  cta: "Book a 30-minute call", // l. 842
+  eyebrow: freeOffer("Free 30-Minute Call"),
+  heading: "Find out where you are losing jobs and hours, and what to fix first.",
+  cta: "Book a 30-minute call",
 } as const;
 
 export const contactCopy = {
-  eyebrow: "International Client Inquiry", // l. 866
-  heading: "Tell us what slows your team down", // l. 869
+  eyebrow: "Get In Touch",
+  heading: "Tell us what is slowing you down",
   body: PLACEHOLDER(
-    "Share the operational bottleneck, manual workflow, or system gap you want to solve. A senior systems architect—never a junior sales rep—will review your note.",
-    "ARD §9: promise ('a senior systems architect will review'), keep only if the team will deliver it",
-  ), // l. 872
-  responseTitle: "We respond within 1 business day", // l. 879 (ARD §6.3)
-  responseBody: "Direct scheduling across North America, UK, EU, and APAC time zones.", // l. 880
-  emailLabel: "Direct Email", // l. 888
-  coverageLabel: "Engagement Coverage", // l. 895
-  coverage: "Remote-first B2B delivery · US, Europe, Middle East & APAC", // l. 896
+    "Missed calls, slow quotes, too much paperwork? Tell us in your own words. The people who build the systems will read your message, not a sales rep.",
+    "ARD §9: promise about who reads the message, keep only if the team will deliver it",
+  ),
+  responseTitle: "We respond within 1 business day", // ARD §6.3
+  responseBody: "We will find a call time that suits your working day.",
+  phoneLabel: "Phone", // shown only with TRISYS_PHONE
+  emailLabel: "Email",
+  coverageLabel: "Where we work",
+  coverage: "Remotely, with businesses in the US, Europe, Middle East & Asia-Pacific",
 } as const;
 
 export const teamCopy = {
@@ -328,20 +317,24 @@ export const teamCopy = {
   }>,
 } as const;
 
-/** Budget ranges of the inquiry form, also used in the team email. Same ranges as intelliov.com. */
+/** Budget ranges of the inquiry form, also used in the team email. */
 export const budgetLabels: Record<BudgetRange, string> = {
-  "under-5k": "Under $5k",
-  "5k-15k": "$5k–$15k",
-  "15k-50k": "$15k–$50k",
-  "50k-plus": "$50k+",
-  unsure: "Not sure yet",
+  "under-1500": "Under $1,500",
+  "1500-5000": "$1,500–$5,000",
+  "5000-15000": "$5,000–$15,000",
+  "15000-plus": "$15,000+",
+  unsure: freeOffer("Not sure yet — free audit"),
 };
 
-/** Rows saved before the form changed (migration 0003) keep these values; the email shows them. */
+/** Rows saved before migrations 0003 and 0004 keep these values; the email shows them. */
 export const legacyBudgetLabels: Record<string, string> = {
   "15k-30k-4w": "$15k–$30k · 3–4 weeks",
   "30k-60k-6w": "$30k–$60k · 4–6 weeks",
   "60k-plus-8w": "$60k+ · Multi-system roadmap",
+  "under-5k": "Under $5k",
+  "5k-15k": "$5k–$15k",
+  "15k-50k": "$15k–$50k",
+  "50k-plus": "$50k+",
 };
 
 export const inquiryTypeLabels: Record<InquiryType, string> = {
@@ -350,7 +343,7 @@ export const inquiryTypeLabels: Record<InquiryType, string> = {
   consultation: "Book a consultation",
 };
 
-/** What TRISYS builds, as the hero lists it, plus an escape hatch. */
+/** Merged in PR #18; the values are fixed by migration 0003. */
 export const serviceLabels: Record<Service, string> = {
   "rag-chatbots": "Enterprise RAG knowledge chatbots",
   "llm-applications": "Domain-specific LLM applications",
@@ -359,34 +352,35 @@ export const serviceLabels: Record<Service, string> = {
 };
 
 const replyPromise = PLACEHOLDER(
-  "A senior TRISYS architect will reply within 1 business day.", // l. 966
+  "We will reply within 1 business day.",
   "ARD §9: promise, keep only if the team will deliver it",
 );
 
-/** Inquiry form (design l. 903–969; consent, errors and booking link from ARD §6.2). */
+/** Inquiry form (consent, errors and booking link from ARD §6.2). */
 export const inquiryFormCopy = {
   noScript: "This form needs JavaScript. Please email us instead:", // owner Q18
   optional: "(optional)",
   fields: {
-    fullName: { label: "Full Name", placeholder: "Elena Rostova" },
-    workEmail: { label: "Work Email", placeholder: "elena@company.com" },
-    company: { label: "Company / Website", placeholder: "northstarlogistics.com" },
+    fullName: { label: "Full Name", placeholder: "Your name" },
+    workEmail: { label: "Email", placeholder: "you@yourbusiness.com" },
+    company: { label: "Business / Website", placeholder: "Your business name" },
     inquiryType: { label: "What can we help with?" },
     service: { label: "Service", placeholder: "Select a service" },
-    budgetTimeline: { label: "Estimated budget", placeholder: "Prefer not to say" },
+    budgetTimeline: { label: "Budget", placeholder: "Choose a range" },
     problem: {
-      label: "What bottleneck or problem do you want to solve?",
+      // Not "What do you need help with?": the first dropdown already asks that.
+      label: "What is slowing you down?",
       placeholder:
-        "Describe the manual process, disconnected data, or support load costing your team time...",
+        "For example: we miss calls when we are on site, and quotes take days to go out.",
     },
   },
   consent: "I agree to TRISYS contacting me about this inquiry.",
   consentPolicyPrefix: "See",
   privacyPolicy: "Privacy Policy",
   honeypot: "Leave this field empty",
-  submit: "Send inquiry",
+  submit: "Send message",
   sending: "Sending…",
-  note: "NDA available prior to technical discovery.", // l. 958, kept by owner Q7
+  note: "Need an NDA first? Just ask.",
   errors: {
     fullName: {
       required: "Please enter your full name.",
@@ -394,7 +388,7 @@ export const inquiryFormCopy = {
       too_long: "Please use 120 characters or fewer.",
     },
     workEmail: {
-      required: "Please enter your work email.",
+      required: "Please enter your email.",
       invalid: "Please enter a valid email address, like name@company.com.",
       too_long: "Please use 254 characters or fewer.",
     },
@@ -403,14 +397,14 @@ export const inquiryFormCopy = {
     service: { invalid: "Please choose one of the options." },
     budgetTimeline: { invalid: "Please choose one of the options." },
     problem: {
-      required: "Please describe the problem you want to solve.",
+      required: "Please tell us what you need help with.",
       too_short: "Please add a little more detail (at least 20 characters).",
       too_long: "Please use 4,000 characters or fewer.",
     },
     consent: { required: "Please tick this box so that we can contact you." },
   } satisfies Record<VisibleField, Partial<Record<FieldError, string>>>,
   errorFallback: "Please check this field.",
-  success: `Inquiry received. ${replyPromise}`, // l. 966
+  success: `Thanks, we have your message. ${replyPromise}`,
   skipTheWait: "Want to skip the wait?",
   bookNow: "Book a call now",
 } as const;
@@ -437,9 +431,9 @@ export const inquiryEmailCopy = {
 /** Titles and descriptions for search results and shared links. */
 export const seoCopy = {
   home: {
-    title: "TRISYS — Systems & Innovation", // design <title>
+    title: "TRISYS | Booking, Quote & Follow-Up Systems for Trades & B2B",
     description:
-      "International B2B systems and AI engineering agency helping founders and COOs eliminate operational bottlenecks.",
+      "TRISYS helps trades, contractors and B2B service businesses catch missed calls, follow up on quotes, book more jobs and cut repetitive admin.",
   },
   privacy: {
     title: "Privacy Policy | TRISYS",
@@ -559,7 +553,7 @@ export function privacyCopy(options: PrivacyOptions): LegalDocument {
           "When you send the inquiry form, we store:",
           {
             items: [
-              "your name, work email, what you want help with and description of the problem, and, if you give them, your company, the service you are interested in and your estimated budget",
+              "your name, email address, what you want help with and description of the problem, and, if you give them, your company, the service you are interested in and your estimated budget",
               "the fact that you agreed to be contacted, and when",
               "how you reached us: campaign tags in the link you followed, the referring website and the page you arrived on",
               "your country, derived from your IP address, and your browser's identification string",

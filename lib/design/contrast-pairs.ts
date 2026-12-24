@@ -425,7 +425,7 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   }),
   pair({
     id: "hero.card.muted",
-    usage: "Hero card 'Three pieces, one system' and 'Illustrative'",
+    usage: "Hero card 'Three pieces, one system'",
     kind: "text",
     fg: c("on-surface-muted"),
     bg: [c("canvas")],

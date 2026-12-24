@@ -2,7 +2,7 @@ import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton"
 import { Logo } from "@/components/ui/Logo";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { getFeatures, type Features } from "@/config/features";
-import { bookingLink, footerNav, routes, visibleLinks, type NavLink } from "@/config/site";
+import { footerNav, formLink, routes, visibleLinks, type NavLink } from "@/config/site";
 import { consentCopy, footerCopy } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { publicEnv } from "@/lib/public-env";
@@ -41,13 +41,13 @@ function LinkList({ links, labelledBy }: { links: readonly NavLink[]; labelledBy
   );
 }
 
-/** Site footer (design l. 986–1048, ARD FR-10). */
+/** Site footer (design l. 986–1048, ARD FR-10). Extra room below on phones for MobileContactBar. */
 export function Footer({
   features = getFeatures(),
   consentBanner = publicEnv.consentBanner,
 }: { features?: Features; consentBanner?: boolean } = {}) {
   return (
-    <footer className="bg-deep-navy pt-16 pb-10 text-on-deep-navy">
+    <footer className="bg-deep-navy pt-16 pb-32 text-on-deep-navy md:pb-10">
       <div className="mx-auto max-w-[1160px] px-page-margin">
         <div className="grid grid-cols-1 gap-10 border-b border-deep-navy-hover pb-12 md:grid-cols-12">
           <div className="flex flex-col gap-4 md:col-span-4">
@@ -86,8 +86,8 @@ export function Footer({
             <ul className="flex flex-col gap-2.5" aria-labelledby="footer-connect">
               <li>
                 <SmartLink
-                  href={bookingLink.href}
-                  external={bookingLink.external}
+                  href={formLink.href}
+                  external={formLink.external}
                   className={linkClasses}
                   data-cta="book-call"
                 >

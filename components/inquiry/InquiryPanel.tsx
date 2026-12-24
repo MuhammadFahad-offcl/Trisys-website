@@ -26,7 +26,10 @@ export function InquiryPanel({
   booking?: ExternalAwareLink;
 }) {
   return (
-    <div className="trisys-cut-card border border-t-4 border-outline-subtle border-t-deep-navy bg-canvas p-8 lg:p-10">
+    <div
+      data-inquiry-card=""
+      className="border border-t-4 border-outline-subtle border-t-deep-navy bg-canvas p-5 sm:p-8 lg:p-10"
+    >
       <noscript>
         <p className="mb-6 border border-outline-subtle bg-mist p-4 font-body text-body-sm text-deep-navy">
           {copy.noScript}{" "}

@@ -1,6 +1,6 @@
-/** A figure that can count up: "$150k+" is { to: 150, prefix: "$", suffix: "k+" }. */
+/** A figure that can count up: "60 sec" is { to: 60, prefix: "", suffix: " sec" }. */
 export interface StatValue {
-  /** Lower bound, for ranges such as 30–65%. */
+  /** Lower bound, for ranges such as 40–65%. */
   from?: number;
   to: number;
   prefix: string;

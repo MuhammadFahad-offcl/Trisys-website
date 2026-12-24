@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { Icon, type IconName } from "@/components/ui/icons";
 import { Container, Eyebrow, SectionHeading } from "@/components/ui/Section";
+import { getContactPhone, type ContactPhone } from "@/config/phone";
 import { anchors } from "@/config/site";
 import { brand, contactCopy } from "@/content/site";
 import { cn } from "@/lib/cn";
@@ -18,7 +19,7 @@ function ContactRow({
 }) {
   return (
     <div className="flex items-center gap-3">
-      <Icon name={icon} size={20} className="text-deep-navy" />
+      <Icon name={icon} size={20} className="shrink-0 text-deep-navy" />
       <div className="flex flex-col">
         <span className="font-label text-label-sm text-on-surface-muted">{label}</span>
         {children}
@@ -27,8 +28,20 @@ function ContactRow({
   );
 }
 
+const contactLinkClasses = cn(
+  "inline-flex min-h-11 items-center font-label text-label-md text-deep-navy transition-colors duration-state-change hover:text-forest-green md:min-h-6",
+  focusRing.navy,
+);
+
 /** Contact section (design l. 858–974): information column, and the inquiry form as `form`. */
-export function Contact({ form }: { form?: ReactNode }) {
+export function Contact({
+  form,
+  phone = getContactPhone(),
+}: {
+  form?: ReactNode;
+  /** Overridable for tests; null means no number. */
+  phone?: ContactPhone | null;
+}) {
   return (
     <section
       id={anchors.contact}
@@ -60,14 +73,15 @@ export function Contact({ form }: { form?: ReactNode }) {
             </div>
 
             <div className="flex flex-col gap-4 border-t border-outline-subtle pt-2">
+              {phone ? (
+                <ContactRow icon="call" label={contactCopy.phoneLabel}>
+                  <a href={phone.tel} className={contactLinkClasses}>
+                    {phone.display}
+                  </a>
+                </ContactRow>
+              ) : null}
               <ContactRow icon="mail" label={contactCopy.emailLabel}>
-                <a
-                  href={`mailto:${brand.email}`}
-                  className={cn(
-                    "inline-flex min-h-11 items-center font-label text-label-md text-deep-navy transition-colors duration-state-change hover:text-forest-green md:min-h-6",
-                    focusRing.navy,
-                  )}
-                >
+                <a href={`mailto:${brand.email}`} className={contactLinkClasses}>
                   {brand.email}
                 </a>
               </ContactRow>

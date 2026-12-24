@@ -6,7 +6,11 @@ import { audit, expect, RESPONSIVE_WIDTHS, test } from "./fixtures";
 
 const SITE = "https://trisys.solutions";
 const PAGES = [
-  { path: "/", title: "TRISYS — Systems & Innovation", canonical: SITE },
+  {
+    path: "/",
+    title: "TRISYS | Booking, Quote & Follow-Up Systems for Trades & B2B",
+    canonical: SITE,
+  },
   { path: "/privacy", title: "Privacy Policy | TRISYS", canonical: `${SITE}/privacy` },
   { path: "/terms", title: "Terms | TRISYS", canonical: `${SITE}/terms` },
 ];
@@ -32,6 +36,7 @@ for (const { path, title, canonical } of PAGES) {
     expect(await meta(page, "og:url")).toBe(canonical);
     expect(await meta(page, "og:type")).toBe("website");
     expect(await meta(page, "og:site_name")).toBe("TRISYS");
+    expect(await meta(page, "theme-color")).toBe("#172c45");
     expect(await meta(page, "twitter:card")).toBe("summary_large_image");
   });
 }

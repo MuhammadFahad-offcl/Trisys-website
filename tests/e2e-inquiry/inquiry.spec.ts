@@ -36,18 +36,18 @@ test.beforeEach(async ({ expectedConsole }) => {
 test("a submitted inquiry is stored once and both emails go out", async ({ page }) => {
   await page.goto("/?utm_source=outreach&utm_campaign=gcc-q1");
   // Section links are how most visitors reach the form; they must not lose the campaign.
-  await page.getByRole("contentinfo").getByRole("link", { name: "Client Inquiry Form" }).click();
+  await page.getByRole("contentinfo").getByRole("link", { name: "Send a Message" }).click();
   await expect(page).toHaveURL(/\/\?utm_source=outreach&utm_campaign=gcc-q1#contact$/);
 
   const form = inquiryForm(page);
   await fillInquiry(form);
-  await form.getByLabel("Company / Website").fill("prospect.example");
-  await form.getByLabel("Estimated budget").selectOption("15k-50k");
+  await form.getByLabel("Business / Website").fill("prospect.example");
+  await form.getByLabel("Budget").selectOption("5000-15000");
   // Two clicks in one go: still one inquiry.
-  await form.getByRole("button", { name: "Send inquiry" }).dblclick();
+  await form.getByRole("button", { name: "Send message" }).dblclick();
 
   const confirmation = page.locator("#inquiry-confirmation");
-  await expect(confirmation).toContainText("Inquiry received.", { timeout: 30_000 });
+  await expect(confirmation).toContainText("Thanks, we have your message.", { timeout: 30_000 });
   await expect(form).toHaveCount(0);
 
   const rows = await storedRows();
@@ -56,7 +56,7 @@ test("a submitted inquiry is stored once and both emails go out", async ({ page 
     full_name: VISITOR.fullName,
     work_email: VISITOR.workEmail,
     company: "prospect.example",
-    budget_timeline: "15k-50k",
+    budget_timeline: "5000-15000",
     problem: VISITOR.problem,
     consent: true,
     utm_source: "outreach",
@@ -84,17 +84,17 @@ test("the 4th inquiry within an hour is refused and the form keeps its text", as
     // The query makes each visit a new page load; a changed #fragment alone would not.
     await page.goto(`/?visit=${n}#contact`);
     await fillInquiry(inquiryForm(page), { problem: problem(n) });
-    await inquiryForm(page).getByRole("button", { name: "Send inquiry" }).click();
+    await inquiryForm(page).getByRole("button", { name: "Send message" }).click();
     await expect(page.locator("#inquiry-confirmation")).toBeVisible({ timeout: 30_000 });
   }
   await page.goto("/?visit=4#contact");
   const form = inquiryForm(page);
   await fillInquiry(form, { problem: problem(4) });
-  await form.getByRole("button", { name: "Send inquiry" }).click();
+  await form.getByRole("button", { name: "Send message" }).click();
   await expect(form.locator("[data-form-failure]")).toContainText("try again in an hour", {
     timeout: 30_000,
   });
-  await expect(form.getByLabel(/^What bottleneck/)).toHaveValue(problem(4));
+  await expect(form.getByLabel(/^What is slowing you down/)).toHaveValue(problem(4));
   expect(await storedRows()).toHaveLength(3);
 });
 
@@ -105,7 +105,7 @@ test("a filled honeypot looks like a success but leaves nothing behind", async (
   await form
     .locator('input[name="website_url"]')
     .evaluate((input: HTMLInputElement) => (input.value = "https://spam.example"));
-  await form.getByRole("button", { name: "Send inquiry" }).click();
+  await form.getByRole("button", { name: "Send message" }).click();
   await expect(page.locator("#inquiry-confirmation")).toBeVisible({ timeout: 30_000 });
   expect(await storedRows()).toEqual([]);
   expect(await readMailbox()).toEqual([]);

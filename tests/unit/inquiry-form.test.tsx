@@ -21,10 +21,10 @@ const VALID = {
 const booking = { href: "https://cal.example/trisys", external: true };
 
 const nameField = () => screen.getByLabelText(/^Full Name/);
-const emailField = () => screen.getByLabelText(/^Work Email/);
-const companyField = () => screen.getByLabelText(/^Company/);
-const budgetField = () => screen.getByLabelText(/^Estimated budget/);
-const problemField = () => screen.getByLabelText(/^What bottleneck/);
+const emailField = () => screen.getByLabelText(/^Email/);
+const companyField = () => screen.getByLabelText(/^Business/);
+const budgetField = () => screen.getByLabelText(/^Budget/);
+const problemField = () => screen.getByLabelText(/^What is slowing you down/);
 const consentField = () => screen.getByRole("checkbox");
 const submitButton = () => screen.getByRole("button", { name: /^Send/ });
 const status = () => screen.getByRole("status");
@@ -346,10 +346,10 @@ describe("markup", () => {
 
   it("flags the reply promise as a placeholder (ARD §9)", () => {
     const values = listPlaceholders().map((entry) => entry.value);
-    expect(values).toContain("A senior TRISYS architect will reply within 1 business day.");
+    expect(values).toContain("We will reply within 1 business day.");
   });
 
-  it("offers the same choices as intelliov.com, with General question preselected", () => {
+  it("offers the three lists of choices, with General question preselected", () => {
     setup(accept);
     const options = (name: string) =>
       [...(document.querySelector(`select[name="${name}"]`) as HTMLSelectElement).options].map(
@@ -364,12 +364,12 @@ describe("markup", () => {
       "general",
     );
     expect(options("budgetTimeline")).toEqual([
-      "Prefer not to say",
-      "Under $5k",
-      "$5k–$15k",
-      "$15k–$50k",
-      "$50k+",
-      "Not sure yet",
+      "Choose a range",
+      "Under $1,500",
+      "$1,500–$5,000",
+      "$5,000–$15,000",
+      "$15,000+",
+      "Not sure yet — free audit",
     ]);
     expect(options("service")[0]).toBe("Select a service");
     expect(options("service")).toHaveLength(5);

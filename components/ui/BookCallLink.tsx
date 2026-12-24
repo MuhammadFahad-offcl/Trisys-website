@@ -1,6 +1,7 @@
-import { bookingLink, type ExternalAwareLink } from "@/config/site";
+import { formLink, type ExternalAwareLink } from "@/config/site";
 import { primaryButtonClasses, type ButtonSize, type FocusRing } from "@/lib/styles";
 
+import { Icon, type IconName } from "./icons";
 import { SmartLink } from "./SmartLink";
 
 /**
@@ -12,15 +13,17 @@ export function BookCallLink({
   size = "md",
   focus = "navy",
   className,
-  link = bookingLink,
+  link = formLink,
+  icon,
   onClick,
 }: {
   label: string;
   size?: ButtonSize;
   focus?: FocusRing;
   className?: string;
-  /** Overridable for tests; defaults to NEXT_PUBLIC_BOOKING_URL or #contact. */
+  /** Defaults to the inquiry form. */
   link?: ExternalAwareLink;
+  icon?: IconName;
   onClick?: () => void;
 }) {
   return (
@@ -31,6 +34,7 @@ export function BookCallLink({
       data-cta="book-call"
       onClick={onClick}
     >
+      {icon ? <Icon name={icon} size={18} /> : null}
       <span>{label}</span>
     </SmartLink>
   );

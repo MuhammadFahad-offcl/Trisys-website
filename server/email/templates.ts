@@ -29,7 +29,7 @@ const singleLine = (value: string) => value.replace(/[\p{Cc}\s]+/gu, " ").trim()
 const page = (body: string) =>
   `<!doctype html><html lang="en"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1a1c1e">${body}</body></html>`;
 
-/** The label of a stored value. An unknown one, such as a pre-0003 budget, is shown as stored. */
+/** The label of a stored value. An unknown one is shown as stored. */
 const labelFor = (labels: Readonly<Record<string, string>>, value: string | null | undefined) =>
   value ? (labels[value] ?? value) : undefined;
 

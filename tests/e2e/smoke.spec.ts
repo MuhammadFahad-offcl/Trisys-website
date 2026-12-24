@@ -6,7 +6,7 @@ test.describe("home page smoke", () => {
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator("h1")).toBeVisible();
-    await expect(page).toHaveTitle("TRISYS — Systems & Innovation");
+    await expect(page).toHaveTitle("TRISYS | Booking, Quote & Follow-Up Systems for Trades & B2B");
   });
 
   test("applies the design tokens to the heading", async ({ page }) => {
