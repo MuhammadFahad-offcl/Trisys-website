@@ -6,6 +6,7 @@ import { ConsentBanner } from "@/components/consent/ConsentBanner";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
+import { SiteChrome } from "@/components/layout/SiteChrome";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { pageMetadata } from "@/config/metadata";
 import { anchors, routes } from "@/config/site";
@@ -60,14 +61,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {publicEnv.analytics ? (
           <Analytics config={publicEnv.analytics} consentRequired={publicEnv.consentBanner} />
         ) : null}
-        <ScrollProgress />
-        <div className="flex min-h-screen flex-col">
-          <Header />
-          <main id={anchors.main} tabIndex={-1} className="flex-1 focus:outline-none">
-            {children}
-          </main>
-          <Footer />
-        </div>
+        <SiteChrome
+          before={<ScrollProgress />}
+          header={<Header />}
+          footer={<Footer />}
+          mainId={anchors.main}
+        >
+          {children}
+        </SiteChrome>
       </body>
     </html>
   );

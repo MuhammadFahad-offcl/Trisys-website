@@ -1,0 +1,59 @@
+/* The few things of the /learn app that utilities cannot express. */
+
+html:has(.learn-sheet[open]) {
+  overflow: hidden;
+}
+
+.learn-sheet::backdrop {
+  background-color: rgb(15 23 42 / 0.5);
+}
+
+/* Generated work looks like a page from an exercise book: a margin line down the left. */
+.learn-page {
+  background: linear-gradient(#fecdd3, #fecdd3) 1.625rem 0 / 1px 100% no-repeat #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .learn-sheet[open] {
+    animation: learn-rise 280ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .learn-sheet[open]::backdrop,
+  .learn-view {
+    animation: learn-fade 200ms ease-out;
+  }
+
+  .learn-listening {
+    animation: learn-pulse 1s ease-in-out infinite;
+  }
+}
+
+/* A pen mark after the last word while text is being written. */
+.learn-writing > div > :last-child:not(ul, ol)::after,
+.learn-writing > div > :last-child > li:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 3px;
+  background-color: #4f46e5;
+  vertical-align: -0.15em;
+}
+
+@keyframes learn-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes learn-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes learn-pulse {
+  50% {
+    opacity: 0.65;
+  }
+}
