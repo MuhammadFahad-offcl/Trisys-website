@@ -26,7 +26,7 @@ export const textLinkClasses = cn(
   focusRing.navy,
 );
 
-export type ButtonSize = "sm" | "md" | "lg" | "submit";
+export type ButtonSize = "sm" | "md" | "lg" | "submit" | "bar";
 
 const buttonSizes: Record<ButtonSize, string> = {
   // Header / drawer (design l. 272, 287)
@@ -37,9 +37,11 @@ const buttonSizes: Record<ButtonSize, string> = {
   lg: "px-7 py-4 text-label-lg min-h-11",
   // Inquiry form (l. 955)
   submit: "px-7 py-3.5 text-label-lg min-h-11",
+  // Bottom bar on phones, half a screen wide with an icon
+  bar: "gap-1.5 px-2 text-label-md min-h-11",
 };
 
-/** Primary gold button (design "Book a call" / "Send inquiry"). */
+/** Primary gold button ("Book a call" / "Send message"). */
 export function primaryButtonClasses(
   options: { size?: ButtonSize; focus?: FocusRing; className?: string } = {},
 ): string {

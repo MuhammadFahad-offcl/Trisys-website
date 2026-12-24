@@ -2,6 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 
 import { GET } from "@/app/api/cron/keepalive/route";
+import { budgetLabels, legacyBudgetLabels } from "@/content/site";
+import { BUDGET_RANGES } from "@/lib/schema";
 import type { Database } from "@/types/database";
 
 import {
@@ -24,6 +26,23 @@ const row = {
   consent: true,
 };
 const PERMISSION_DENIED = "42501";
+const CHECK_VIOLATION = "23514";
+
+describe("budget values (migration 0004)", () => {
+  it.each([...BUDGET_RANGES, ...Object.keys(legacyBudgetLabels)])("accepts %s", async (value) => {
+    const { error } = await db.from("inquiries").insert({ ...row, budget_timeline: value });
+    expect(error).toBeNull();
+  });
+
+  it("refuses anything else", async () => {
+    const { error } = await db.from("inquiries").insert({ ...row, budget_timeline: "1m" });
+    expect(error?.code).toBe(CHECK_VIOLATION);
+  });
+
+  it("covers every value the form offers", () => {
+    expect(Object.keys(budgetLabels).sort()).toEqual([...BUDGET_RANGES].sort());
+  });
+});
 
 describe("public keys have no access to inquiries (RLS and grants)", () => {
   describe.each([

@@ -15,7 +15,7 @@ export async function fillInquiry(
   { fullName, workEmail, problem }: Partial<typeof VISITOR> = {},
 ): Promise<void> {
   await form.getByLabel("Full Name").fill(fullName ?? VISITOR.fullName);
-  await form.getByLabel("Work Email").fill(workEmail ?? VISITOR.workEmail);
-  await form.getByLabel(/^What bottleneck/).fill(problem ?? VISITOR.problem);
+  await form.getByLabel("Email").fill(workEmail ?? VISITOR.workEmail);
+  await form.getByLabel(/^What is slowing you down/).fill(problem ?? VISITOR.problem);
   await form.getByRole("checkbox").check();
 }

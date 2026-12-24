@@ -40,25 +40,24 @@ export function Hero() {
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
-              <BookCallLink label={heroCopy.primaryCta} size="md" />
+              <BookCallLink label={heroCopy.primaryCta} size="md" className="w-full sm:w-auto" />
               <a
                 href={homeAnchor(anchors.workflow)}
-                className={secondaryButtonClasses({ size: "md" })}
+                className={secondaryButtonClasses({ size: "md", className: "w-full sm:w-auto" })}
               >
                 <span>{heroCopy.secondaryCta}</span>
               </a>
             </div>
 
-            <dl className="mt-2 grid grid-cols-3 gap-6 border-t border-outline-subtle pt-6">
+            <dl className="mt-2 grid grid-cols-1 gap-4 border-t border-outline-subtle pt-6 sm:grid-cols-3 sm:gap-6">
               {heroCopy.stats.map((stat) => (
-                <div key={stat.label} className="flex flex-col-reverse">
+                // Phones: figure and label side by side. Wider: the figure above its label.
+                <div
+                  key={stat.label}
+                  className="flex flex-row-reverse items-baseline justify-end gap-4 sm:flex-col-reverse sm:gap-0"
+                >
                   <dt className="font-body text-body-sm text-on-surface-muted">{stat.label}</dt>
-                  <dd className="font-headline text-headline-md text-deep-navy tabular-nums">
-                    {"prefix" in stat ? (
-                      <span className="block font-label text-label-sm text-on-surface-muted">
-                        {stat.prefix}
-                      </span>
-                    ) : null}
+                  <dd className="w-24 shrink-0 font-headline text-headline-md whitespace-nowrap text-deep-navy tabular-nums sm:w-auto">
                     {stat.value}
                   </dd>
                 </div>

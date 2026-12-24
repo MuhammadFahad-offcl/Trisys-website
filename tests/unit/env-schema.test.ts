@@ -23,6 +23,7 @@ const fullValidEnv: EnvSource = {
   NEXT_PUBLIC_BOOKING_URL: "https://cal.com/trisys/30min",
   NEXT_PUBLIC_ANALYTICS_PROVIDER: "plausible",
   NEXT_PUBLIC_ANALYTICS_ID: "pa-example_1",
+  TRISYS_PHONE: "+44 20 7946 0000",
 };
 
 describe("validateEnv", () => {
@@ -79,6 +80,7 @@ describe("validateEnv", () => {
       "NEXT_PUBLIC_BOOKING_URL",
       "NEXT_PUBLIC_ANALYTICS_PROVIDER",
       "NEXT_PUBLIC_ANALYTICS_ID",
+      "TRISYS_PHONE",
     ]);
     const requiredOnly = Object.fromEntries(
       Object.entries(fullValidEnv).filter(([key]) => !optionalKeys.has(key)),
@@ -98,6 +100,10 @@ describe("validateEnv", () => {
     ["NEXT_PUBLIC_ANALYTICS_ID", "https://plausible.io/js/pa-example.js"],
     ["NEXT_PUBLIC_ANALYTICS_ID", "trisys.solutions"],
     ["FEATURE_CASE_STUDIES", "maybe"],
+    ["TRISYS_PHONE", "020 7946 0000"],
+    ["TRISYS_PHONE", "+44 (0)20 7946 0000"],
+    ["TRISYS_PHONE", "+44 123"],
+    ["TRISYS_PHONE", "https://wa.me/442079460000"],
   ])("rejects a malformed %s", (name, value) => {
     const result = validateEnv({ ...fullValidEnv, [name]: value }, { requireAll: false });
     expect(result.ok).toBe(false);

@@ -54,7 +54,7 @@ export function Impact() {
                 </p>
               </div>
               <span className="border-t border-outline-subtle pt-3 font-label text-label-sm text-on-surface-muted">
-                {impactCopy.placeholderNote}
+                {stat.note}
               </span>
             </div>
           ))}

@@ -255,3 +255,19 @@ Each phase ends with `npm run check` passing, CI green, a PR into `main` and the
 | Q21        | Budget ranges unchanged, `PLACEHOLDER`. Supabase region `eu-central-1` (Frankfurt). Arabic in v2; all copy stays in `content/site.ts` for translation.                                               |
 | Q22        | Server-only code in `server/`.                                                                                                                                                                       |
 | Extra a11y | Focus outlines, skip link, `scroll-margin-top`, 44 px menu button, ticker ARIA fix, CSS-driven packets: all approved.                                                                                |
+
+---
+
+## 10. Copy for trades and B2B services (24 Dec 2026)
+
+The owner asked for the copy and mobile layout of a reworked design file. The brand, routes, headers, feature
+flags and form backend stay as they were. These points change earlier decisions:
+
+| Before                                        | Now                                                                                                                                 |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Q4: "Read case study" links hidden            | Example cards link to the inquiry form ("Get this for my business"). Each is labelled "Example".                                    |
+| Q5: 30–65% in the hero and the Impact section | Impact shows 40–65%, 60 sec and 3–6 wks. The hero shows 60 sec, 24/7 and 3–6 wks. All are targets or typical values, `PLACEHOLDER`. |
+| Q6: "Illustrative" label on the hero card     | The card is titled "Example day".                                                                                                   |
+| Q17: "Book a call" opens Cal.com              | It leads to the inquiry form. Cal.com is offered after an inquiry is sent and in the auto-reply.                                    |
+| Q21 and migration 0003: budget ranges         | Under $1,500, $1,500–$5,000, $5,000–$15,000, $15,000+, Not sure yet. Migration 0004 also keeps every older value valid.             |
+| No phone number                               | Optional `TRISYS_PHONE`, for WhatsApp and tap-to-call.                                                                              |

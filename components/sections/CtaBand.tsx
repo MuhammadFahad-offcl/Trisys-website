@@ -4,8 +4,8 @@ import { anchors } from "@/config/site";
 import { ctaBandCopy } from "@/content/site";
 
 /**
- * Forest CTA band (design l. 827–847, ARD FR-8). The design pointed this button
- * at #contact; like every "Book a call" it now uses the booking link (owner Q17).
+ * Forest CTA band (design l. 827–847, ARD FR-8). Like every "Book a call" button, this
+ * one leads to the inquiry form.
  */
 export function CtaBand() {
   return (

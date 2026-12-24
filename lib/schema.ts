@@ -9,15 +9,21 @@ import { HONEYPOT_FIELD } from "./inquiry-fields";
  *   text to translate.
  */
 
-/** Same lists as the CHECK constraints in supabase/migrations/0003. */
+/** Same lists as the CHECK constraints in supabase/migrations/0003 and 0004 (budget). */
 export const INQUIRY_TYPES = ["general", "quotation", "consultation"] as const;
 export type InquiryType = (typeof INQUIRY_TYPES)[number];
 
 export const SERVICES = ["rag-chatbots", "llm-applications", "ai-agents", "other"] as const;
 export type Service = (typeof SERVICES)[number];
 
-/** Shown as budget ranges. Rows from before 0003 may hold older values; see content/site.ts. */
-export const BUDGET_RANGES = ["under-5k", "5k-15k", "15k-50k", "50k-plus", "unsure"] as const;
+/** Rows from before 0004 may hold older values; see legacyBudgetLabels in content/site.ts. */
+export const BUDGET_RANGES = [
+  "under-1500",
+  "1500-5000",
+  "5000-15000",
+  "15000-plus",
+  "unsure",
+] as const;
 export type BudgetRange = (typeof BUDGET_RANGES)[number];
 
 export const FIELD_ERRORS = ["required", "invalid", "too_short", "too_long"] as const;

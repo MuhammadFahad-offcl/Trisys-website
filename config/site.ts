@@ -55,15 +55,18 @@ export interface ExternalAwareLink {
   external: boolean;
 }
 
+/** Every "Book a call" button leads to the inquiry form (owner, 24 Dec 2026; replaces Q17). */
+export const formLink: ExternalAwareLink = {
+  href: homeAnchor(anchors.contact),
+  external: false,
+};
+
 /**
- * Every "Book a call" button goes to the Cal.com link (owner decision Q17).
- * Without NEXT_PUBLIC_BOOKING_URL (local/preview) it falls back to the
- * contact section so no button is ever dead.
+ * The Cal.com calendar, offered once an inquiry has been sent. Without
+ * NEXT_PUBLIC_BOOKING_URL it is the form, and the confirmation leaves it out.
  */
 export function resolveBookingLink(bookingUrl: string | undefined): ExternalAwareLink {
-  return bookingUrl
-    ? { href: bookingUrl, external: true }
-    : { href: homeAnchor(anchors.contact), external: false };
+  return bookingUrl ? { href: bookingUrl, external: true } : formLink;
 }
 
 export const bookingLink: ExternalAwareLink = resolveBookingLink(publicEnv.bookingUrl);

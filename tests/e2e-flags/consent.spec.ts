@@ -48,26 +48,21 @@ test("nothing loads before the visitor answers, or after Reject", async ({ page 
   expect(loads).toEqual([]);
 });
 
-test("after Accept, analytics loads and counts booking clicks and inquiries", async ({
-  page,
-  context,
-}) => {
+test("after Accept, analytics loads and counts booking clicks and inquiries", async ({ page }) => {
   const { loads, events } = await watchAnalytics(page);
-  await context.route("https://cal.example/**", (route) => route.fulfill({ body: "booking" }));
   await page.route("**/api/inquiry", (route) => route.fulfill({ json: { ok: true } }));
   await page.goto("/");
   await answer(page, "Accept");
   await expect.poll(events).toEqual([]);
   expect(loads).toEqual(["https://plausible.io/js/pa-e2e.js"]);
 
-  const opened = context.waitForEvent("page");
   await page.getByRole("banner").getByRole("link", { name: "Book a call" }).click();
-  await (await opened).close();
+  await expect(page).toHaveURL(/#contact$/);
   expect(await events()).toEqual(["Book a call"]);
 
   const form = inquiryForm(page);
   await fillInquiry(form);
-  await form.getByRole("button", { name: "Send inquiry" }).click();
+  await form.getByRole("button", { name: "Send message" }).click();
   await expect(page.locator("#inquiry-confirmation")).toBeVisible();
   expect(await events()).toEqual(["Book a call", "Inquiry submitted"]);
 
@@ -138,6 +133,16 @@ for (const width of RESPONSIVE_WIDTHS) {
     expect((await banner(page).boundingBox())?.height).toBeLessThanOrEqual(reserved);
   });
 }
+
+test("the banner takes the place of the phone contact bar", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const bar = page.locator("[data-mobile-contact-bar]");
+  await expect(banner(page)).toBeVisible();
+  await expect(bar).toBeHidden();
+  await answer(page, "Reject");
+  await expect(bar).toBeVisible();
+});
 
 test("has no axe violations with the banner open", async ({ page }) => {
   await page.goto("/");

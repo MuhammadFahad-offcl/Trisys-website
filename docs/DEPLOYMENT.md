@@ -39,7 +39,11 @@ The free plan sends 100 emails a day. Each inquiry needs two, so that is 50 inqu
 ### The rest
 
 - `IP_HASH_SALT` and `CRON_SECRET`: run `openssl rand -hex 32` in Git Bash, once for each.
-- `NEXT_PUBLIC_BOOKING_URL`: the address of the 30-minute event in Cal.com.
+- `NEXT_PUBLIC_BOOKING_URL`: the address of the 30-minute event in Cal.com. It is offered after an
+  inquiry is sent and in the confirmation email; "Book a call" buttons lead to the form.
+- `TRISYS_PHONE` (optional): the business number in international format, without brackets, such as
+  `+44 20 7946 0000`. It must be registered with WhatsApp. When set, "Call / WhatsApp" on phones opens a
+  chat and the contact section shows the number. When empty, "Call / WhatsApp" leads to the form.
 
 ## Hosting: Netlify Free
 
@@ -77,12 +81,14 @@ for each deploy context". Never put a value in the repository, an issue, a pull 
 | `CRON_SECRET` (secret)                                       | long random string             | another random string                    |
 | `NEXT_PUBLIC_SITE_URL`                                       | the address of the live site   | leave it out                             |
 | `NEXT_PUBLIC_BOOKING_URL`                                    | Cal.com link                   | same                                     |
+| Optional: `TRISYS_PHONE`                                     | the business number            | same, or empty                           |
 | Optional: `SUPABASE_STUDIO_URL`, `N8N_INQUIRY_WEBHOOK_URL`   | if used                        | leave them out                           |
 | Optional: `NEXT_PUBLIC_ANALYTICS_PROVIDER`, `…_ANALYTICS_ID` | if used, see "Analytics" below | leave them out, so tests are not counted |
 
 - **Never give a production key to the preview contexts.** A preview can run unreviewed code.
 - Tick **Contains secret values** for the five marked (secret), and only for those. Netlify fails a
   build that contains a value marked as secret, and `NEXT_PUBLIC_` values are in the page by design.
+- **Do not mark `TRISYS_PHONE` as secret.** It is shown on the page, so Netlify would fail the build.
 - `.env.example` explains each variable and its format.
 - A changed variable takes effect with the next deploy. A new production deploy costs 15 credits, so
   enter them all first.
@@ -140,7 +146,9 @@ engines. It reads the source, the variables and the build in `.next`, and never 
 | Send an inquiry from a phone, over mobile data                        | Confirmation on the page                               |
 | Look in Supabase → `inquiries`                                        | One new row with `country` and `ip_hash`               |
 | Look in both mailboxes                                                | Team email and auto-reply within a minute, not in spam |
-| Click "Book a call" in the header, the page and the footer            | The Cal.com page opens                                 |
+| Click "Book a call" in the header, the page and the footer            | The page moves to the inquiry form                     |
+| After sending the inquiry, click "Book a call now"                    | The Cal.com page opens                                 |
+| With `TRISYS_PHONE`: tap "Call / WhatsApp", then the number itself    | WhatsApp opens with the right number, then the dialler |
 | Read the table with the publishable key (command below)               | `401` or `403`. **With `200`, take the site offline**  |
 | Actions → Daily maintenance → Run workflow                            | Green                                                  |
 | [PageSpeed Insights](https://pagespeed.web.dev), mobile               | Performance at least 95, the others 100                |

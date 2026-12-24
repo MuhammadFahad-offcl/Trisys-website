@@ -1,11 +1,13 @@
 import {
   ArrowRight,
   BadgeCheck,
-  BrainCog,
+  CalendarDays,
   Clock,
   Globe,
   Mail,
+  MessagesSquare,
   Network,
+  Phone,
   SquareCheck,
   type LucideIcon,
 } from "lucide-react";
@@ -16,13 +18,15 @@ import {
  */
 export const icons = {
   hub: Network,
-  psychology: BrainCog,
+  forum: MessagesSquare,
   verified: BadgeCheck,
   arrow_forward: ArrowRight,
   schedule: Clock,
   mail: Mail,
   public: Globe,
   check_box: SquareCheck,
+  call: Phone,
+  calendar_month: CalendarDays,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

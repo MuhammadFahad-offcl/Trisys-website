@@ -52,7 +52,7 @@ describe("a valid submission", () => {
       company: "Example Logistics",
       inquiryType: "quotation",
       service: "rag-chatbots",
-      budgetTimeline: "15k-50k",
+      budgetTimeline: "5000-15000",
       attribution: {
         utmSource: "outreach",
         utmMedium: "email",
@@ -74,7 +74,7 @@ describe("a valid submission", () => {
       company: "Example Logistics",
       inquiry_type: "quotation",
       service: "rag-chatbots",
-      budget_timeline: "15k-50k",
+      budget_timeline: "5000-15000",
       problem: VISITOR.problem,
       consent: true,
       utm_source: "outreach",
@@ -92,7 +92,7 @@ describe("a valid submission", () => {
     expect(teamEmails()[0]).toMatchObject({
       from: "TRISYS <hello@trisys.example>",
       reply_to: VISITOR.workEmail,
-      subject: "New inquiry: Ada Example · Example Logistics · $15k–$50k",
+      subject: "New inquiry: Ada Example · Example Logistics · $5,000–$15,000",
     });
     expect(teamEmails()[0]?.text).toContain("https://studio.example/editor");
     expect(autoReplies().map((mail) => mail.to)).toEqual([VISITOR.workEmail]);
@@ -124,6 +124,7 @@ describe("invalid input", () => {
     ["workEmail", "not-an-email", "invalid"],
     ["company", "a".repeat(201), "too_long"],
     ["budgetTimeline", "1m", "invalid"],
+    ["budgetTimeline", "15k-50k", "invalid"],
     ["inquiryType", "sales", "invalid"],
     ["service", "seo", "invalid"],
     ["problem", "Too short", "too_short"],

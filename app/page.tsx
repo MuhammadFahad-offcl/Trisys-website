@@ -11,6 +11,7 @@ import { Team } from "@/components/sections/Team";
 import { Workflow } from "@/components/sections/Workflow";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { KeepQueryOnAnchors } from "@/components/ui/KeepQueryOnAnchors";
+import { SmoothSectionLinks } from "@/components/ui/SmoothSectionLinks";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { getFeatures } from "@/config/features";
 import { pageMetadata } from "@/config/metadata";
@@ -34,6 +35,7 @@ export default function HomePage() {
       <JsonLd data={organizationJsonLd()} />
       <ScrollReveal />
       <KeepQueryOnAnchors />
+      <SmoothSectionLinks />
       <Hero />
       <CapabilityTicker />
       <SectionDivider from="deep-navy" to="canvas" accent="warm-gold" />

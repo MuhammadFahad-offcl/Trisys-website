@@ -92,7 +92,7 @@ function checkEnv(env) {
   const check = "Environment variables";
   const result = validateEnv(env, { requireAll: true });
   if (!result.ok) result.errors.forEach((error) => report(check, error));
-  // The site works without it, but every "Book a call" button then leads to the form.
+  // The site works without it, but then nothing offers the calendar after an inquiry.
   if (!env.NEXT_PUBLIC_BOOKING_URL?.trim()) {
     report(check, "NEXT_PUBLIC_BOOKING_URL: is missing");
   }

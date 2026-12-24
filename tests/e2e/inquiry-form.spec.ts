@@ -26,7 +26,7 @@ const refusal = (code: InquiryErrorCode): InquiryResponse => ({
 });
 
 const send = (page: Page) =>
-  inquiryForm(page).getByRole("button", { name: /^Send inquiry$|^Sending/ });
+  inquiryForm(page).getByRole("button", { name: /^Send message$|^Sending/ });
 const failure = (page: Page) => inquiryForm(page).locator("[data-form-failure]");
 const announced = (page: Page) => page.locator("#contact [role=status]");
 
@@ -45,8 +45,8 @@ test("empty form: every required field says what is missing, nothing is sent", a
   const form = inquiryForm(page);
   for (const [label, error] of [
     ["Full Name", "Please enter your full name."],
-    ["Work Email", "Please enter your work email."],
-    [/^What bottleneck/, "Please describe the problem you want to solve."],
+    ["Email", "Please enter your email."],
+    [/^What is slowing you down/, "Please tell us what you need help with."],
     [/^I agree to TRISYS/, "Please tick this box so that we can contact you."],
   ] as const) {
     const field = form.getByLabel(label);
@@ -79,13 +79,13 @@ test("sending state, then the confirmation with the booking link", async ({ page
   const confirmation = page.locator("#inquiry-confirmation");
   await expect(confirmation).toBeFocused();
   await expect(confirmation).toBeInViewport();
-  await expect(confirmation).toContainText("Inquiry received.");
+  await expect(confirmation).toContainText("Thanks, we have your message.");
   await expect(confirmation.getByRole("link", { name: /^Book a call now/ })).toHaveAttribute(
     "href",
     "https://cal.example/trisys",
   );
   await expect(inquiryForm(page)).toHaveCount(0);
-  await expect(announced(page)).toContainText("Inquiry received.");
+  await expect(announced(page)).toContainText("Thanks, we have your message.");
   expect((await audit(page)).violations).toEqual([]);
 
   expect(requests).toHaveLength(1);
@@ -148,7 +148,7 @@ test("can be completed with the keyboard alone", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(form.getByLabel(/^Service/)).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(form.getByLabel("Estimated budget")).toBeFocused();
+  await expect(form.getByLabel("Budget")).toBeFocused();
   await page.keyboard.type("Not sure");
   await page.keyboard.press("Tab");
   await page.keyboard.type(VISITOR.problem);
@@ -190,8 +190,8 @@ for (const width of RESPONSIVE_WIDTHS) {
     await openForm(page);
     const overflow = () =>
       page.locator("#contact").evaluate((section) => {
-        // The card clips its overflow, so a page-level check alone would miss cut-off content.
-        const card = section.querySelector(".trisys-cut-card");
+        // Content can stick out of the card without making the page scroll.
+        const card = section.querySelector("[data-inquiry-card]");
         const edge = card?.getBoundingClientRect().right ?? 0;
         const clipped = [...(card?.querySelectorAll("*") ?? [])].filter(
           (element) => element.getBoundingClientRect().right > edge,
@@ -226,12 +226,12 @@ test.describe("without JavaScript", () => {
     // Scripts are preloaded in the HTML, and WebKit notes that nothing ran them.
     expectedConsole.push(/was preloaded using link preload but not used/);
     await page.goto("/");
-    const card = page.locator("#contact .trisys-cut-card");
+    const card = page.locator("[data-inquiry-card]");
     // A CSS locator, because Playwright's text search skips <noscript>.
     const notice = card.locator("noscript p");
     await expect(notice).toBeVisible();
     await expect(notice).toContainText("This form needs JavaScript.");
     await expect(notice.locator("a")).toHaveAttribute("href", "mailto:hello@trisys.solutions");
-    await expect(card.getByRole("button", { name: "Send inquiry" })).toBeDisabled();
+    await expect(card.getByRole("button", { name: "Send message" })).toBeDisabled();
   });
 });

@@ -42,7 +42,7 @@ describe("email templates", () => {
     const plain = { ...inquiry, full_name: "Ada", company: null, budget_timeline: "unsure" };
     const studioUrl = "https://studio.example/editor";
     const saved = teamNotification({ inquiry: plain, stored, studioUrl });
-    expect(saved.subject).toBe("New inquiry: Ada · Not sure yet");
+    expect(saved.subject).toBe("New inquiry: Ada · Not sure yet — free audit");
     expect(saved.text).toContain(studioUrl);
     const unsaved = teamNotification({ inquiry: plain, stored: undefined, studioUrl });
     expect(unsaved.subject).toMatch(/^\[DB WRITE FAILED\] New inquiry: Ada/);
@@ -55,15 +55,20 @@ describe("email templates", () => {
       ...inquiry,
       inquiry_type: "quotation",
       service: "ai-agents",
-      budget_timeline: "15k-50k",
+      budget_timeline: "5000-15000",
     };
     expect(teamNotification({ inquiry: rich, stored, studioUrl: undefined }).text).toContain(
-      "Help with: Project quotation\nService: Autonomous ops & triage AI agents\nBudget: $15k–$50k",
+      "Help with: Project quotation\nService: Autonomous ops & triage AI agents\nBudget: $5,000–$15,000",
     );
-    const old = { ...inquiry, budget_timeline: "30k-60k-6w" };
-    expect(teamNotification({ inquiry: old, stored, studioUrl: undefined }).text).toContain(
-      "Budget: $30k–$60k · 4–6 weeks",
-    );
+    for (const [budget_timeline, label] of [
+      ["30k-60k-6w", "$30k–$60k · 4–6 weeks"],
+      ["15k-50k", "$15k–$50k"],
+    ] as const) {
+      const old = { ...inquiry, budget_timeline };
+      expect(teamNotification({ inquiry: old, stored, studioUrl: undefined }).text).toContain(
+        `Budget: ${label}`,
+      );
+    }
   });
 
   it("adds the booking link to the auto-reply only when there is one", () => {

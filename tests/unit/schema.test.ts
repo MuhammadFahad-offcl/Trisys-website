@@ -59,9 +59,12 @@ describe("inquiry schema (ARD §6.2)", () => {
     expect(parsed({ service }).service).toBe(service);
   });
 
-  it("refuses the budget values the form no longer offers", () => {
-    expect(errors({ budgetTimeline: "30k-60k-6w" })).toEqual({ budgetTimeline: "invalid" });
-  });
+  it.each(["30k-60k-6w", "15k-50k"])(
+    "refuses budget %s, which the form no longer offers",
+    (old) => {
+      expect(errors({ budgetTimeline: old })).toEqual({ budgetTimeline: "invalid" });
+    },
+  );
 
   it.each([
     ["fullName", undefined, "required"],

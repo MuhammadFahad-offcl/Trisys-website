@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Montserrat, Source_Sans_3 } from "next/font/google";
 
 import { Analytics } from "@/components/consent/Analytics";
 import { ConsentBanner } from "@/components/consent/ConsentBanner";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { MobileContactBar } from "@/components/layout/MobileContactBar";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { pageMetadata } from "@/config/metadata";
@@ -34,6 +35,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(publicEnv.siteUrl),
   ...pageMetadata(seoCopy.home),
 };
+
+/** Browser toolbar colour: deep navy, as in app/manifest.ts. */
+export const viewport: Viewport = { themeColor: "#172c45" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -68,6 +72,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           </main>
           <Footer />
         </div>
+        <MobileContactBar />
       </body>
     </html>
   );

@@ -46,11 +46,11 @@ test.describe("landing page sections", () => {
     await expect(primary).toHaveCSS("background-color", "rgb(195, 153, 60)");
     await expect(secondary).toHaveCSS("background-color", "rgb(255, 255, 255)");
     await expect(secondary).toHaveAttribute("href", "/#workflow");
-    // Every Book a call CTA on the page shares one destination.
+    // Every Book a call CTA on the page leads to the form.
     const hrefs = await page
       .locator('[data-cta="book-call"]')
       .evaluateAll((els) => [...new Set(els.map((el) => el.getAttribute("href")))]);
-    expect(hrefs).toHaveLength(1);
+    expect(hrefs).toEqual(["/#contact"]);
   });
 
   for (const width of [390, 1440]) {
@@ -96,6 +96,28 @@ test.describe("motion", () => {
       "matrix(1, 0, 0, 1, 145, 232)",
     ]);
   });
+
+  for (const [reducedMotion, afterClick] of [
+    ["no-preference", "smooth"],
+    ["reduce", "auto"],
+  ] as const) {
+    test(`section links scroll "${afterClick}" with motion "${reducedMotion}", all else jumps`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion });
+      await page.goto("/");
+      const html = page.locator("html");
+      await expect(html).toHaveCSS("scroll-behavior", "auto");
+      await page
+        .locator("[data-section=hero]")
+        .getByRole("link", { name: "See how it works" })
+        .click();
+      await expect(html).toHaveCSS("scroll-behavior", afterClick);
+      await expect(page.locator("#workflow-heading")).toBeInViewport();
+      await page.keyboard.press("Tab");
+      await expect(html).toHaveCSS("scroll-behavior", "auto");
+    });
+  }
 
   test("animations run when motion is allowed", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });

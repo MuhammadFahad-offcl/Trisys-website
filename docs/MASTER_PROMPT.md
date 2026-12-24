@@ -77,6 +77,12 @@ These answers override anything earlier in the master prompt if they conflict.
 - A production build refuses Cloudflare's public test keys, as it refuses missing variables.
 - Plausible stays off until the owners decide.
 
+**Copy for trades and B2B services (24 December 2026)**
+
+- The site speaks to trades, contractors and B2B service businesses. What this changes in the decisions
+  above (hero figures, example cards, "Book a call", budget ranges, phone number) is in
+  `docs/IMPLEMENTATION_PLAN.md` §10.
+
 **Open items**
 
 - None in the code. The steps left for the owner are in `docs/DEPLOYMENT.md`.

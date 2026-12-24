@@ -46,10 +46,10 @@ describe("Impact counters", () => {
     placeBelowViewport(counter);
     expect(stat).toHaveTextContent("0–0%");
     expect(stat).toHaveAttribute("aria-hidden", "true");
-    expect(within(counter).getByText("30–65%")).toHaveClass("sr-only");
+    expect(within(counter).getByText("40–65%")).toHaveClass("sr-only");
     enterViewport(counter);
     advance(1000);
-    expect(stat).toHaveTextContent("30–65%");
+    expect(stat).toHaveTextContent("40–65%");
   });
 });
 
@@ -83,9 +83,10 @@ describe("HeroTelemetry", () => {
 });
 
 describe("Workflow", () => {
-  const step = (n: number) => screen.getByRole("button", { name: new RegExp(`^0${n} `) });
+  const step = (n: number) =>
+    within(screen.getByRole("list")).getAllByRole("button")[n - 1] as HTMLElement;
   const activeSteps = () => [1, 2, 3].filter((n) => step(n).getAttribute("aria-current"));
-  const toggle = () => screen.getByRole("button", { name: /^Auto-Cycle/ });
+  const toggle = () => screen.getByRole("button", { name: /^Auto-play/ });
   const region = () => screen.getByRole("list").parentElement as HTMLElement;
 
   beforeEach(() => vi.useFakeTimers());
@@ -99,7 +100,7 @@ describe("Workflow", () => {
   it("cycles through the steps with the progress rail", () => {
     const { container } = setup();
     const rail = container.querySelector("[data-workflow-progress]");
-    expect(toggle()).toHaveAccessibleName("Auto-Cycle: ON");
+    expect(toggle()).toHaveAccessibleName("Auto-play: On");
     expect(toggle()).toHaveAttribute("aria-pressed", "true");
     expect(activeSteps()).toEqual([1]);
     expect(rail?.className).toContain("scale-x-[0.3333]");
@@ -124,7 +125,7 @@ describe("Workflow", () => {
     setup();
     fireEvent.click(step(3));
     expect(activeSteps()).toEqual([3]);
-    expect(toggle()).toHaveAccessibleName("Auto-Cycle: OFF");
+    expect(toggle()).toHaveAccessibleName("Auto-play: Off");
     expect(toggle()).toHaveAttribute("aria-pressed", "false");
     advance(WORKFLOW_INTERVAL_MS * 3);
     expect(activeSteps()).toEqual([3]);
@@ -145,7 +146,7 @@ describe("Workflow", () => {
     fireEvent.pointerEnter(region());
     advance(WORKFLOW_INTERVAL_MS * 2);
     expect(activeSteps()).toEqual([1]);
-    expect(toggle()).toHaveAccessibleName("Auto-Cycle: ON");
+    expect(toggle()).toHaveAccessibleName("Auto-play: On");
     fireEvent.pointerLeave(region());
     advance(WORKFLOW_INTERVAL_MS);
     expect(activeSteps()).toEqual([2]);
@@ -172,7 +173,7 @@ describe("Workflow", () => {
   it("starts off under reduced motion, but can still be switched on", () => {
     setReducedMotion(true);
     setup();
-    expect(toggle()).toHaveAccessibleName("Auto-Cycle: OFF");
+    expect(toggle()).toHaveAccessibleName("Auto-play: Off");
     advance(WORKFLOW_INTERVAL_MS * 2);
     expect(activeSteps()).toEqual([1]);
     fireEvent.click(toggle());
@@ -265,7 +266,7 @@ describe("Case-study filter", () => {
     expect(visiblePillars()).toEqual([pillar]);
     expect(button(pillar)).toHaveAttribute("aria-pressed", "true");
     expect(button("All")).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByRole("status")).toHaveTextContent("Showing 1 case study");
+    expect(screen.getByRole("status")).toHaveTextContent("Showing 1 example");
   });
 
   it("goes back to all cards", () => {
@@ -273,6 +274,6 @@ describe("Case-study filter", () => {
     fireEvent.click(button("Delivery"));
     fireEvent.click(button("All"));
     expect(visiblePillars()).toHaveLength(3);
-    expect(screen.getByRole("status")).toHaveTextContent("Showing 3 case studies");
+    expect(screen.getByRole("status")).toHaveTextContent("Showing 3 examples");
   });
 });

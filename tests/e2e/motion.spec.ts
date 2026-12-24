@@ -6,9 +6,12 @@ const WORKFLOW_INTERVAL_MS = 3200;
 const TELEMETRY_INTERVAL_MS = 2800;
 
 const step = (page: Page, n: number) =>
-  page.locator("#workflow").getByRole("button", { name: new RegExp(`^0${n} `) });
+  page
+    .locator("#workflow ol")
+    .getByRole("button")
+    .nth(n - 1);
 const cycleToggle = (page: Page) =>
-  page.locator("#workflow").getByRole("button", { name: /^Auto-Cycle/ });
+  page.locator("#workflow").getByRole("button", { name: /^Auto-play/ });
 const steps = (page: Page) => page.locator("#workflow ol");
 const telemetry = (page: Page) => page.locator("[data-telemetry] > :not(.invisible)");
 
@@ -21,7 +24,7 @@ async function openWorkflow(page: Page) {
   await page.goto("/");
   await page.mouse.move(0, 0);
   await steps(page).evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-  await expect(cycleToggle(page)).toHaveText("Auto-Cycle: ON");
+  await expect(cycleToggle(page)).toHaveText("Auto-play: On");
   // Wait out the reveal. Playwright scrolls the page while a click target is still
   // moving, which can push the steps off screen, where the cycle rightly holds.
   for (const block of await page.locator("#workflow [data-reveal]").all()) {
@@ -63,8 +66,8 @@ test.describe("without working JavaScript", () => {
       .locator("[data-reveal]")
       .evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== "1").length);
     expect(hidden).toBe(0);
-    await expect(page.locator("#impact [data-stat]")).toHaveText(["30–65%", "$150k+", "3–6 wks"]);
-    await expect(cycleToggle(page)).toHaveText("Auto-Cycle: OFF");
+    await expect(page.locator("#impact [data-stat]")).toHaveText(["40–65%", "60 sec", "3–6 wks"]);
+    await expect(cycleToggle(page)).toHaveText("Auto-play: Off");
     await expect(page.getByRole("button", { name: /(Pause|Play) animations/ })).toHaveCount(0);
   };
 
@@ -91,9 +94,9 @@ test.describe("impact counters", () => {
   test("count up to the final figures when scrolled into view", async ({ page }) => {
     await page.goto("/");
     const stats = page.locator("#impact [data-stat]");
-    await expect(stats).toHaveText(["0–0%", "$0k+", "0–0 wks"]);
+    await expect(stats).toHaveText(["0–0%", "0 sec", "0–0 wks"]);
     await revealAll(page);
-    await expect(stats).toHaveText(["30–65%", "$150k+", "3–6 wks"]);
+    await expect(stats).toHaveText(["40–65%", "60 sec", "3–6 wks"]);
   });
 });
 
@@ -251,7 +254,7 @@ test.describe("workflow", () => {
 
     await step(page, 3).click();
     await expect(step(page, 3)).toHaveAttribute("aria-current", "step");
-    await expect(cycleToggle(page)).toHaveText("Auto-Cycle: OFF");
+    await expect(cycleToggle(page)).toHaveText("Auto-play: Off");
     await page.clock.runFor(WORKFLOW_INTERVAL_MS * 4);
     await expect(step(page, 3)).toHaveAttribute("aria-current", "step");
   });
@@ -284,7 +287,7 @@ test.describe("workflow", () => {
     held = await currentStep(page);
     await page.clock.runFor(WORKFLOW_INTERVAL_MS * 4);
     expect(await currentStep(page)).toBe(held);
-    await expect(cycleToggle(page)).toHaveText("Auto-Cycle: ON");
+    await expect(cycleToggle(page)).toHaveText("Auto-play: On");
   });
 });
 
@@ -307,10 +310,10 @@ test.describe("reduced motion", () => {
       .locator("[data-reveal]")
       .evaluateAll((els) => [...new Set(els.map((el) => getComputedStyle(el).opacity))]);
     expect(opacities).toEqual(["1"]);
-    await expect(page.locator("#impact [data-stat]")).toHaveText(["30–65%", "$150k+", "3–6 wks"]);
+    await expect(page.locator("#impact [data-stat]")).toHaveText(["40–65%", "60 sec", "3–6 wks"]);
 
     await steps(page).scrollIntoViewIfNeeded();
-    await expect(cycleToggle(page)).toHaveText("Auto-Cycle: OFF");
+    await expect(cycleToggle(page)).toHaveText("Auto-play: Off");
     await page.clock.runFor(WORKFLOW_INTERVAL_MS * 4);
     await expect(step(page, 1)).toHaveAttribute("aria-current", "step");
     await expect(page.getByRole("button", { name: /(Pause|Play) animations/ })).toHaveCount(0);
@@ -321,7 +324,7 @@ test.describe("reduced motion", () => {
     await expect(page.locator('[data-reveal-state="pending"]').first()).toBeAttached();
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(page.locator("[data-reveal-state]")).toHaveCount(0);
-    await expect(page.locator("#impact [data-stat]")).toHaveText(["30–65%", "$150k+", "3–6 wks"]);
-    await expect(cycleToggle(page)).toHaveText("Auto-Cycle: OFF");
+    await expect(page.locator("#impact [data-stat]")).toHaveText(["40–65%", "60 sec", "3–6 wks"]);
+    await expect(cycleToggle(page)).toHaveText("Auto-play: Off");
   });
 });

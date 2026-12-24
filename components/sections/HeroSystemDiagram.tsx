@@ -19,9 +19,7 @@ export function HeroSystemDiagram() {
       />
 
       <div className="relative z-10 mb-4 flex items-center justify-between gap-2 border-b border-outline-subtle pb-3">
-        <span className="font-label text-label-sm text-deep-navy">
-          {copy.cardTitle} <span className="text-on-surface-muted">· {copy.illustrativeLabel}</span>
-        </span>
+        <span className="font-label text-label-sm text-deep-navy">{copy.cardTitle}</span>
         <span className="inline-flex items-center gap-1.5 font-label text-label-sm text-forest-green">
           <span className="trisys-live-indicator size-2 bg-forest-green" aria-hidden="true" />
           <HeroTelemetry messages={copy.telemetry} />
@@ -128,7 +126,7 @@ export function HeroSystemDiagram() {
         />
         <rect x="143" y="207" width="6" height="6" className="fill-forest-green" />
 
-        <g className="font-display" fontSize="11" fontWeight="700">
+        <g className="font-display" fontSize="15" fontWeight="700">
           <text x="44" y="286" className="fill-deep-navy">
             {copy.labels[0]}
           </text>

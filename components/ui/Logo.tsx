@@ -31,7 +31,7 @@ export function LogoMark({
   );
 }
 
-/** Mark + wordmark. The visible "TRISYS / SYSTEMS & INNOVATION" text is the link's name. */
+/** Mark + wordmark. The visible text is the link's name; the tagline needs a wide screen. */
 export function Logo({
   tone = "dark",
   className,
@@ -61,7 +61,7 @@ export function Logo({
         </span>
         <span
           className={cn(
-            "mt-1 font-wordmark text-wordmark-sub leading-none uppercase",
+            "mt-1 hidden font-wordmark text-wordmark-sub leading-none uppercase lg:block",
             tone === "dark" ? "text-on-surface-muted" : "text-outline",
           )}
         >

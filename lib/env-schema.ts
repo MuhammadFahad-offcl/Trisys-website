@@ -31,6 +31,14 @@ const fromAddress = z
     message: 'must be "Name <address@domain>" or an email address',
   });
 
+/** International format, so that the same digits work in `tel:` and WhatsApp links. */
+const phoneNumber = z
+  .string()
+  .trim()
+  .regex(/^\+[1-9](?:[ -]?\d){7,14}$/, {
+    message: 'must be an international number such as "+44 20 7946 0000", without brackets',
+  });
+
 export const serverEnvSchema = z.object({
   SUPABASE_URL: optional(webUrl()),
   SUPABASE_SERVICE_ROLE_KEY: secret(20),
@@ -42,6 +50,7 @@ export const serverEnvSchema = z.object({
   IP_HASH_SALT: secret(16),
   N8N_INQUIRY_WEBHOOK_URL: optional(webUrl()),
   CRON_SECRET: secret(16),
+  TRISYS_PHONE: optional(phoneNumber),
   FEATURE_CASE_STUDIES: flag(),
   FEATURE_TEAM: flag(),
   FEATURE_IMPACT: flag(),
@@ -80,7 +89,7 @@ export type PublicEnv = z.infer<typeof publicEnvSchema>;
 
 /**
  * Variables that must be present for a production deployment. Optional ones
- * (n8n webhook, Studio URL, analytics, booking URL with its #contact fallback)
+ * (n8n webhook, Studio URL, analytics, booking URL, phone number)
  * are left out on purpose; the launch-check script (Phase 8) adds its own list.
  */
 export const REQUIRED_IN_PRODUCTION = [
