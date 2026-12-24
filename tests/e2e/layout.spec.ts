@@ -232,10 +232,13 @@ test.describe("contact bar on phones", () => {
     await page.setViewportSize({ width: 390, height: 640 });
     await page.goto("/");
     const fields = page.locator("#contact form").locator("input:visible, select, textarea");
-    await fields.first().focus();
+    await expect(page.locator("#contact form button[type=submit]")).toBeEnabled();
+    // Start in the middle of the screen, so that every scroll measured below is caused by Tab.
+    await fields.first().evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await fields.first().click();
     const count = await fields.count();
     for (let i = 0; i < count; i += 1) {
-      // Polled, because the page scrolls smoothly to the field. For the tall message box, browsers
+      // Polled, because browsers can scroll a moment after focus moves. For the tall message box, browsers
       // only bring the line being typed into view, so its first 44px count.
       await expect
         .poll(() =>
@@ -247,6 +250,8 @@ test.describe("contact bar on phones", () => {
           }),
         )
         .toBe(true);
+      // A person's pace. WebKit skips the scroll to a field when Tab comes within milliseconds.
+      await page.waitForTimeout(200);
       await page.keyboard.press("Tab");
     }
   });

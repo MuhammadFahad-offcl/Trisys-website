@@ -101,6 +101,7 @@
 - **Sections are Server Components.** Only interactive islands are `"use client"`: `MobileNav`,
   `ScrollProgress`, `ScrollReveal`, `TiltCard`, `HeroTelemetry`, `TickerMarquee`,
   `WorkflowStepper`, `CaseStudyFilter`, `StatCounter`, `InquiryForm`, `KeepQueryOnAnchors`,
+  `SmoothSectionLinks`,
   `ConsentBanner`, `CookieSettingsButton` and `Analytics`.
 - **Client islands never import `content/` or `config/`.** They receive copy, links and nested
   server-rendered elements (e.g. the drawer's "Book a call" button) as props. `content/site.ts`

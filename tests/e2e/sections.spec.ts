@@ -85,7 +85,6 @@ test.describe("motion", () => {
       ),
     );
     expect(running).toEqual([]);
-    await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
     expect(await page.locator("animateMotion, animate, animateTransform").count()).toBe(0);
 
     const packetTransforms = await page
@@ -97,6 +96,28 @@ test.describe("motion", () => {
       "matrix(1, 0, 0, 1, 145, 232)",
     ]);
   });
+
+  for (const [reducedMotion, afterClick] of [
+    ["no-preference", "smooth"],
+    ["reduce", "auto"],
+  ] as const) {
+    test(`section links scroll "${afterClick}" with motion "${reducedMotion}", all else jumps`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion });
+      await page.goto("/");
+      const html = page.locator("html");
+      await expect(html).toHaveCSS("scroll-behavior", "auto");
+      await page
+        .locator("[data-section=hero]")
+        .getByRole("link", { name: "See how it works" })
+        .click();
+      await expect(html).toHaveCSS("scroll-behavior", afterClick);
+      await expect(page.locator("#workflow-heading")).toBeInViewport();
+      await page.keyboard.press("Tab");
+      await expect(html).toHaveCSS("scroll-behavior", "auto");
+    });
+  }
 
   test("animations run when motion is allowed", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });

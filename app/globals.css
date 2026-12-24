@@ -126,12 +126,13 @@
 }
 
 @layer base {
-  html {
+  /* Only after a click on a section link, see SmoothSectionLinks. */
+  html[data-smooth-scroll] {
     scroll-behavior: smooth;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html {
+    html[data-smooth-scroll] {
       scroll-behavior: auto;
     }
   }

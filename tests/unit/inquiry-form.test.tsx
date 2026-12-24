@@ -5,6 +5,7 @@ import { renderToString } from "react-dom/server";
 import { InquiryPanel } from "@/components/inquiry/InquiryPanel";
 import { KeepQueryOnAnchors } from "@/components/ui/KeepQueryOnAnchors";
 import { SmartLink } from "@/components/ui/SmartLink";
+import { SmoothSectionLinks } from "@/components/ui/SmoothSectionLinks";
 import { listPlaceholders } from "@/content/placeholder";
 import { inquiryApiCopy, inquiryFormCopy as copy } from "@/content/site";
 import { readAttribution } from "@/lib/inquiry-client";
@@ -401,6 +402,33 @@ describe("attribution", () => {
       "https://trisys.solutions/privacy",
     );
     expect(referrer).toBeUndefined();
+  });
+
+  it("only a click on a section link switches smooth scrolling on", () => {
+    const smooth = () => document.documentElement.hasAttribute("data-smooth-scroll");
+    const { unmount } = render(
+      <>
+        <SmoothSectionLinks />
+        <SmartLink href="/#contact">Contact</SmartLink>
+        <SmartLink href="/privacy">Privacy</SmartLink>
+      </>,
+    );
+    const click = (name: string) => {
+      const link = screen.getByText(name);
+      link.addEventListener("click", (event) => event.preventDefault());
+      fireEvent.click(link);
+    };
+    expect(smooth()).toBe(false);
+    click("Contact");
+    expect(smooth()).toBe(true);
+    fireEvent.keyDown(document.body, { key: "Tab" });
+    expect(smooth()).toBe(false);
+    click("Contact");
+    click("Privacy");
+    expect(smooth()).toBe(false);
+    click("Contact");
+    unmount();
+    expect(smooth()).toBe(false);
   });
 
   it("section links keep the campaign tags, other links are untouched", () => {
